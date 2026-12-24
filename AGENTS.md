@@ -76,6 +76,7 @@ src/
   stores/           # Zustand stores shared across features
   mocks/            # Placeholder data, to be replaced by engine state and content
   lib/              # Shared utilities
+public/images/      # Mascot artwork and favicon, served from /images/
 docs/
   requirement.md    # Product requirements and technology notes
   ui-ux-rules.md    # UI/UX rules and preliminary visual direction
