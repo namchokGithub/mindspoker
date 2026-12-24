@@ -1,2 +1,62 @@
-# mindspoker
-A single-player poker roguelike deckbuilder inspired by Balatro and Silver Palace, built with React and TypeScript.
+# MindsPoker
+
+A single-player poker roguelike deckbuilder inspired by Balatro and Silver Palace.
+
+## Overview
+
+MindsPoker combines classic poker mechanics with roguelike progression, strategic deckbuilding, powerful card modifiers, and satisfying score combinations.
+
+## Core Features
+
+- Poker-based scoring system
+- Strategic deckbuilding
+- Special cards and modifiers
+- Card synergies and combinations
+- Roguelike progression
+- Seeded random generation
+- Local save system
+- Interactive card animations
+
+## Tech Stack
+
+- React + TypeScript + Vite
+- Tailwind CSS + shadcn/ui
+- Custom TypeScript Game Engine
+- React Router
+- Zustand
+- Motion
+- Lucide React
+- Howler.js
+- IndexedDB + Dexie.js
+- Vitest
+- pnpm
+
+## Getting Started
+
+Requires Node.js 22.22+ (22.x), 24.x, or 26+, and pnpm.
+
+```bash
+pnpm install
+pnpm dev
+```
+
+## Development Principles
+
+- Engine-first
+- Local-first
+- Web-first
+- Modular architecture
+- Deterministic game logic
+- Data-driven game content
+
+## Project Status
+
+Early Development — project scaffold and UI skeletons with mock data. Game mechanics, audio, and local saves are not implemented yet.
+
+## License
+
+Not yet determined.
+
+---
+
+© _2026 Namchok Singhachai._
