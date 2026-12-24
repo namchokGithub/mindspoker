@@ -17,6 +17,7 @@ Shared instructions for AI coding agents working in this repository, regardless 
 - **Planned Core Features:** Poker-based scoring, strategic deckbuilding, special cards and modifiers, card synergies and combinations, roguelike progression, seeded random generation, local saves, and interactive card animations.
 - **Overview:** `README.md`
 - **Requirements:** `docs/requirement.md`
+- **UI/UX Rules:** `docs/ui-ux-rules.md`
 - **Plan:** Not yet written.
 
 ## Tech Stack
@@ -77,6 +78,7 @@ src/
   lib/              # Shared utilities
 docs/
   requirement.md    # Product requirements and technology notes
+  ui-ux-rules.md    # UI/UX rules and preliminary visual direction
 ```
 
 Use the `@/` alias for imports from `src/`. Create directories for game content and persistence when those features are implemented.
@@ -104,6 +106,7 @@ These rules apply the development principles in `README.md`:
 - **Modular:** The UI displays engine results and sends player actions; it does not calculate scores or enforce rules itself.
 - **Local-first:** Core gameplay and saves must work without a server or account.
 - **Web-first:** Target the web browser as the primary platform.
+- **UI/UX:** Read and follow `docs/ui-ux-rules.md` before creating or changing UI.
 
 ## Working Conventions
 
