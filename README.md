@@ -20,7 +20,7 @@ MindsPoker combines classic poker mechanics with roguelike progression, strategi
 ## Tech Stack
 
 - React + TypeScript + Vite
-- Tailwind CSS + shadcn/ui
+- Tailwind CSS v4 + shadcn/ui
 - Custom TypeScript Game Engine
 - React Router
 - Zustand
@@ -28,8 +28,11 @@ MindsPoker combines classic poker mechanics with roguelike progression, strategi
 - Lucide React
 - Howler.js
 - IndexedDB + Dexie.js
-- Vitest
+- Zod
+- Vitest + Playwright
 - pnpm
+- Cloudflare Pages (planned deployment)
+- PixiJS and dnd-kit (optional, not installed)
 
 ## Getting Started
 

@@ -28,18 +28,20 @@ Installed (see `package.json` for versions):
 - **UI & Styling:** Tailwind CSS v4, shadcn/ui (Radix), Lucide React
 - **Animation:** Motion
 - **State Management:** Zustand
-- **Testing:** Vitest
+- **Audio:** Howler.js (installed, not used yet)
+- **Storage:** IndexedDB via Dexie.js, local only (installed, not used yet)
+- **Data Validation:** Zod (installed, not used yet)
+- **Testing:** Vitest (unit), Playwright (end-to-end)
 - **Build Tool:** Vite
 - **Linting & Formatting:** ESLint, Prettier
 - **Package Manager:** pnpm
 
 Planned, not installed:
 
-- **Audio:** Howler.js
-- **Storage:** IndexedDB via Dexie.js (local only)
 - **Deployment:** Cloudflare Pages
+- **Optional:** PixiJS for advanced effects, dnd-kit for drag and drop
 
-Other candidates are listed in `docs/requirement.md`.
+Candidate game engine libraries are listed in `docs/requirement.md`.
 
 ## Commands
 
@@ -54,6 +56,7 @@ pnpm format         # Format code
 pnpm format:check   # Check formatting
 pnpm test           # Run tests once
 pnpm test:watch     # Run tests in watch mode
+pnpm test:e2e       # Run end-to-end tests (first run `pnpm exec playwright install chromium`)
 ```
 
 - Use existing project scripts, tooling, package manager, and lockfile conventions.
@@ -168,7 +171,7 @@ These rules apply the development principles in `README.md`:
 
 ### Project Testing Policy
 
-Not yet established. Vitest is configured to run `src/**/*.test.ts` in a Node environment; no tests exist yet.
+Not yet established. Vitest is configured to run `src/**/*.test.ts` in a Node environment, and Playwright to run end-to-end tests in `e2e/`. No tests exist yet.
 
 Until a testing policy is established, ask before adding or updating automated tests or running tests that may affect external systems or data. Use safe, permitted local validation where available.
 
