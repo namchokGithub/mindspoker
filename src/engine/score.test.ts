@@ -22,6 +22,7 @@ describe('scoreHand without modifiers', () => {
 
     expect(scoreHand(state, ['card-2', 'card-1', 'card-0']).result).toEqual({
       handType: 'pair',
+      handLevel: 1,
       scoringCardIds: ['card-2', 'card-0'],
       steps: [
         { type: 'base', before: { chips: 0, multiplier: 0 }, after: { chips: 10, multiplier: 2 } },

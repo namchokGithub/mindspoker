@@ -98,7 +98,7 @@ type GameAction =
   | { type: 'playHand'; cardIds: string[] }
   | { type: 'discardHand'; cardIds: string[] }
   | { type: 'reorderModifiers'; modifierIds: string[] }
-  | { type: 'chooseReward'; definitionId: string | null } // null คือข้าม
+  | { type: 'chooseReward'; optionIndex: number | null } // ลำดับใน rewardOptions, null คือข้าม
   | { type: 'nextRound' }
 
 type ActionResult =
@@ -165,6 +165,7 @@ type ScoringStep = { before: ScoreValue; after: ScoreValue } & (
 
 interface ScoringResult {
   handType: PokerHandType
+  handLevel: number
   scoringCardIds: string[]
   steps: ScoringStep[]
   totalChips: number
@@ -370,11 +371,12 @@ interface GameConfig {
   playsPerRound: number
   discardsPerRound: number
   rankChips: Record<Rank, number>
-  pokerHands: Record<PokerHandType, { chips: number; multiplier: number }>
+  pokerHands: Record<PokerHandType, ScoreValue> // ค่าที่ Level 1
+  handLevelGains: Record<LeveledHandType, ScoreValue> // ค่าที่เพิ่มต่อ Level
   rounds: { targetScore: number }[]
   modifierDefinitions: ModifierDefinition[]
   startingModifierIds: string[] // Definition ID ซ้ำกันได้
-  rewardPool: string[] // Definition ID ที่สุ่มเป็นรางวัลได้ ห้ามซ้ำ
+  rewardPool: Reward[] // Modifier หรือ Hand Level ที่สุ่มเป็นรางวัลได้ ห้ามซ้ำ
   rewardChoices: number
   maxEffectDrawsPerAction: number
 }

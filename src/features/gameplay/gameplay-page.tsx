@@ -138,8 +138,8 @@ function Game({ game }: { game: GameState }) {
 
       {!isPlaying && isAnimating ? null : game.rewardOptions.length > 0 ? (
         <RewardPicker
-          options={game.rewardOptions}
-          onChoose={(definitionId) => dispatch({ type: 'chooseReward', definitionId })}
+          game={game}
+          onChoose={(optionIndex) => dispatch({ type: 'chooseReward', optionIndex })}
         />
       ) : isPlaying ? (
         <div className="flex flex-col items-center gap-2">

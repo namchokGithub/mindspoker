@@ -18,10 +18,10 @@ import type {
 } from './types'
 
 /** Increase when the shape of GameState changes. */
-const SCHEMA_VERSION = 2
+const SCHEMA_VERSION = 3
 
 /** Increase when the same input gives a different result. */
-export const ENGINE_VERSION = 2
+export const ENGINE_VERSION = 3
 
 interface PendingTrigger {
   trigger: EffectTrigger
@@ -121,15 +121,17 @@ function winRound(turn: Turn) {
 function offerReward({ state, events }: Turn) {
   const { rewardPool, rewardChoices } = state.config
   const available = rewardPool.filter(
-    (id) => !state.modifiers.some(({ definitionId }) => definitionId === id),
+    (reward) =>
+      reward.type !== 'modifier' ||
+      !state.modifiers.some(({ definitionId }) => definitionId === reward.definitionId),
   )
   const { items, rng } = shuffle(available, state.rng.reward)
-  const definitionIds = items.slice(0, rewardChoices)
-  if (definitionIds.length === 0) return
+  const options = items.slice(0, rewardChoices)
+  if (options.length === 0) return
 
-  state.rewardOptions = definitionIds
+  state.rewardOptions = options
   state.rng = { ...state.rng, reward: rng }
-  events.push({ type: 'REWARD_OFFERED', definitionIds: [...definitionIds] })
+  events.push({ type: 'REWARD_OFFERED', options: [...options] })
 }
 
 // Modifiers are never removed, so their count gives an unused ID.
@@ -137,12 +139,18 @@ function createModifier(definitionId: string, index: number): ModifierInstance {
   return { id: `modifier-${index}`, definitionId, counters: {} }
 }
 
-function chooseReward({ state, events }: Turn, definitionId: string | null) {
+function chooseReward({ state, events }: Turn, optionIndex: number | null) {
+  const reward = optionIndex === null ? null : state.rewardOptions[optionIndex]
   state.rewardOptions = []
-  if (definitionId !== null) {
-    state.modifiers = [...state.modifiers, createModifier(definitionId, state.modifiers.length)]
+  if (reward?.type === 'modifier') {
+    const modifier = createModifier(reward.definitionId, state.modifiers.length)
+    state.modifiers = [...state.modifiers, modifier]
   }
-  events.push({ type: 'REWARD_CHOSEN', definitionId })
+  if (reward?.type === 'handLevel') {
+    const { handType } = reward
+    state.handLevels = { ...state.handLevels, [handType]: state.handLevels[handType] + 1 }
+  }
+  events.push({ type: 'REWARD_CHOSEN', reward })
 }
 
 function loseRun(turn: Turn) {
@@ -200,8 +208,8 @@ function findActionError(state: GameState, action: GameAction): ActionError | nu
 
     case 'chooseReward': {
       if (state.rewardOptions.length === 0) return 'INVALID_STATUS'
-      const { definitionId } = action
-      const isOffered = definitionId === null || state.rewardOptions.includes(definitionId)
+      const { optionIndex } = action
+      const isOffered = optionIndex === null || state.rewardOptions[optionIndex] !== undefined
       return isOffered ? null : 'INVALID_REWARD'
     }
 
@@ -256,6 +264,17 @@ export function startRun(options: { runId: string; seed: string; config: GameCon
       playedPile: [],
       discardPile: [],
       modifiers: config.startingModifierIds.map(createModifier),
+      handLevels: {
+        highCard: 1,
+        pair: 1,
+        twoPair: 1,
+        threeOfAKind: 1,
+        straight: 1,
+        flush: 1,
+        fullHouse: 1,
+        fourOfAKind: 1,
+        straightFlush: 1,
+      },
       rewardOptions: [],
       rng: {
         shuffle: createRngState(seed, 'shuffle'),
@@ -285,7 +304,7 @@ export function applyAction(state: GameState, action: GameAction): ActionResult 
       reorderModifiers(turn, action.modifierIds)
       break
     case 'chooseReward':
-      chooseReward(turn, action.definitionId)
+      chooseReward(turn, action.optionIndex)
       break
     case 'nextRound':
       beginRound(turn, state.round + 1)

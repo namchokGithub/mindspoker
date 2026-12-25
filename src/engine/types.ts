@@ -25,6 +25,9 @@ export type PokerHandType =
   | 'straightFlush'
   | 'royalStraightFlush'
 
+/** Hands with their own level. A royal straight flush uses the straight flush level. */
+export type LeveledHandType = Exclude<PokerHandType, 'royalStraightFlush'>
+
 export interface HandEvaluation {
   handType: PokerHandType
   /** In selection order. */
@@ -93,6 +96,11 @@ export interface ModifierInstance {
 
 export type EffectSource = { type: 'modifier'; modifierId: string }
 
+// Rewards
+
+export type Reward =
+  { type: 'modifier'; definitionId: string } | { type: 'handLevel'; handType: LeveledHandType }
+
 // Configuration
 
 export interface GameConfig {
@@ -104,14 +112,17 @@ export interface GameConfig {
   playsPerRound: number
   discardsPerRound: number
   rankChips: Record<Rank, number>
-  pokerHands: Record<PokerHandType, { chips: number; multiplier: number }>
+  /** Base values at level 1. */
+  pokerHands: Record<PokerHandType, ScoreValue>
+  /** Added to the base values for each level above 1. */
+  handLevelGains: Record<LeveledHandType, ScoreValue>
   rounds: { targetScore: number }[]
   modifierDefinitions: ModifierDefinition[]
   /** Definition IDs. May contain duplicates. */
   startingModifierIds: string[]
-  /** Definition IDs that can be offered after a round. */
-  rewardPool: string[]
-  /** Number of modifiers offered after each round except the last. */
+  /** Rewards that can be offered after a round. Owned modifiers are left out. */
+  rewardPool: Reward[]
+  /** Number of rewards offered after each round except the last. */
   rewardChoices: number
   maxEffectDrawsPerAction: number
 }
@@ -139,6 +150,8 @@ export type ScoringStep = { before: ScoreValue; after: ScoreValue } & (
 
 export interface ScoringResult {
   handType: PokerHandType
+  /** The level used for this score. */
+  handLevel: number
   scoringCardIds: string[]
   steps: ScoringStep[]
   totalChips: number
@@ -182,8 +195,10 @@ export interface GameState {
   discardPile: string[]
 
   modifiers: ModifierInstance[]
-  /** Definition IDs waiting for a choice. Empty when there is nothing to choose. */
-  rewardOptions: string[]
+  /** Every hand starts at level 1. */
+  handLevels: Record<LeveledHandType, number>
+  /** Rewards waiting for a choice. Empty when there is nothing to choose. */
+  rewardOptions: Reward[]
   rng: { shuffle: RngState; reward: RngState }
 }
 
@@ -193,8 +208,8 @@ export type GameAction =
   | { type: 'playHand'; cardIds: string[] }
   | { type: 'discardHand'; cardIds: string[] }
   | { type: 'reorderModifiers'; modifierIds: string[] }
-  /** A null definition ID skips the reward. */
-  | { type: 'chooseReward'; definitionId: string | null }
+  /** An index in rewardOptions. Null skips the reward. */
+  | { type: 'chooseReward'; optionIndex: number | null }
   | { type: 'nextRound' }
 
 export type ActionError =
@@ -230,8 +245,8 @@ export type GameEvent =
     }
   | { type: 'EFFECT_LIMIT_REACHED'; source: EffectSource }
   | { type: 'ROUND_WON'; round: number; score: number }
-  | { type: 'REWARD_OFFERED'; definitionIds: string[] }
-  | { type: 'REWARD_CHOSEN'; definitionId: string | null }
+  | { type: 'REWARD_OFFERED'; options: Reward[] }
+  | { type: 'REWARD_CHOSEN'; reward: Reward | null }
   | { type: 'RUN_WON' }
   | { type: 'RUN_LOST'; round: number; score: number }
 

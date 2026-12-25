@@ -83,6 +83,7 @@ export function scoreHand(state: GameState, cardIds: string[]): ScoreOutcome {
   return {
     result: {
       handType,
+      handLevel: base.level,
       scoringCardIds,
       steps,
       totalChips: value.chips,

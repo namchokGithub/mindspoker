@@ -1,4 +1,4 @@
-import type { GameRules, GameState, PokerHandType, ScoreValue } from './types'
+import type { GameRules, GameState, LeveledHandType, PokerHandType, ScoreValue } from './types'
 
 /** Applies the rule changes of every modifier, from left to right. */
 export function getActiveRules(state: GameState): GameRules {
@@ -21,7 +21,22 @@ export function getActiveRules(state: GameState): GameRules {
   return rules
 }
 
-/** The only place that decides base values, so hand levels can be added here later. */
-export function getHandBase(state: GameState, handType: PokerHandType): ScoreValue {
-  return { ...state.config.pokerHands[handType] }
+function getLeveledHandType(handType: PokerHandType): LeveledHandType {
+  return handType === 'royalStraightFlush' ? 'straightFlush' : handType
+}
+
+/** The only place that decides base values. */
+export function getHandBase(
+  { config, handLevels }: Pick<GameState, 'config' | 'handLevels'>,
+  handType: PokerHandType,
+): ScoreValue & { level: number } {
+  const leveledHandType = getLeveledHandType(handType)
+  const level = handLevels[leveledHandType]
+  const base = config.pokerHands[handType]
+  const gain = config.handLevelGains[leveledHandType]
+  return {
+    level,
+    chips: base.chips + gain.chips * (level - 1),
+    multiplier: base.multiplier + gain.multiplier * (level - 1),
+  }
 }

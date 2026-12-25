@@ -68,6 +68,17 @@ export function createDefaultConfig(): GameConfig {
       straightFlush: { chips: 100, multiplier: 8 },
       royalStraightFlush: { chips: 120, multiplier: 8 },
     },
+    handLevelGains: {
+      highCard: { chips: 10, multiplier: 2 },
+      pair: { chips: 15, multiplier: 2 },
+      twoPair: { chips: 20, multiplier: 2 },
+      threeOfAKind: { chips: 20, multiplier: 3 },
+      straight: { chips: 30, multiplier: 4 },
+      flush: { chips: 15, multiplier: 3 },
+      fullHouse: { chips: 25, multiplier: 3 },
+      fourOfAKind: { chips: 40, multiplier: 4 },
+      straightFlush: { chips: 40, multiplier: 5 },
+    },
     rounds: [300, 400, 500, 800, 1100, 1500].map((targetScore) => ({ targetScore })),
     modifierDefinitions: [],
     startingModifierIds: [],
@@ -147,9 +158,11 @@ export function validateConfig(config: GameConfig): void {
   for (const [rank, chips] of Object.entries(config.rankChips)) {
     assertNonNegative(`rankChips.${rank}`, chips)
   }
-  for (const [handType, { chips, multiplier }] of Object.entries(config.pokerHands)) {
-    assertNonNegative(`pokerHands.${handType}.chips`, chips)
-    assertNonNegative(`pokerHands.${handType}.multiplier`, multiplier)
+  for (const name of ['pokerHands', 'handLevelGains'] as const) {
+    for (const [handType, { chips, multiplier }] of Object.entries(config[name])) {
+      assertNonNegative(`${name}.${handType}.chips`, chips)
+      assertNonNegative(`${name}.${handType}.multiplier`, multiplier)
+    }
   }
   config.rounds.forEach(({ targetScore }, index) => {
     assertInteger(`rounds[${index}].targetScore`, targetScore, 1)
@@ -160,14 +173,26 @@ export function validateConfig(config: GameConfig): void {
     throw new Error('Invalid config: modifierDefinitions must not repeat an ID')
   }
   config.modifierDefinitions.forEach(validateModifier)
-  for (const name of ['startingModifierIds', 'rewardPool'] as const) {
-    for (const id of config[name]) {
-      if (!definitionIds.includes(id)) {
+  const rewardModifierIds = config.rewardPool.flatMap((reward) =>
+    reward.type === 'modifier' ? [reward.definitionId] : [],
+  )
+  const rewardHandTypes = config.rewardPool.flatMap((reward) =>
+    reward.type === 'handLevel' ? [reward.handType] : [],
+  )
+  for (const [name, ids, knownIds] of [
+    ['startingModifierIds', config.startingModifierIds, definitionIds],
+    ['rewardPool', rewardModifierIds, definitionIds],
+    ['rewardPool', rewardHandTypes, Object.keys(config.handLevelGains)],
+  ] as const) {
+    for (const id of ids) {
+      if (!knownIds.includes(id)) {
         throw new Error(`Invalid config: ${name} must not use unknown ID ${id}`)
       }
     }
   }
-  if (new Set(config.rewardPool).size !== config.rewardPool.length) {
-    throw new Error('Invalid config: rewardPool must not repeat an ID')
+  for (const ids of [rewardModifierIds, rewardHandTypes]) {
+    if (new Set<string>(ids).size !== ids.length) {
+      throw new Error('Invalid config: rewardPool must not repeat a reward')
+    }
   }
 }

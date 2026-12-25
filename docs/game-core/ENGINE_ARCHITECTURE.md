@@ -59,7 +59,7 @@ effects, rules, evaluate-hand, rng, card, config ──> types
 - ห้ามมี Circular Dependency และ `types.ts` ต้องไม่ import ไฟล์อื่น
 - โค้ดนอก Engine ต้อง import จาก `@/engine` เท่านั้น ห้ามเข้าถึงไฟล์ภายในโดยตรง ยกเว้นเทสต์ที่ใช้ `@/engine/testing`
 - Engine ห้าม import จาก `content`, `stores` หรือ UI โดยรับ Modifier ผ่าน `GameConfig`
-- `src/engine/index.ts` ส่งออก `startRun`, `applyAction`, `previewHand`, `replayRun`, `createDefaultConfig`, `ENGINE_VERSION` และ Types ที่แอปต้องใช้
+- `src/engine/index.ts` ส่งออก `startRun`, `applyAction`, `previewHand`, `replayRun`, `createDefaultConfig`, `getHandBase`, `ENGINE_VERSION` และ Types ที่แอปต้องใช้
 
 ### Internal Functions
 
@@ -68,7 +68,7 @@ effects, rules, evaluate-hand, rng, card, config ──> types
 | `card.ts`          | `createDeck(config)`                                    | สร้างไพ่พร้อม ID `card-0`, `card-1` ตามลำดับใน Config      |
 | `config.ts`        | `createDefaultConfig()`, `validateConfig(config)`       | คืนค่าเริ่มต้นชุดใหม่ทุกครั้ง และ throw เมื่อ Config ไม่ถูกต้อง       |
 | `rng.ts`           | `createRngState(seed, stream)`, `shuffle(items, rng)`   | คืนผลลัพธ์พร้อม RNG State ใหม่ โดยไม่แก้ Input                |
-| `rules.ts`         | `getActiveRules(state)`, `getHandBase(state, handType)` | จุดเดียวที่คำนวณกฎและค่า Base ซึ่ง Hand Level จะใช้ในอนาคต     |
+| `rules.ts`         | `getActiveRules(state)`, `getHandBase(state, handType)` | จุดเดียวที่คำนวณกฎและค่า Base ตาม Hand Level     |
 | `evaluate-hand.ts` | `evaluateHand(cards, rules)`                            | คืนประเภทมือและ Scoring Cards                            |
 | `effects.ts`       | ฟังก์ชันตรวจ Condition, หา Amount, Retrigger และ Operation | ไม่เปลี่ยน Game State เอง คืนผลให้ `score.ts` หรือ `game.ts` |
 | `score.ts`         | `scoreHand(state, cardIds)`                             | คืน `ScoreOutcome` ใช้ร่วมกันทั้ง Play และ Preview           |
@@ -87,7 +87,7 @@ Types ทั้งหมดอยู่ใน `types.ts` ส่วนที่�
 | Rules         | `GameRules`, `RuleChange`, `Retrigger`                                                                 | Requirements: Modifier System              |
 | Config/Replay | `GameConfig`, `ReplayRecord`                                                                           | Requirements: Configuration System, Replay |
 | Cards         | `Card`, `Rank`, `Suit`                                                                                 | โค้ดปัจจุบันใน `src/engine/`                   |
-| ที่เหลือ         | `PokerHandType`, `HandEvaluation`, `RngState`, `GameState`, `GameEvent`, `ScoreOutcome`                | ด้านล่าง                                     |
+| ที่เหลือ         | `PokerHandType`, `LeveledHandType`, `Reward`, `HandEvaluation`, `RngState`, `GameState`, `GameEvent`, `ScoreOutcome`                | ด้านล่าง                                     |
 
 ### Hands and RNG
 
@@ -103,6 +103,12 @@ type PokerHandType =
   | 'fourOfAKind'
   | 'straightFlush'
   | 'royalStraightFlush'
+
+type LeveledHandType = Exclude<PokerHandType, 'royalStraightFlush'>
+
+type Reward =
+  | { type: 'modifier'; definitionId: string }
+  | { type: 'handLevel'; handType: LeveledHandType }
 
 interface HandEvaluation {
   handType: PokerHandType
@@ -135,7 +141,8 @@ interface GameState {
   discardPile: string[]
 
   modifiers: ModifierInstance[]
-  rewardOptions: string[] // Definition ID ที่รอให้เลือก ว่างเมื่อไม่มี
+  handLevels: Record<LeveledHandType, number> // เริ่มที่ 1 ทุกมือ
+  rewardOptions: Reward[] // รางวัลที่รอให้เลือก ว่างเมื่อไม่มี
   rng: { shuffle: RngState; reward: RngState }
 }
 ```
@@ -166,8 +173,8 @@ type GameEvent =
     }
   | { type: 'EFFECT_LIMIT_REACHED'; source: EffectSource }
   | { type: 'ROUND_WON'; round: number; score: number }
-  | { type: 'REWARD_OFFERED'; definitionIds: string[] }
-  | { type: 'REWARD_CHOSEN'; definitionId: string | null }
+  | { type: 'REWARD_OFFERED'; options: Reward[] }
+  | { type: 'REWARD_CHOSEN'; reward: Reward | null }
   | { type: 'RUN_WON' }
   | { type: 'RUN_LOST'; round: number; score: number }
 ```
@@ -216,7 +223,6 @@ interface ScoreOutcome {
 
 - เพิ่ม Field ใน `GameState` ต้องเพิ่ม `schemaVersion`
 - ผลลัพธ์ของ Input เดิมเปลี่ยน ต้องเพิ่ม `ENGINE_VERSION`
-- Hand Level ในอนาคต เพิ่ม `handLevels` ใน State และแก้การคำนวณที่ `getHandBase` จุดเดียว
 
 ## Application State Pattern
 

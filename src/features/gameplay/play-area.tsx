@@ -1,7 +1,7 @@
 import { CardFace } from '@/components/cards/card-face'
 import { Button } from '@/components/ui/button'
 import { getModifier } from '@/content/modifiers'
-import type { Card, GameState, PokerHandType, ScoringResult, ScoringStep } from '@/engine'
+import type { Card, GameState, ScoringResult, ScoringStep } from '@/engine'
 import { handLabels } from '@/features/gameplay/labels'
 import { getContributions } from '@/features/gameplay/score-breakdown'
 import { cn } from '@/lib/utils'
@@ -29,8 +29,12 @@ interface PlayAreaProps {
   onSkip: () => void
 }
 
-function getStepLabel(step: ScoringStep, handType: PokerHandType, game: GameState): string {
-  if (step.type === 'base') return handLabels[handType]
+function getHandLabel({ handType, handLevel }: ScoringResult): string {
+  return `${handLabels[handType]}, level ${handLevel}`
+}
+
+function getStepLabel(step: ScoringStep, result: ScoringResult, game: GameState): string {
+  if (step.type === 'base') return getHandLabel(result)
   if (step.type === 'card') return `+${step.after.chips - step.before.chips} chips`
 
   const { modifierId } = step.source
@@ -70,7 +74,7 @@ export function PlayArea({ game, preview, lastPlayed, step, onSkip }: PlayAreaPr
 
       {result && step && (
         <>
-          <p className="font-medium">{getStepLabel(step, result.handType, game)}</p>
+          <p className="font-medium">{getStepLabel(step, result, game)}</p>
           <p className="text-2xl font-semibold tabular-nums">
             {step.after.chips} × {step.after.multiplier}
           </p>
@@ -83,7 +87,7 @@ export function PlayArea({ game, preview, lastPlayed, step, onSkip }: PlayAreaPr
       {result && !step && (
         <>
           <p className="text-sm text-muted-foreground">{preview ? 'Selected' : 'Last played'}</p>
-          <p className="font-semibold">{handLabels[result.handType]}</p>
+          <p className="font-semibold">{getHandLabel(result)}</p>
           <p className="tabular-nums">
             {result.totalChips} × {result.multiplier} ={' '}
             <strong>{result.finalScore.toLocaleString()}</strong>
