@@ -18,6 +18,7 @@ const actionSchema: z.ZodMiniType<GameAction> = z.discriminatedUnion('type', [
   z.object({ type: z.literal('buyItem'), itemIndex: z.number() }),
   z.object({ type: z.literal('rerollShop') }),
   z.object({ type: z.literal('nextRound') }),
+  z.object({ type: z.literal('continueRun') }),
 ])
 
 const runSaveSchema = z.object({

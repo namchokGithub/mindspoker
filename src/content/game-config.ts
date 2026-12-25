@@ -23,11 +23,23 @@ export const difficulties: Record<Difficulty, { name: string; targetScores: numb
   normal: { name: 'Normal', targetScores: [300, 500, 800, 1300, 2000, 3000] },
 }
 
+/** Undefined when the targets do not match any difficulty, for example in an old run. */
+export function getDifficulty({ rounds }: GameConfig): Difficulty | undefined {
+  return (Object.keys(difficulties) as Difficulty[]).find((id) => {
+    const { targetScores } = difficulties[id]
+    return (
+      targetScores.length === rounds.length &&
+      targetScores.every((targetScore, index) => targetScore === rounds[index].targetScore)
+    )
+  })
+}
+
 /** The configuration of a run started from the menu. */
 export function createGameConfig(difficulty: Difficulty = 'easy'): GameConfig {
   return {
     ...createDefaultConfig(),
     rounds: difficulties[difficulty].targetScores.map((targetScore) => ({ targetScore })),
+    endlessGrowth: 1.5,
     modifierDefinitions: modifiers.map(({ id, ruleChanges, retriggers, effects }) => ({
       id,
       ruleChanges,

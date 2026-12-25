@@ -1,7 +1,7 @@
 import Dexie, { type Table } from 'dexie'
 
 interface Entry {
-  key: 'run' | 'settings'
+  key: 'run' | 'settings' | 'records'
   /** Unknown because stored data can be damaged or come from an older version. */
   value: unknown
 }

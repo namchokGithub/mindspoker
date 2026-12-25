@@ -60,6 +60,8 @@ describe('validateConfig', () => {
       (c) => (c.enhancementDefinitions = [{ id: 'gold', operations: [], retriggers: 0.5 }]),
     ],
     ['shop.cardSize', (c) => (c.shop.cardSize = -1)],
+    ['endlessGrowth', (c) => (c.endlessGrowth = 1)],
+    ['endlessGrowth', (c) => (c.endlessGrowth = Infinity)],
     ['roundMoney', (c) => (c.roundMoney = -1)],
     ['moneyPerPlayLeft', (c) => (c.moneyPerPlayLeft = 0.5)],
     ['shop.modifierPrice', (c) => (c.shop.modifierPrice = -1)],

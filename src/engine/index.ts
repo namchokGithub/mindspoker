@@ -1,5 +1,5 @@
 export { createDefaultConfig } from './config'
 export { applyAction, ENGINE_VERSION, previewHand, startRun } from './game'
 export { replayRun } from './replay'
-export { getActiveRules, getHandBase, getRoundMoney } from './rules'
+export { getActiveRules, getHandBase, getRoundMoney, getTargetScore } from './rules'
 export type * from './types'

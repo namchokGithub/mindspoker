@@ -60,7 +60,7 @@ effects, rules, evaluate-hand, rng, card, config ──> types
 - ห้ามมี Circular Dependency และ `types.ts` ต้องไม่ import ไฟล์อื่น
 - โค้ดนอก Engine ต้อง import จาก `@/engine` เท่านั้น ห้ามเข้าถึงไฟล์ภายในโดยตรง ยกเว้นเทสต์ที่ใช้ `@/engine/testing`
 - Engine ห้าม import จาก `content`, `stores` หรือ UI โดยรับ Modifier ผ่าน `GameConfig`
-- `src/engine/index.ts` ส่งออก `startRun`, `applyAction`, `previewHand`, `replayRun`, `createDefaultConfig`, `getActiveRules`, `getHandBase`, `getRoundMoney`, `ENGINE_VERSION` และ Types ที่แอปต้องใช้
+- `src/engine/index.ts` ส่งออก `startRun`, `applyAction`, `previewHand`, `replayRun`, `createDefaultConfig`, `getActiveRules`, `getHandBase`, `getRoundMoney`, `getTargetScore`, `ENGINE_VERSION` และ Types ที่แอปต้องใช้
 
 ### Internal Functions
 
@@ -163,7 +163,7 @@ interface GameState {
 }
 ```
 
-- Target Score คือ `config.rounds[round - 1].targetScore`
+- Target Score คือ `getTargetScore(config, round)` ซึ่งรวม Round ของ Endless
 - ไพ่ที่จั่วใหม่ต่อท้าย `hand` และการเรียงเพื่อแสดงผลทำใน UI
 - Modifier Instance ID ใช้รูปแบบ `modifier-0`, `modifier-1` ตามลำดับใน `startingModifierIds` แล้วนับต่อเมื่อได้รับรางวัล
 
@@ -196,6 +196,7 @@ type GameEvent =
   | { type: 'ITEM_BOUGHT'; reward: Reward; price: number }
   | { type: 'SHOP_REROLLED'; items: ShopItem[]; price: number }
   | { type: 'RUN_WON' }
+  | { type: 'RUN_CONTINUED' }
   | { type: 'RUN_LOST'; round: number; score: number }
 ```
 
@@ -207,6 +208,7 @@ type GameEvent =
 | เริ่ม Round ถัดไป    | `ROUND_STARTED`, `CARDS_DRAWN`, ...                                                                |
 | Play แล้วเล่นต่อ     | `HAND_PLAYED`, ..., `CARDS_DRAWN`, ...                                                             |
 | Play แล้วชนะ Round | `HAND_PLAYED`, ..., `ROUND_WON`, ... และ `RUN_WON` ถ้าเป็น Round สุดท้าย หรือ `REWARD_OFFERED` ถ้ามีรางวัล หรือ `SHOP_OPENED` ถ้าไม่มีรางวัล |
+| เล่นต่อใน Endless | `RUN_CONTINUED`, `MONEY_EARNED`, `REWARD_OFFERED` หรือ `SHOP_OPENED` ถ้าไม่มีรางวัล |
 | Play แล้วแพ้        | `HAND_PLAYED`, ..., `RUN_LOST`                                                                     |
 | Discard           | `CARDS_DISCARDED`, `CARDS_DRAWN`, ...                                                              |
 
@@ -254,6 +256,7 @@ interface ScoreOutcome {
 | ไพ่ที่เลือก และการเรียงไพ่ในมือ | `features/gameplay` | เป็นการแสดงผล ไม่มีผลต่อกติกา        |
 | ความคืบหน้าของ Animation   | Component           | ทิ้งได้ทุกเมื่อ                       |
 | Settings                 | `settings-store`    | ไม่เกี่ยวกับ Run                    |
+| สถิติ Round มากที่สุด       | `records-store`     | อยู่ข้าม Run                       |
 
 ```ts
 interface GameStore {
@@ -282,7 +285,7 @@ interface GameStore {
 
 ### Save and Load
 
-`src/persistence` บันทึกลง IndexedDB ในเครื่อง มีหนึ่ง Run และหนึ่งชุด Settings
+`src/persistence` บันทึกลง IndexedDB ในเครื่อง มีหนึ่ง Run, หนึ่งชุด Settings และสถิติ
 
 - บันทึกหลังทุก Action ที่สำเร็จ โดยเก็บ `ReplayRecord` (Seed, Config และ Actions) ไม่เก็บ `GameState`
 - โหลดโดยตรวจรูปแบบด้วย Zod แล้วเล่นซ้ำด้วย `replayRun` ข้อมูลที่เสียจึงสร้าง State ที่เป็นไปไม่ได้ไม่ได้
@@ -290,4 +293,4 @@ interface GameStore {
 - โหลดให้เสร็จก่อน Render ครั้งแรก เพื่อไม่ให้ Run ใหม่ทับ Run เดิม
 - บันทึกหรือโหลดไม่สำเร็จ เกมต้องเล่นต่อได้
 
-ข้อแลกเปลี่ยน: เพิ่ม `ENGINE_VERSION` เมื่อไร Run ที่ค้างอยู่จะเล่นต่อไม่ได้
+ข้อแลกเปลี่ยน: เพิ่ม `ENGINE_VERSION` เมื่อไร Run ที่ค้างอยู่จะเล่นต่อไม่ได้ แต่สถิติยังอยู่

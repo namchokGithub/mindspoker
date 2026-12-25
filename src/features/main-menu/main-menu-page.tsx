@@ -4,7 +4,9 @@ import { Link, useNavigate } from 'react-router'
 
 import { Button } from '@/components/ui/button'
 import { difficulties, type Difficulty } from '@/content/game-config'
+import { applyAction } from '@/engine'
 import { useGameStore } from '@/stores/game-store'
+import { useRecordsStore } from '@/stores/records-store'
 import { useSettingsStore } from '@/stores/settings-store'
 
 /** Long enough to ignore the second tap of a double tap. */
@@ -17,7 +19,14 @@ export function MainMenuPage() {
   const [isChoosing, setIsChoosing] = useState(false)
   const openedAt = useRef(0)
 
-  const canContinue = game?.status === 'playing' || game?.status === 'roundWon'
+  const bestRounds = useRecordsStore((state) => state.bestRounds)
+  const records = (Object.keys(difficulties) as Difficulty[]).filter((id) => bestRounds[id] > 0)
+
+  const canContinue =
+    game?.status === 'playing' ||
+    game?.status === 'roundWon' ||
+    // A won run can go on in endless mode.
+    (game !== null && applyAction(game, { type: 'continueRun' }).ok)
   const startNewRun = (difficulty: Difficulty, time: number) => {
     // A double tap on New run must not replace the current run.
     if (canContinue && time - openedAt.current < DOUBLE_TAP_MS) return
@@ -92,6 +101,12 @@ export function MainMenuPage() {
               Settings
             </Link>
           </Button>
+          {records.length > 0 && (
+            <p className="text-center text-sm text-muted-foreground">
+              Most rounds won:{' '}
+              {records.map((id) => `${difficulties[id].name} ${bestRounds[id]}`).join(', ')}
+            </p>
+          )}
         </nav>
       )}
     </main>

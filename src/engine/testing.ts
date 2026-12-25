@@ -85,10 +85,12 @@ export function playCheckedRun(seed: string, config: GameConfig) {
     return Math.floor((choice / 2147483648) * limit)
   }
 
-  while (state.status === 'playing' || state.status === 'roundWon') {
+  while (state.status !== 'runLost') {
+    if (state.status === 'runWon' && config.endlessGrowth === null) break
     expectInvariants(state)
     let action: GameAction = { type: 'nextRound' }
-    if (state.rewardOptions.length > 0) {
+    if (state.status === 'runWon') action = { type: 'continueRun' }
+    else if (state.rewardOptions.length > 0) {
       const index = choose(state.rewardOptions.length + 1)
       action = {
         type: 'chooseReward',

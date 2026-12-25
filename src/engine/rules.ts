@@ -1,4 +1,11 @@
-import type { GameRules, GameState, LeveledHandType, PokerHandType, ScoreValue } from './types'
+import type {
+  GameConfig,
+  GameRules,
+  GameState,
+  LeveledHandType,
+  PokerHandType,
+  ScoreValue,
+} from './types'
 
 /** Applies the rule changes of every modifier, from left to right. */
 export function getActiveRules(state: GameState): GameRules {
@@ -19,6 +26,15 @@ export function getActiveRules(state: GameState): GameRules {
     }
   }
   return rules
+}
+
+/** Rounds after the last one belong to endless mode, where every target is a multiple of 100. */
+export function getTargetScore({ rounds, endlessGrowth }: GameConfig, round: number): number {
+  let { targetScore } = rounds[Math.min(round, rounds.length) - 1]
+  for (let i = rounds.length; i < round; i++) {
+    targetScore = Math.ceil((targetScore * (endlessGrowth ?? 1)) / 100) * 100
+  }
+  return Math.min(targetScore, Number.MAX_SAFE_INTEGER)
 }
 
 /** The money for winning the current round with the plays that are left. */

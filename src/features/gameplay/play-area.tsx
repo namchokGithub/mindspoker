@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { getEnhancement } from '@/content/enhancements'
 import { getModifier } from '@/content/modifiers'
 import type { Card, EffectSource, GameState, ScoringResult, ScoringStep } from '@/engine'
+import { formatNumber } from '@/features/gameplay/format-number'
 import { handLabels } from '@/features/gameplay/labels'
 import { PokerTable } from '@/features/gameplay/poker-table'
 import { getContributions } from '@/features/gameplay/score-breakdown'
@@ -35,8 +36,8 @@ interface PlayAreaProps {
   /** The scoring step being shown, or undefined when there is no animation. */
   step: ScoringStep | undefined
   onSkip: () => void
-  /** Missing when the next round cannot start yet. */
-  onNextRound?: () => void
+  /** Missing when the player cannot move on yet. */
+  nextAction?: { label: string; onClick: () => void }
 }
 
 function getHandLabel({ handType, handLevel }: ScoringResult): string {
@@ -57,7 +58,7 @@ function getStepLabel(step: ScoringStep, result: ScoringResult, game: GameState)
   return `${getSourceName(step.source, game)}: ${text}`
 }
 
-export function PlayArea({ game, preview, lastPlayed, step, onSkip, onNextRound }: PlayAreaProps) {
+export function PlayArea({ game, preview, lastPlayed, step, onSkip, nextAction }: PlayAreaProps) {
   const outcome = step ? null : outcomeLabels[game.status]
   const shown = preview ?? lastPlayed
   const result = shown?.result
@@ -76,9 +77,9 @@ export function PlayArea({ game, preview, lastPlayed, step, onSkip, onNextRound 
     >
       <PokerTable>
         {outcome && <h2 className="text-2xl font-bold text-primary tall:sm:text-4xl">{outcome}</h2>}
-        {onNextRound && (
-          <Button autoFocus className="my-2 h-11 px-6" onClick={onNextRound}>
-            Next round
+        {nextAction && (
+          <Button autoFocus className="my-2 h-11 px-6" onClick={nextAction.onClick}>
+            {nextAction.label}
           </Button>
         )}
 
@@ -98,7 +99,7 @@ export function PlayArea({ game, preview, lastPlayed, step, onSkip, onNextRound 
           <>
             <p className="font-medium">{getStepLabel(step, result, game)}</p>
             <p className="text-2xl font-semibold tabular-nums tall:sm:text-4xl">
-              {step.after.chips} × {step.after.multiplier}
+              {formatNumber(step.after.chips)} × {formatNumber(step.after.multiplier)}
             </p>
             <Button variant="ghost" className="h-11 px-6" onClick={onSkip}>
               Skip
@@ -113,8 +114,8 @@ export function PlayArea({ game, preview, lastPlayed, step, onSkip, onNextRound 
               {getHandLabel(result)}
             </p>
             <p className="text-lg tabular-nums tall:sm:text-3xl">
-              {result.totalChips} × {result.multiplier} ={' '}
-              <strong className="text-primary">{result.finalScore.toLocaleString()}</strong>
+              {formatNumber(result.totalChips)} × {formatNumber(result.multiplier)} ={' '}
+              <strong className="text-primary">{formatNumber(result.finalScore)}</strong>
             </p>
             <ul className="text-sm">
               {getContributions(result, game).map(({ id, text }) => (

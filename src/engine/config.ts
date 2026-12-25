@@ -81,6 +81,7 @@ export function createDefaultConfig(): GameConfig {
       straightFlush: { chips: 40, multiplier: 5 },
     },
     rounds: [200, 300, 400, 550, 750, 1000].map((targetScore) => ({ targetScore })),
+    endlessGrowth: null,
     modifierDefinitions: [],
     startingModifierIds: [],
     rewardPool: [],
@@ -184,6 +185,11 @@ export function validateConfig(config: GameConfig): void {
   config.rounds.forEach(({ targetScore }, index) => {
     assertInteger(`rounds[${index}].targetScore`, targetScore, 1)
   })
+
+  const { endlessGrowth } = config
+  if (endlessGrowth !== null && !(Number.isFinite(endlessGrowth) && endlessGrowth > 1)) {
+    throw new Error('Invalid config: endlessGrowth must be null or a number above 1')
+  }
 
   const definitionIds = config.modifierDefinitions.map(({ id }) => id)
   if (new Set(definitionIds).size !== definitionIds.length) {

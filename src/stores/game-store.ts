@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 
-import { createGameConfig } from '@/content/game-config'
+import { createGameConfig, getDifficulty } from '@/content/game-config'
 import {
   applyAction,
   startRun,
@@ -10,6 +10,7 @@ import {
   type GameEvent,
   type GameState,
 } from '@/engine'
+import { useRecordsStore } from '@/stores/records-store'
 import { useSettingsStore } from '@/stores/settings-store'
 
 interface GameStore {
@@ -58,6 +59,11 @@ export const useGameStore = create<GameStore>()((set, get) => {
         actions: [...actions, action],
         eventBatch: nextBatch(result.events),
       })
+
+      const difficulty = getDifficulty(game.config)
+      if (difficulty && result.events.some(({ type }) => type === 'ROUND_WON')) {
+        useRecordsStore.getState().recordRound(difficulty, game.round)
+      }
       return null
     },
   }

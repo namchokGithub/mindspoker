@@ -82,6 +82,8 @@ playing  --แพ้ Round--> runLost
 roundWon --chooseReward--> roundWon   [เมื่อมีรางวัลให้เลือก]
 roundWon --buyItem / rerollShop--> roundWon   [เมื่อ Shop เปิดและเงินพอ]
 roundWon --nextRound--> playing       [เมื่อเลือกหรือข้ามรางวัลแล้ว]
+
+runWon   --continueRun--> roundWon    [เมื่อเปิด Endless]
 ```
 
 ```ts
@@ -89,7 +91,8 @@ type GameStatus = 'playing' | 'roundWon' | 'runWon' | 'runLost'
 ```
 
 - ก่อนเริ่ม Run ยังไม่มี Game State ให้ Application Layer แทนด้วย `null`
-- `runWon` และ `runLost` เป็นสถานะสุดท้าย
+- `runLost` เป็นสถานะสุดท้าย ส่วน `runWon` เล่นต่อได้เมื่อ `endlessGrowth` ไม่เป็น `null`
+- หลัง Round สุดท้ายใน `config.rounds` การชนะ Round ให้ `roundWon` เสมอ และไม่ส่ง `RUN_WON` ซ้ำ
 - เริ่มใหม่ด้วย `startRun` โดยใช้ Seed เดิมเพื่อเล่นซ้ำ หรือ Seed ใหม่เพื่อเริ่ม Run ใหม่
 
 ## Engine API
@@ -103,6 +106,7 @@ type GameAction =
   | { type: 'buyItem'; itemIndex: number } // ลำดับใน shop.items
   | { type: 'rerollShop' }
   | { type: 'nextRound' }
+  | { type: 'continueRun' }
 
 type ActionResult =
   | { ok: true; state: GameState; events: GameEvent[] }
@@ -345,6 +349,7 @@ Modifier 12 ใบอยู่ใน `src/content/modifiers.ts` ซึ่งเ�
 | `ITEM_BOUGHT`          | ซื้อของ พร้อมราคาที่จ่าย                                                  |
 | `SHOP_REROLLED`        | เปลี่ยนสินค้า พร้อมราคาที่จ่าย                                              |
 | `RUN_WON`              | ชนะ Run ส่งต่อจาก `ROUND_WON`                                        |
+| `RUN_CONTINUED`        | เล่นต่อใน Endless หลังชนะ Run                                         |
 | `RUN_LOST`             | แพ้ Round ซึ่งทำให้จบ Run                                              |
 
 - Effect ที่ทำงานระหว่างคิดคะแนนอยู่ใน `steps` ส่วน `addCounter` ทุกครั้งส่ง `EFFECT_TRIGGERED`
@@ -395,6 +400,7 @@ interface GameConfig {
   pokerHands: Record<PokerHandType, ScoreValue> // ค่าที่ Level 1
   handLevelGains: Record<LeveledHandType, ScoreValue> // ค่าที่เพิ่มต่อ Level
   rounds: { targetScore: number }[]
+  endlessGrowth: number | null // ตัวคูณ Target Score ต่อ Round ใน Endless, null คือปิด
   modifierDefinitions: ModifierDefinition[]
   startingModifierIds: string[] // Definition ID ซ้ำกันได้
   rewardPool: Exclude<Reward, { type: 'card' }>[] // สำหรับรางวัลและ Shop ห้ามซ้ำ

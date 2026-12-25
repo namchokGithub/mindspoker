@@ -2,7 +2,7 @@ import { createDeck } from './card'
 import { validateConfig } from './config'
 import { runEffects, type EffectContext } from './effects'
 import { createRngState, shuffle } from './rng'
-import { getActiveRules, getRoundMoney } from './rules'
+import { getActiveRules, getRoundMoney, getTargetScore } from './rules'
 import { scoreHand } from './score'
 import type {
   ActionError,
@@ -21,10 +21,10 @@ import type {
 } from './types'
 
 /** Increase when the shape of GameState changes. */
-const SCHEMA_VERSION = 5
+const SCHEMA_VERSION = 6
 
 /** Increase when the same input gives a different result. */
-export const ENGINE_VERSION = 5
+export const ENGINE_VERSION = 6
 
 interface PendingTrigger {
   trigger: EffectTrigger
@@ -108,7 +108,7 @@ function beginRound(turn: Turn, round: number) {
     discardPile: [],
     rng: { ...state.rng, shuffle: rng },
   } satisfies Partial<GameState>)
-  events.push({ type: 'ROUND_STARTED', round, targetScore: config.rounds[round - 1].targetScore })
+  events.push({ type: 'ROUND_STARTED', round, targetScore: getTargetScore(config, round) })
   runTriggers(turn, drawCards(turn, getActiveRules(state).handSize, 'roundStart'))
 }
 
@@ -119,11 +119,20 @@ function winRound(turn: Turn) {
   events.push({ type: 'ROUND_WON', round: state.round, score: state.score })
   runTriggers(turn, [{ trigger: 'roundEnded', context: {} }])
   if (isFinalRound) events.push({ type: 'RUN_WON' })
-  else {
-    earnMoney(turn)
-    offerReward(turn)
-    if (state.rewardOptions.length === 0) openShop(turn)
-  }
+  else prepareNextRound(turn)
+}
+
+function prepareNextRound(turn: Turn) {
+  earnMoney(turn)
+  offerReward(turn)
+  if (turn.state.rewardOptions.length === 0) openShop(turn)
+}
+
+/** The final round now counts as any other won round, so it gives money, a reward, and a shop. */
+function continueRun(turn: Turn) {
+  turn.state.status = 'roundWon'
+  turn.events.push({ type: 'RUN_CONTINUED' })
+  prepareNextRound(turn)
 }
 
 function earnMoney({ state, events }: Turn) {
@@ -266,7 +275,7 @@ function playHand(turn: Turn, cardIds: string[]) {
     ...scoringEvents,
   )
 
-  if (state.score >= state.config.rounds[state.round - 1].targetScore) winRound(turn)
+  if (state.score >= getTargetScore(state.config, state.round)) winRound(turn)
   else if (state.playsRemaining === 0) loseRun(turn)
   else refillHand(turn, [])
 }
@@ -290,6 +299,11 @@ function findActionError(state: GameState, action: GameAction): ActionError | nu
     case 'nextRound':
       if (state.status !== 'roundWon') return 'INVALID_STATUS'
       return state.rewardOptions.length > 0 ? 'REWARD_PENDING' : null
+
+    case 'continueRun':
+      return state.status === 'runWon' && state.config.endlessGrowth !== null
+        ? null
+        : 'INVALID_STATUS'
 
     case 'chooseReward': {
       if (state.rewardOptions.length === 0) return 'INVALID_STATUS'
@@ -410,6 +424,9 @@ export function applyAction(state: GameState, action: GameAction): ActionResult 
       break
     case 'rerollShop':
       rerollShop(turn)
+      break
+    case 'continueRun':
+      continueRun(turn)
       break
     case 'nextRound':
       beginRound(turn, state.round + 1)

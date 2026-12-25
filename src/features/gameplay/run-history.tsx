@@ -11,6 +11,7 @@ import {
   type GameState,
   type Reward,
 } from '@/engine'
+import { formatNumber } from '@/features/gameplay/format-number'
 import { handLabels } from '@/features/gameplay/labels'
 
 interface RoundHistory {
@@ -33,6 +34,7 @@ function getHistory({ runId, seed, config }: GameState, actions: GameAction[]): 
       current.entries.push(event)
     } else if (
       event.type === 'CARDS_DISCARDED' ||
+      event.type === 'RUN_CONTINUED' ||
       event.type === 'REWARD_CHOSEN' ||
       event.type === 'ITEM_BOUGHT' ||
       event.type === 'SHOP_REROLLED'
@@ -78,8 +80,8 @@ export function RunHistory({ game, actions }: RunHistoryProps) {
                 {handLabels[handType]}, level {handLevel}
               </span>
               <span className="block tabular-nums">
-                {totalChips} × {multiplier} ={' '}
-                <strong className="text-primary">{finalScore.toLocaleString()}</strong>
+                {formatNumber(totalChips)} × {formatNumber(multiplier)} ={' '}
+                <strong className="text-primary">{formatNumber(finalScore)}</strong>
               </span>
             </p>
             <MiniCards cards={getCards(event.cardIds)} highlightedCardIds={scoringCardIds} />
@@ -93,6 +95,8 @@ export function RunHistory({ game, actions }: RunHistoryProps) {
             <MiniCards cards={getCards(event.cardIds)} />
           </>
         )
+      case 'RUN_CONTINUED':
+        return <p>Run won. Continued in Endless.</p>
       case 'REWARD_CHOSEN':
         return <p>Reward: {getRewardLabel(event.reward)}</p>
       case 'ITEM_BOUGHT':
@@ -115,7 +119,7 @@ export function RunHistory({ game, actions }: RunHistoryProps) {
           <div className="flex justify-between gap-2 border-b pb-1 font-semibold">
             <h3 id={`history-round-${round}`}>Round {round}</h3>
             <p className="tabular-nums">
-              {score.toLocaleString()} / {targetScore.toLocaleString()}
+              {formatNumber(score)} / {formatNumber(targetScore)}
             </p>
           </div>
           {entries.length === 0 ? (

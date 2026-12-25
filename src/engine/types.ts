@@ -152,6 +152,8 @@ export interface GameConfig {
   /** Added to the base values for each level above 1. */
   handLevelGains: Record<LeveledHandType, ScoreValue>
   rounds: { targetScore: number }[]
+  /** Multiplies the target of each round after the last one. Null turns endless mode off. */
+  endlessGrowth: number | null
   modifierDefinitions: ModifierDefinition[]
   /** Definition IDs. May contain duplicates. */
   startingModifierIds: string[]
@@ -272,6 +274,8 @@ export type GameAction =
   | { type: 'buyItem'; itemIndex: number }
   | { type: 'rerollShop' }
   | { type: 'nextRound' }
+  /** Keeps playing after the run is won, until a round is lost. */
+  | { type: 'continueRun' }
 
 export type ActionError =
   | 'INVALID_STATUS'
@@ -315,6 +319,7 @@ export type GameEvent =
   | { type: 'ITEM_BOUGHT'; reward: Reward; price: number }
   | { type: 'SHOP_REROLLED'; items: ShopItem[]; price: number }
   | { type: 'RUN_WON' }
+  | { type: 'RUN_CONTINUED' }
   | { type: 'RUN_LOST'; round: number; score: number }
 
 // Replay

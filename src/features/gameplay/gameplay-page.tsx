@@ -8,12 +8,14 @@ import { CardHand } from '@/components/cards/card-hand'
 import { Button } from '@/components/ui/button'
 import {
   applyAction,
+  getTargetScore,
   previewHand,
   type GameAction,
   type GameConfig,
   type GameState,
 } from '@/engine'
 import { DeckView } from '@/features/gameplay/deck-view'
+import { formatCompact } from '@/features/gameplay/format-number'
 import { HandGuide } from '@/features/gameplay/hand-guide'
 import { InfoDialog } from '@/features/gameplay/info-dialog'
 import { getErrorMessage } from '@/features/gameplay/labels'
@@ -29,6 +31,13 @@ import { useGameStore } from '@/stores/game-store'
 
 /** Long enough to ignore the second tap of a double tap. */
 const DOUBLE_TAP_MS = 400
+
+type NextAction = 'nextRound' | 'continueRun'
+
+const nextActionLabels: Record<NextAction, string> = {
+  nextRound: 'Next round',
+  continueRun: 'Continue in Endless',
+}
 
 export function GameplayPage() {
   const game = useGameStore((state) => state.game)
@@ -56,7 +65,7 @@ function Game({ game }: { game: GameState }) {
   const isInstant = useReducedMotionConfig() === true
   const { played, step, skip } = useScoreSequence(eventBatch, isInstant)
   const isAnimating = step !== undefined
-  const canStartNextRound = status === 'roundWon' && game.rewardOptions.length === 0 && !isAnimating
+  const isEndless = game.round > config.rounds.length
 
   const soundedBatchId = useRef(eventBatch?.id)
   useEffect(() => {
@@ -102,13 +111,16 @@ function Game({ game }: { game: GameState }) {
     startRun(replay)
   }
 
+  const canDo = (type: NextAction) => !isAnimating && applyAction(game, { type }).ok
+  const nextAction = canDo('nextRound') ? 'nextRound' : canDo('continueRun') ? 'continueRun' : null
+
   const preview = previewHand(game, selectedIds)
   // The score rises when the animation ends, although the game state is already final.
   const shownScore = isAnimating && played ? game.score - played.result.finalScore : game.score
   const stats = [
-    { label: 'Round', value: `${game.round}/${config.rounds.length}` },
-    { label: 'Target', value: config.rounds[game.round - 1].targetScore.toLocaleString() },
-    { label: 'Score', value: shownScore.toLocaleString() },
+    { label: 'Round', value: isEndless ? game.round : `${game.round}/${config.rounds.length}` },
+    { label: 'Target', value: formatCompact(getTargetScore(config, game.round)) },
+    { label: 'Score', value: formatCompact(shownScore) },
     { label: 'Hands', value: game.playsRemaining },
     { label: 'Discards', value: game.discardsRemaining },
   ]
@@ -117,9 +129,9 @@ function Game({ game }: { game: GameState }) {
     <>
       <dl className="sticky top-0 z-10 grid grid-cols-5 divide-x rounded-xl border bg-card">
         {stats.map(({ label, value }) => (
-          <div key={label} className="px-1 py-2 text-center sm:p-3">
+          <div key={label} className="px-1 py-2 text-center max-[360px]:px-0 sm:p-3">
             <dt className="text-xs text-muted-foreground">{label}</dt>
-            <dd className="font-semibold tabular-nums sm:text-lg">{value}</dd>
+            <dd className="font-semibold tabular-nums max-[360px]:text-sm sm:text-lg">{value}</dd>
           </div>
         ))}
       </dl>
@@ -168,8 +180,13 @@ function Game({ game }: { game: GameState }) {
         lastPlayed={selectedIds.length === 0 ? played : null}
         step={step}
         onSkip={skip}
-        onNextRound={
-          canStartNextRound ? () => dispatchAfterReward({ type: 'nextRound' }) : undefined
+        nextAction={
+          nextAction
+            ? {
+                label: nextActionLabels[nextAction],
+                onClick: () => dispatchAfterReward({ type: nextAction }),
+              }
+            : undefined
         }
       />
 
@@ -245,7 +262,12 @@ function Game({ game }: { game: GameState }) {
         game.shop && <ShopPanel game={game} shop={game.shop} onAction={dispatchAfterReward} />
       ) : (
         <div className="flex flex-wrap justify-center gap-2">
-          <Button autoFocus className="h-11 px-6" onClick={() => restart()}>
+          <Button
+            autoFocus={!nextAction}
+            variant={nextAction ? 'outline' : 'default'}
+            className="h-11 px-6"
+            onClick={() => restart()}
+          >
             New run
           </Button>
           <Button variant="outline" className="h-11 px-6" onClick={() => restart(game)}>
