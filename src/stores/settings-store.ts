@@ -2,15 +2,13 @@ import { create } from 'zustand'
 
 interface SettingsState {
   sound: boolean
-  music: boolean
   reducedMotion: boolean
-  update: (settings: Partial<Pick<SettingsState, 'sound' | 'music' | 'reducedMotion'>>) => void
+  update: (settings: Partial<Pick<SettingsState, 'sound' | 'reducedMotion'>>) => void
 }
 
-/** In-memory only until local persistence is added. */
+/** Saved by src/persistence. */
 export const useSettingsStore = create<SettingsState>()((set) => ({
   sound: true,
-  music: true,
   reducedMotion: false,
   update: (settings) => set(settings),
 }))

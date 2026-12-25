@@ -1,6 +1,6 @@
 # UI/UX Rules
 
-Rules for all MindsPoker screens and components. The visual direction is preliminary; the other sections are requirements.
+Rules for all MindsPoker screens and components. The visual direction describes the current theme; the other sections are requirements.
 
 ## Cards
 
@@ -34,18 +34,19 @@ Rules for all MindsPoker screens and components. The visual direction is prelimi
 
 - Use semantic theme tokens. Do not put raw color values in components.
 - Meet a contrast ratio of at least 4.5:1 for normal text, and 3:1 for large text and meaningful icons.
-- Use decorative fonts for headings only.
+- Use decorative fonts for headings and card ranks only.
 - Use `tabular-nums` for scores and other changing numbers.
 - Use Lucide or custom SVG icons, not emoji.
 
-## Preliminary Visual Direction
+## Visual Direction
 
-Modern Fantasy with elegant card design. Exact colors and fonts are not decided; keep the neutral temporary theme until they are.
+Modern Fantasy with elegant card design, based on the mascot. There is one dark theme. Its tokens are in `src/index.css`.
 
-- **Background:** Deep navy or deep purple
-- **Accent:** Gold, reserved for primary actions and rewards
-- **Card face:** Ivory
-- **Type:** Serif headings with sans-serif body text
+- **Background:** Deep plum, from the mascot's hat
+- **Accent:** Gold, reserved for primary actions, selection, and results
+- **Secondary:** Magenta, from the mascot's body
+- **Card face:** Ivory with a gold edge
+- **Type:** Cinzel for headings and card ranks, system sans-serif for body text
 - **Avoid:** Casino-style green felt and heavy 3D effects
 
 ## Known Gaps

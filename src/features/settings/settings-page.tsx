@@ -4,7 +4,6 @@ import { useSettingsStore } from '@/stores/settings-store'
 
 const options = [
   { key: 'sound', label: 'Sound effects' },
-  { key: 'music', label: 'Music' },
   { key: 'reducedMotion', label: 'Reduce motion' },
 ] as const
 

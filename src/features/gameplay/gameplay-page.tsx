@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useReducedMotionConfig } from 'motion/react'
+import { useEffect, useRef, useState } from 'react'
 
 import { PageLayout } from '@/app/page-layout'
+import { playSound } from '@/audio/play-sound'
 import { CardHand } from '@/components/cards/card-hand'
 import { Button } from '@/components/ui/button'
 import { applyAction, previewHand, type Card, type GameState } from '@/engine'
@@ -9,6 +11,7 @@ import { ModifierBar } from '@/features/gameplay/modifier-bar'
 import { PlayArea } from '@/features/gameplay/play-area'
 import { RewardPicker } from '@/features/gameplay/reward-picker'
 import { useSelectionStore } from '@/features/gameplay/selection-store'
+import { useScoreSequence } from '@/features/gameplay/use-score-sequence'
 import { useGameStore } from '@/stores/game-store'
 
 type SortKey = 'rank' | 'suit'
@@ -41,13 +44,30 @@ export function GameplayPage() {
 function Game({ game }: { game: GameState }) {
   const [sortKey, setSortKey] = useState<SortKey>('rank')
   const { selectedIds, toggle, clear } = useSelectionStore()
-  const events = useGameStore((state) => state.eventBatch?.events)
+  const eventBatch = useGameStore((state) => state.eventBatch)
   const dispatch = useGameStore((state) => state.dispatch)
   const startRun = useGameStore((state) => state.startRun)
 
   const { config, status } = game
   const isPlaying = status === 'playing'
-  const lastPlayed = events?.find((event) => event.type === 'HAND_PLAYED')?.result ?? null
+
+  const isInstant = useReducedMotionConfig() === true
+  const { played, step, skip } = useScoreSequence(eventBatch, isInstant)
+  const isAnimating = step !== undefined
+
+  const soundedBatchId = useRef(eventBatch?.id)
+  useEffect(() => {
+    if (!eventBatch || isAnimating || soundedBatchId.current === eventBatch.id) return
+    soundedBatchId.current = eventBatch.id
+    const types = eventBatch.events.map(({ type }) => type)
+    if (types.includes('RUN_LOST')) playSound('lose')
+    else if (types.includes('ROUND_WON')) playSound('win')
+    else if (types.includes('REWARD_CHOSEN')) playSound('reward')
+    else if (types.includes('CARDS_DRAWN')) playSound('slide')
+  }, [eventBatch, isAnimating])
+
+  // Leaving the page or starting another run removes the old selection.
+  useEffect(() => clear, [clear])
 
   // The engine decides whether an action is allowed, so the rules stay in one place.
   const getError = (type: 'playHand' | 'discardHand') => {
@@ -63,22 +83,29 @@ function Game({ game }: { game: GameState }) {
     const { selectedIds: cardIds } = useSelectionStore.getState()
     if (dispatch({ type, cardIds }) === null) clear()
   }
+  const select = (id: string) => {
+    skip()
+    playSound('select')
+    toggle(id)
+  }
   const restart = (seed?: string) => {
     clear()
     startRun(seed)
   }
 
+  // The score rises when the animation ends, although the game state is already final.
+  const shownScore = isAnimating && played ? game.score - played.result.finalScore : game.score
   const stats = [
     { label: 'Round', value: `${game.round}/${config.rounds.length}` },
     { label: 'Target', value: config.rounds[game.round - 1].targetScore.toLocaleString() },
-    { label: 'Score', value: game.score.toLocaleString() },
+    { label: 'Score', value: shownScore.toLocaleString() },
     { label: 'Hands', value: game.playsRemaining },
     { label: 'Discards', value: game.discardsRemaining },
   ]
 
   return (
     <>
-      <dl className="sticky top-0 z-10 grid grid-cols-5 divide-x rounded-lg border bg-background">
+      <dl className="sticky top-0 z-10 grid grid-cols-5 divide-x rounded-xl border bg-card">
         {stats.map(({ label, value }) => (
           <div key={label} className="px-1 py-2 text-center sm:p-3">
             <dt className="text-xs text-muted-foreground">{label}</dt>
@@ -88,10 +115,11 @@ function Game({ game }: { game: GameState }) {
       </dl>
 
       <PlayArea
-        status={status}
+        game={game}
         preview={previewHand(game, selectedIds)}
-        lastPlayed={selectedIds.length === 0 ? lastPlayed : null}
-        modifiers={game.modifiers}
+        lastPlayed={selectedIds.length === 0 ? played : null}
+        step={step}
+        onSkip={skip}
       />
 
       <ModifierBar
@@ -104,11 +132,11 @@ function Game({ game }: { game: GameState }) {
         <CardHand
           cards={getSortedHand(game, sortKey)}
           selectedIds={selectedIds}
-          onSelect={toggle}
+          onSelect={select}
         />
       )}
 
-      {game.rewardOptions.length > 0 ? (
+      {!isPlaying && isAnimating ? null : game.rewardOptions.length > 0 ? (
         <RewardPicker
           options={game.rewardOptions}
           onChoose={(definitionId) => dispatch({ type: 'chooseReward', definitionId })}

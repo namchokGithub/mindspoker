@@ -43,6 +43,16 @@ pnpm install
 pnpm dev
 ```
 
+## Deployment
+
+The game is a static site for Cloudflare Pages. It is not deployed yet. Connect the repository in the Cloudflare dashboard with these settings:
+
+- **Build command:** `pnpm build`
+- **Build output directory:** `dist`
+- **Environment variable:** `PNPM_VERSION`, set to the version in `packageManager` in `package.json`
+
+`.node-version` selects Node.js 24. Do not add a top-level `404.html`: without one, Pages serves the app for every route.
+
 ## Development Principles
 
 - Engine-first
@@ -54,7 +64,7 @@ pnpm dev
 
 ## Project Status
 
-Early Development — a full six-round run is playable. Players choose a modifier after each round, and any run can be replayed from its seed. The shop, audio, and local saves are not implemented.
+Early Development — a full six-round run is playable. Players choose a modifier after each round, and any run can be replayed from its seed. Runs and settings are saved in the browser. Scoring is animated with sound effects. The shop is a placeholder, and Hand Levels and special cards are not implemented.
 
 ## License
 

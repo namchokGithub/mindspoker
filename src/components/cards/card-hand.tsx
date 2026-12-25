@@ -1,3 +1,5 @@
+import { AnimatePresence, motion } from 'motion/react'
+
 import { PlayingCard } from '@/components/cards/playing-card'
 import type { Card } from '@/engine'
 
@@ -13,16 +15,22 @@ export function CardHand({ cards, selectedIds, onSelect }: CardHandProps) {
     <div
       role="group"
       aria-label="Hand"
-      className="mx-auto flex max-w-64 flex-wrap justify-center gap-x-2 gap-y-4 pt-3 sm:max-w-none"
+      className="relative mx-auto flex max-w-64 flex-wrap justify-center gap-x-2 gap-y-4 pt-3 sm:max-w-none"
     >
-      {cards.map((card) => (
-        <PlayingCard
-          key={card.id}
-          card={card}
-          selected={selectedIds.includes(card.id)}
-          onSelect={onSelect}
-        />
-      ))}
+      <AnimatePresence mode="popLayout">
+        {cards.map((card) => (
+          <motion.div
+            key={card.id}
+            layout="position"
+            initial={{ opacity: 0, y: 32 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -48, pointerEvents: 'none' }}
+            transition={{ duration: 0.25, ease: 'easeOut' }}
+          >
+            <PlayingCard card={card} selected={selectedIds.includes(card.id)} onSelect={onSelect} />
+          </motion.div>
+        ))}
+      </AnimatePresence>
     </div>
   )
 }

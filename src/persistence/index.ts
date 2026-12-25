@@ -1,0 +1,30 @@
+import { readEntry, writeEntry } from '@/persistence/database'
+import { createRunSave, restoreRun } from '@/persistence/run-save'
+import { restoreSettings } from '@/persistence/settings-save'
+import { useGameStore } from '@/stores/game-store'
+import { useSettingsStore } from '@/stores/settings-store'
+
+function save(key: 'run' | 'settings', value: unknown) {
+  // The game stays playable when storage is full or blocked.
+  writeEntry(key, value).catch((error) => console.warn(`Could not save ${key}`, error))
+}
+
+/** Restores saved data, then saves every later change. Never rejects. */
+export async function initPersistence(): Promise<void> {
+  try {
+    const [run, settings] = await Promise.all([readEntry('run'), readEntry('settings')])
+    const restoredRun = restoreRun(run)
+    const restoredSettings = restoreSettings(settings)
+    if (restoredRun) useGameStore.setState(restoredRun)
+    if (restoredSettings) useSettingsStore.setState(restoredSettings)
+  } catch (error) {
+    console.warn('Could not load saved data', error)
+  }
+
+  useGameStore.subscribe(({ game, actions }, previous) => {
+    if (game && game !== previous.game) save('run', createRunSave(game, actions))
+  })
+  useSettingsStore.subscribe(({ sound, reducedMotion }) => {
+    save('settings', { sound, reducedMotion })
+  })
+}

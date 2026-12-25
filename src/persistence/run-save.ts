@@ -1,0 +1,51 @@
+import * as z from 'zod/mini'
+
+import { modifiers } from '@/content/modifiers'
+import {
+  ENGINE_VERSION,
+  replayRun,
+  type GameAction,
+  type GameState,
+  type ReplayRecord,
+} from '@/engine'
+
+const actionSchema: z.ZodMiniType<GameAction> = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('playHand'), cardIds: z.array(z.string()) }),
+  z.object({ type: z.literal('discardHand'), cardIds: z.array(z.string()) }),
+  z.object({ type: z.literal('reorderModifiers'), modifierIds: z.array(z.string()) }),
+  z.object({ type: z.literal('chooseReward'), definitionId: z.nullable(z.string()) }),
+  z.object({ type: z.literal('nextRound') }),
+])
+
+const runSaveSchema = z.object({
+  engineVersion: z.literal(ENGINE_VERSION),
+  runId: z.string(),
+  seed: z.string(),
+  // The engine validates the rest of the configuration when it replays the run.
+  config: z.custom<ReplayRecord['config']>((value) => typeof value === 'object' && value !== null),
+  actions: z.array(actionSchema),
+})
+
+export function createRunSave(game: GameState, actions: GameAction[]): ReplayRecord {
+  const { runId, seed, config } = game
+  return { engineVersion: ENGINE_VERSION, runId, seed, config, actions }
+}
+
+/**
+ * Rebuilds a run by replaying its actions, so a damaged save can never create an impossible state.
+ * Returns null when the save is missing, damaged, or from another version.
+ */
+export function restoreRun(value: unknown): { game: GameState; actions: GameAction[] } | null {
+  const save = runSaveSchema.safeParse(value)
+  if (!save.success) return null
+
+  try {
+    const { state } = replayRun(save.data)
+    const hasUnknownModifier = state.config.modifierDefinitions.some(
+      ({ id }) => !modifiers.some((modifier) => modifier.id === id),
+    )
+    return hasUnknownModifier ? null : { game: state, actions: save.data.actions }
+  } catch {
+    return null
+  }
+}

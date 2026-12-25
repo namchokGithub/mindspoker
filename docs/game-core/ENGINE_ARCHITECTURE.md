@@ -253,3 +253,15 @@ interface GameStore {
 3. ข้าม Animation หรือมี Batch ใหม่เข้ามา ให้แสดง State สุดท้ายทันที
 
 ห้ามรอ Animation จบก่อนอัปเดต Store
+
+### Save and Load
+
+`src/persistence` บันทึกลง IndexedDB ในเครื่อง มีหนึ่ง Run และหนึ่งชุด Settings
+
+- บันทึกหลังทุก Action ที่สำเร็จ โดยเก็บ `ReplayRecord` (Seed, Config และ Actions) ไม่เก็บ `GameState`
+- โหลดโดยตรวจรูปแบบด้วย Zod แล้วเล่นซ้ำด้วย `replayRun` ข้อมูลที่เสียจึงสร้าง State ที่เป็นไปไม่ได้ไม่ได้
+- ข้อมูลเสีย, `ENGINE_VERSION` ไม่ตรง หรือใช้ Modifier ที่ถูกลบแล้ว ให้ถือว่าไม่มี Run ที่บันทึกไว้
+- โหลดให้เสร็จก่อน Render ครั้งแรก เพื่อไม่ให้ Run ใหม่ทับ Run เดิม
+- บันทึกหรือโหลดไม่สำเร็จ เกมต้องเล่นต่อได้
+
+ข้อแลกเปลี่ยน: เพิ่ม `ENGINE_VERSION` เมื่อไร Run ที่ค้างอยู่จะเล่นต่อไม่ได้

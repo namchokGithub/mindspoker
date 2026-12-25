@@ -68,7 +68,7 @@ export function createDefaultConfig(): GameConfig {
       straightFlush: { chips: 100, multiplier: 8 },
       royalStraightFlush: { chips: 120, multiplier: 8 },
     },
-    rounds: [300, 400, 500, 600, 700, 800].map((targetScore) => ({ targetScore })),
+    rounds: [300, 400, 500, 800, 1100, 1500].map((targetScore) => ({ targetScore })),
     modifierDefinitions: [],
     startingModifierIds: [],
     rewardPool: [],

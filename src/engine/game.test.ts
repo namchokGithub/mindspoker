@@ -78,7 +78,7 @@ describe('playHand', () => {
   })
 
   it('wins the run in the final round', () => {
-    const state = createState('KS KD', { state: { round: 6, score: 790 } })
+    const state = createState('KS KD', { state: { round: 6, score: 1490 } })
     const next = act(state, { type: 'playHand', cardIds: ['card-0', 'card-1'] })
 
     expect(next.state.status).toBe('runWon')

@@ -1,15 +1,8 @@
-import { Club, Diamond, Heart, Spade, type LucideIcon } from 'lucide-react'
 import { motion } from 'motion/react'
 
-import type { Card, Suit } from '@/engine'
+import { CardFace } from '@/components/cards/card-face'
+import type { Card } from '@/engine'
 import { cn } from '@/lib/utils'
-
-const suitIcons: Record<Suit, LucideIcon> = {
-  spades: Spade,
-  hearts: Heart,
-  clubs: Club,
-  diamonds: Diamond,
-}
 
 interface PlayingCardProps {
   card: Card
@@ -19,9 +12,6 @@ interface PlayingCardProps {
 }
 
 export function PlayingCard({ card, selected = false, onSelect, className }: PlayingCardProps) {
-  const SuitIcon = suitIcons[card.suit]
-  const isRed = card.suit === 'hearts' || card.suit === 'diamonds'
-
   return (
     <motion.button
       type="button"
@@ -34,17 +24,11 @@ export function PlayingCard({ card, selected = false, onSelect, className }: Pla
       whileTap={{ scale: 0.97 }}
       transition={{ type: 'spring', stiffness: 500, damping: 30 }}
       className={cn(
-        'relative flex aspect-5/7 w-14 shrink-0 cursor-pointer flex-col justify-between rounded-lg border bg-card p-1.5 text-card-foreground shadow-sm outline-none select-none focus-visible:ring-3 focus-visible:ring-ring sm:w-16 sm:p-2 md:w-20 lg:w-24',
-        isRed && 'text-suit-red',
-        selected && 'border-primary ring-2 ring-primary',
+        'block w-14 shrink-0 cursor-pointer rounded-lg outline-none select-none focus-visible:ring-4 focus-visible:ring-ring sm:w-16 md:w-20 lg:w-24',
         className,
       )}
     >
-      <span className="flex w-fit flex-col items-center text-sm leading-none font-semibold sm:text-lg">
-        {card.rank}
-        <SuitIcon aria-hidden className="mt-1 size-3 fill-current sm:size-4" />
-      </span>
-      <SuitIcon aria-hidden className="size-5 self-end fill-current sm:size-8" />
+      <CardFace card={card} className={cn(selected && 'ring-3 ring-primary')} />
     </motion.button>
   )
 }
