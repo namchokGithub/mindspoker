@@ -1,0 +1,62 @@
+import { describe, expect, it } from 'vitest'
+
+import { createDefaultConfig, validateConfig } from './config'
+import type { GameConfig } from './types'
+
+describe('createDefaultConfig', () => {
+  it('is valid and survives JSON serialization', () => {
+    const config = createDefaultConfig()
+
+    expect(() => validateConfig(config)).not.toThrow()
+    expect(JSON.parse(JSON.stringify(config))).toEqual(config)
+  })
+
+  it('returns an independent object each time', () => {
+    const changed = createDefaultConfig()
+    changed.rules.handSize = 1
+    changed.rankChips.A = 0
+    changed.pokerHands.pair.chips = 0
+    changed.rounds[0].targetScore = 1
+    changed.deck.pop()
+
+    expect(createDefaultConfig()).toMatchObject({
+      rules: { handSize: 8 },
+      rankChips: { A: 11 },
+      pokerHands: { pair: { chips: 10, multiplier: 2 } },
+    })
+    expect(createDefaultConfig().rounds[0].targetScore).toBe(300)
+    expect(createDefaultConfig().deck).toHaveLength(52)
+  })
+})
+
+describe('validateConfig', () => {
+  const invalidChanges: [string, (config: GameConfig) => void][] = [
+    ['deck', (c) => (c.deck = [])],
+    ['rounds', (c) => (c.rounds = [])],
+    ['rules.handSize', (c) => (c.rules.handSize = 0)],
+    ['rules.flushSize', (c) => (c.rules.flushSize = 2)],
+    ['rules.straightSize', (c) => (c.rules.straightSize = 6)],
+    ['maxSelectedCards', (c) => (c.maxSelectedCards = 6)],
+    ['minSelectedCards', (c) => (c.minSelectedCards = 0)],
+    ['minSelectedCards', (c) => Object.assign(c, { minSelectedCards: 4, maxSelectedCards: 3 })],
+    ['playsPerRound', (c) => (c.playsPerRound = 0)],
+    ['playsPerRound', (c) => (c.playsPerRound = 1.5)],
+    ['discardsPerRound', (c) => (c.discardsPerRound = -1)],
+    ['maxEffectDrawsPerAction', (c) => (c.maxEffectDrawsPerAction = Infinity)],
+    ['rankChips.A', (c) => (c.rankChips.A = -1)],
+    ['pokerHands.pair.chips', (c) => (c.pokerHands.pair.chips = NaN)],
+    ['pokerHands.pair.multiplier', (c) => (c.pokerHands.pair.multiplier = Infinity)],
+    ['rounds[1].targetScore', (c) => (c.rounds[1].targetScore = 0)],
+  ]
+
+  it.each(invalidChanges)('rejects an invalid %s', (name, change) => {
+    const config = createDefaultConfig()
+    change(config)
+
+    expect(() => validateConfig(config)).toThrow(`Invalid config: ${name} must`)
+  })
+
+  it('allows a round without discards', () => {
+    expect(() => validateConfig({ ...createDefaultConfig(), discardsPerRound: 0 })).not.toThrow()
+  })
+})

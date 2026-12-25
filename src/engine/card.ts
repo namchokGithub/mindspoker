@@ -1,10 +1,6 @@
-export type Suit = 'spades' | 'hearts' | 'clubs' | 'diamonds'
+import type { Card, GameConfig } from './types'
 
-export type Rank = '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | 'J' | 'Q' | 'K' | 'A'
-
-export interface Card {
-  /** Unique per card instance, because a deck may contain duplicates. */
-  id: string
-  rank: Rank
-  suit: Suit
+/** IDs come from deck order, so the same configuration always produces the same cards. */
+export function createDeck(config: GameConfig): Card[] {
+  return config.deck.map(({ rank, suit }, index) => ({ id: `card-${index}`, rank, suit }))
 }

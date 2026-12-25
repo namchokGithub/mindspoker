@@ -1,1 +1,2 @@
-export type { Card, Rank, Suit } from './card'
+export { createDefaultConfig } from './config'
+export type * from './types'

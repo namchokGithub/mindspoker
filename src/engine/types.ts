@@ -1,0 +1,235 @@
+// Cards
+
+export type Suit = 'spades' | 'hearts' | 'clubs' | 'diamonds'
+
+export type Rank = '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | 'J' | 'Q' | 'K' | 'A'
+
+export interface Card {
+  /** Unique per card instance, because a deck may contain duplicates. */
+  id: string
+  rank: Rank
+  suit: Suit
+}
+
+// Poker hands
+
+export type PokerHandType =
+  | 'highCard'
+  | 'pair'
+  | 'twoPair'
+  | 'threeOfAKind'
+  | 'straight'
+  | 'flush'
+  | 'fullHouse'
+  | 'fourOfAKind'
+  | 'straightFlush'
+  | 'royalStraightFlush'
+
+export interface HandEvaluation {
+  handType: PokerHandType
+  /** In selection order. */
+  scoringCardIds: string[]
+}
+
+// Rules
+
+export interface GameRules {
+  handSize: number
+  flushSize: number
+  straightSize: number
+  allPlayedCardsScore: boolean
+}
+
+export type RuleChange =
+  | { rule: 'handSize'; operation: 'add'; amount: number }
+  | { rule: 'flushSize' | 'straightSize'; operation: 'set'; value: 3 | 4 | 5 }
+  | { rule: 'allPlayedCardsScore'; operation: 'set'; value: boolean }
+
+// Modifiers
+
+export type Condition =
+  | { type: 'cardSuit'; suits: Suit[] }
+  | { type: 'cardRank'; ranks: Rank[] }
+  | { type: 'handType'; handTypes: PokerHandType[] }
+  | { type: 'cardCount'; min: number }
+
+export type Amount = number | { counter: string; times: number }
+
+export type Operation =
+  | { type: 'addChips'; amount: Amount }
+  | { type: 'addMultiplier'; amount: Amount }
+  | { type: 'timesMultiplier'; amount: Amount }
+  | { type: 'drawCards'; count: number }
+  | { type: 'addCounter'; counter: string; amount: number }
+
+export type EffectTrigger =
+  'cardsDrawn' | 'cardScored' | 'handScored' | 'cardsDiscarded' | 'roundEnded'
+
+export interface Effect {
+  trigger: EffectTrigger
+  /** All conditions must pass. An empty list always passes. */
+  conditions: Condition[]
+  operations: Operation[]
+}
+
+export interface Retrigger {
+  /** Only cardSuit, cardRank, and handType are allowed. */
+  conditions: Condition[]
+  count: number
+}
+
+export interface ModifierDefinition {
+  id: string
+  ruleChanges: RuleChange[]
+  retriggers: Retrigger[]
+  effects: Effect[]
+}
+
+export interface ModifierInstance {
+  id: string
+  definitionId: string
+  counters: Record<string, number>
+}
+
+export type EffectSource = { type: 'modifier'; modifierId: string }
+
+// Configuration
+
+export interface GameConfig {
+  /** May contain duplicates. */
+  deck: { rank: Rank; suit: Suit }[]
+  rules: GameRules
+  minSelectedCards: number
+  maxSelectedCards: number
+  playsPerRound: number
+  discardsPerRound: number
+  rankChips: Record<Rank, number>
+  pokerHands: Record<PokerHandType, { chips: number; multiplier: number }>
+  rounds: { targetScore: number }[]
+  modifierDefinitions: ModifierDefinition[]
+  /** Definition IDs. May contain duplicates. */
+  startingModifierIds: string[]
+  maxEffectDrawsPerAction: number
+}
+
+// Scoring
+
+export interface ScoreValue {
+  chips: number
+  multiplier: number
+}
+
+export type ScoringStep = { before: ScoreValue; after: ScoreValue } & (
+  | { type: 'base' }
+  | { type: 'card'; cardId: string; pass: number }
+  | { type: 'retrigger'; cardId: string; pass: number; source: EffectSource }
+  | {
+      type: 'effect'
+      source: EffectSource
+      /** Only present for cardScored effects. */
+      card?: { cardId: string; pass: number }
+      operation: 'addChips' | 'addMultiplier' | 'timesMultiplier'
+      amount: number
+    }
+)
+
+export interface ScoringResult {
+  handType: PokerHandType
+  scoringCardIds: string[]
+  steps: ScoringStep[]
+  totalChips: number
+  multiplier: number
+  finalScore: number
+}
+
+export interface ScoreOutcome {
+  result: ScoringResult
+  /** Modifiers with their counters after scoring. */
+  modifiers: ModifierInstance[]
+  events: GameEvent[]
+}
+
+// Game state
+
+/** Four unsigned 32-bit integers used by sfc32. */
+export type RngState = [number, number, number, number]
+
+export type GameStatus = 'playing' | 'roundWon' | 'runWon' | 'runLost'
+
+export interface GameState {
+  schemaVersion: number
+  runId: string
+  seed: string
+  config: GameConfig
+
+  status: GameStatus
+  /** Starts at 1. */
+  round: number
+
+  score: number
+  playsRemaining: number
+  discardsRemaining: number
+
+  deck: Card[]
+  /** Index 0 is drawn next. */
+  drawPile: string[]
+  hand: string[]
+  playedPile: string[]
+  discardPile: string[]
+
+  modifiers: ModifierInstance[]
+  rng: { shuffle: RngState }
+}
+
+// Actions
+
+export type GameAction =
+  | { type: 'playHand'; cardIds: string[] }
+  | { type: 'discardHand'; cardIds: string[] }
+  | { type: 'reorderModifiers'; modifierIds: string[] }
+  | { type: 'nextRound' }
+
+export type ActionError =
+  | 'INVALID_STATUS'
+  | 'INVALID_CARD_COUNT'
+  | 'DUPLICATE_CARD'
+  | 'CARD_NOT_IN_HAND'
+  | 'NO_PLAYS_REMAINING'
+  | 'NO_DISCARDS_REMAINING'
+  | 'INVALID_MODIFIER_ORDER'
+
+export type ActionResult =
+  { ok: true; state: GameState; events: GameEvent[] } | { ok: false; error: ActionError }
+
+// Events
+
+export type GameEvent =
+  | { type: 'RUN_STARTED'; runId: string; seed: string }
+  | { type: 'ROUND_STARTED'; round: number; targetScore: number }
+  | { type: 'CARDS_DRAWN'; cardIds: string[]; reason: 'roundStart' | 'refill' | 'effect' }
+  | { type: 'HAND_PLAYED'; cardIds: string[]; result: ScoringResult; roundScore: number }
+  | { type: 'CARDS_DISCARDED'; cardIds: string[] }
+  | { type: 'MODIFIERS_REORDERED'; modifierIds: string[] }
+  | {
+      type: 'EFFECT_TRIGGERED'
+      source: EffectSource
+      trigger: EffectTrigger
+      outcome:
+        | { type: 'addCounter'; counter: string; /** After the change. */ value: number }
+        | { type: 'drawCards'; cardIds: string[] }
+    }
+  | { type: 'EFFECT_LIMIT_REACHED'; source: EffectSource }
+  | { type: 'ROUND_WON'; round: number; score: number }
+  | { type: 'RUN_WON' }
+  | { type: 'RUN_LOST'; round: number; score: number }
+
+// Replay
+
+export interface ReplayRecord {
+  engineVersion: number
+  runId: string
+  seed: string
+  config: GameConfig
+  /** Successful actions only, in order. */
+  actions: GameAction[]
+}
