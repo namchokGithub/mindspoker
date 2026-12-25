@@ -86,7 +86,10 @@ export function playCheckedRun(seed: string, config: GameConfig) {
   while (state.status === 'playing' || state.status === 'roundWon') {
     expectInvariants(state)
     let action: GameAction = { type: 'nextRound' }
-    if (state.status === 'playing') {
+    if (state.rewardOptions.length > 0) {
+      const options = [...state.rewardOptions, null]
+      action = { type: 'chooseReward', definitionId: options[choose(options.length)] }
+    } else if (state.status === 'playing') {
       const pool = [...state.hand]
       const count = Math.min(1 + choose(5), pool.length)
       const cardIds = Array.from({ length: count }, () => pool.splice(choose(pool.length), 1)[0])

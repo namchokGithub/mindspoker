@@ -153,6 +153,6 @@
 ## After v1
 
 1. Hand Level และรางวัลเลือก 1 จาก 3 หลังชนะ Round พร้อมปรับ Target Score ใหม่
-2. การได้รับ Modifier ระหว่าง Run
+2. การได้รับ Modifier ระหว่าง Run (เสร็จแล้ว)
 3. Save และ Load ด้วย Dexie โดยตรวจข้อมูลด้วย Zod
 4. Score Animation แบบเต็มและ Audio

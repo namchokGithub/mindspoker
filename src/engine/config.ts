@@ -71,6 +71,8 @@ export function createDefaultConfig(): GameConfig {
     rounds: [300, 400, 500, 600, 700, 800].map((targetScore) => ({ targetScore })),
     modifierDefinitions: [],
     startingModifierIds: [],
+    rewardPool: [],
+    rewardChoices: 3,
     maxEffectDrawsPerAction: 20,
   }
 }
@@ -140,6 +142,7 @@ export function validateConfig(config: GameConfig): void {
   assertInteger('playsPerRound', config.playsPerRound, 1)
   assertInteger('discardsPerRound', config.discardsPerRound, 0)
   assertInteger('maxEffectDrawsPerAction', config.maxEffectDrawsPerAction, 0)
+  assertInteger('rewardChoices', config.rewardChoices, 0)
 
   for (const [rank, chips] of Object.entries(config.rankChips)) {
     assertNonNegative(`rankChips.${rank}`, chips)
@@ -157,9 +160,14 @@ export function validateConfig(config: GameConfig): void {
     throw new Error('Invalid config: modifierDefinitions must not repeat an ID')
   }
   config.modifierDefinitions.forEach(validateModifier)
-  for (const id of config.startingModifierIds) {
-    if (!definitionIds.includes(id)) {
-      throw new Error(`Invalid config: startingModifierIds must not use unknown ID ${id}`)
+  for (const name of ['startingModifierIds', 'rewardPool'] as const) {
+    for (const id of config[name]) {
+      if (!definitionIds.includes(id)) {
+        throw new Error(`Invalid config: ${name} must not use unknown ID ${id}`)
+      }
     }
+  }
+  if (new Set(config.rewardPool).size !== config.rewardPool.length) {
+    throw new Error('Invalid config: rewardPool must not repeat an ID')
   }
 }

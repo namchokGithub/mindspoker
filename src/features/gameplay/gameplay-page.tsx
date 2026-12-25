@@ -5,7 +5,9 @@ import { CardHand } from '@/components/cards/card-hand'
 import { Button } from '@/components/ui/button'
 import { applyAction, previewHand, type Card, type GameState } from '@/engine'
 import { getErrorMessage } from '@/features/gameplay/labels'
+import { ModifierBar } from '@/features/gameplay/modifier-bar'
 import { PlayArea } from '@/features/gameplay/play-area'
+import { RewardPicker } from '@/features/gameplay/reward-picker'
 import { useSelectionStore } from '@/features/gameplay/selection-store'
 import { useGameStore } from '@/stores/game-store'
 
@@ -33,7 +35,7 @@ export function GameplayPage() {
     if (!store.game) store.startRun()
   }, [])
 
-  return <PageLayout title="Gameplay">{game && <Game game={game} />}</PageLayout>
+  return <PageLayout title="Gameplay">{game && <Game key={game.runId} game={game} />}</PageLayout>
 }
 
 function Game({ game }: { game: GameState }) {
@@ -89,16 +91,29 @@ function Game({ game }: { game: GameState }) {
         status={status}
         preview={previewHand(game, selectedIds)}
         lastPlayed={selectedIds.length === 0 ? lastPlayed : null}
+        modifiers={game.modifiers}
       />
 
-      <CardHand
-        cards={getSortedHand(game, sortKey)}
-        selectedIds={selectedIds}
-        disabled={!isPlaying}
-        onSelect={toggle}
+      <ModifierBar
+        modifiers={game.modifiers}
+        canReorder={isPlaying || status === 'roundWon'}
+        onReorder={(modifierIds) => dispatch({ type: 'reorderModifiers', modifierIds })}
       />
 
-      {isPlaying ? (
+      {isPlaying && (
+        <CardHand
+          cards={getSortedHand(game, sortKey)}
+          selectedIds={selectedIds}
+          onSelect={toggle}
+        />
+      )}
+
+      {game.rewardOptions.length > 0 ? (
+        <RewardPicker
+          options={game.rewardOptions}
+          onChoose={(definitionId) => dispatch({ type: 'chooseReward', definitionId })}
+        />
+      ) : isPlaying ? (
         <div className="flex flex-col items-center gap-2">
           <p aria-live="polite" className="min-h-5 text-center text-sm text-muted-foreground">
             {selectedIds.length} selected.{' '}

@@ -43,6 +43,8 @@ describe('validateConfig', () => {
     ['playsPerRound', (c) => (c.playsPerRound = 1.5)],
     ['discardsPerRound', (c) => (c.discardsPerRound = -1)],
     ['maxEffectDrawsPerAction', (c) => (c.maxEffectDrawsPerAction = Infinity)],
+    ['rewardChoices', (c) => (c.rewardChoices = -1)],
+    ['rewardPool', (c) => (c.rewardPool = ['missing'])],
     ['rankChips.A', (c) => (c.rankChips.A = -1)],
     ['pokerHands.pair.chips', (c) => (c.pokerHands.pair.chips = NaN)],
     ['pokerHands.pair.multiplier', (c) => (c.pokerHands.pair.multiplier = Infinity)],

@@ -28,7 +28,8 @@ src/
     testing.ts          # ตัวช่วยสำหรับเทสต์เท่านั้น
     *.test.ts           # Unit Tests อยู่ข้างไฟล์ที่ทดสอบ
   content/
-    modifiers.ts        # ข้อมูล Modifier Definitions
+    modifiers.ts        # ข้อมูล ชื่อ และคำอธิบายของ Modifier
+    game-config.ts      # Configuration ของ Run ปกติ
     modifiers.test.ts   # ทดสอบ Modifier ทีละใบและทีละคู่
   stores/
     game-store.ts       # เชื่อม Engine กับ React
@@ -46,7 +47,7 @@ src/
 ```text
 app / features ──> stores/game-store ──> engine/index
                           │
-                          └──> content/modifiers ──> engine/index (Types เท่านั้น)
+                          └──> content/ ──> engine/index
 
 engine/index ──> replay, game, config, types
 replay ───────> game, types
@@ -134,13 +135,14 @@ interface GameState {
   discardPile: string[]
 
   modifiers: ModifierInstance[]
-  rng: { shuffle: RngState }
+  rewardOptions: string[] // Definition ID ที่รอให้เลือก ว่างเมื่อไม่มี
+  rng: { shuffle: RngState; reward: RngState }
 }
 ```
 
 - Target Score คือ `config.rounds[round - 1].targetScore`
 - ไพ่ที่จั่วใหม่ต่อท้าย `hand` และการเรียงเพื่อแสดงผลทำใน UI
-- Modifier Instance ID ใช้รูปแบบ `modifier-0`, `modifier-1` ตามลำดับใน `startingModifierIds`
+- Modifier Instance ID ใช้รูปแบบ `modifier-0`, `modifier-1` ตามลำดับใน `startingModifierIds` แล้วนับต่อเมื่อได้รับรางวัล
 
 ### Game Events
 
@@ -164,20 +166,22 @@ type GameEvent =
     }
   | { type: 'EFFECT_LIMIT_REACHED'; source: EffectSource }
   | { type: 'ROUND_WON'; round: number; score: number }
+  | { type: 'REWARD_OFFERED'; definitionIds: string[] }
+  | { type: 'REWARD_CHOSEN'; definitionId: string | null }
   | { type: 'RUN_WON' }
   | { type: 'RUN_LOST'; round: number; score: number }
 ```
 
 ลำดับ Events ของแต่ละกรณี (`...` คือ Events จาก Effect ถ้ามี)
 
-| กรณี               | ลำดับ                                                                 |
-| ----------------- | -------------------------------------------------------------------- |
-| เริ่ม Run           | `RUN_STARTED`, `ROUND_STARTED`, `CARDS_DRAWN`, ...                   |
-| เริ่ม Round ถัดไป    | `ROUND_STARTED`, `CARDS_DRAWN`, ...                                  |
-| Play แล้วเล่นต่อ     | `HAND_PLAYED`, ..., `CARDS_DRAWN`, ...                               |
-| Play แล้วชนะ Round | `HAND_PLAYED`, ..., `ROUND_WON`, ... และ `RUN_WON` ถ้าเป็น Round สุดท้าย |
-| Play แล้วแพ้        | `HAND_PLAYED`, ..., `RUN_LOST`                                       |
-| Discard           | `CARDS_DISCARDED`, `CARDS_DRAWN`, ...                                |
+| กรณี               | ลำดับ                                                                                               |
+| ----------------- | -------------------------------------------------------------------------------------------------- |
+| เริ่ม Run           | `RUN_STARTED`, `ROUND_STARTED`, `CARDS_DRAWN`, ...                                                 |
+| เริ่ม Round ถัดไป    | `ROUND_STARTED`, `CARDS_DRAWN`, ...                                                                |
+| Play แล้วเล่นต่อ     | `HAND_PLAYED`, ..., `CARDS_DRAWN`, ...                                                             |
+| Play แล้วชนะ Round | `HAND_PLAYED`, ..., `ROUND_WON`, ... และ `RUN_WON` ถ้าเป็น Round สุดท้าย หรือ `REWARD_OFFERED` ถ้ามีรางวัล |
+| Play แล้วแพ้        | `HAND_PLAYED`, ..., `RUN_LOST`                                                                     |
+| Discard           | `CARDS_DISCARDED`, `CARDS_DRAWN`, ...                                                              |
 
 เมื่อ `drawCards` ทำงาน ให้ส่ง `EFFECT_TRIGGERED` ก่อน `CARDS_DRAWN` ที่มี `reason: 'effect'` และถ้าไม่มีไพ่ให้จั่ว ไม่ต้องส่งทั้งสอง Event
 

@@ -58,6 +58,7 @@ Core Game Engine     Pure Functions (src/engine)
 | Run State   | Status, Current Round                                      |
 | Round State | Current Score, Plays Remaining, Discards Remaining         |
 | Card State  | Deck, Draw Pile, Hand, Played Pile, Discard Pile           |
+| Rewards     | Modifier ที่รอให้เลือก                                         |
 | Modifiers   | รายการ `ModifierInstance` ตามลำดับซ้ายไปขวา                  |
 | RNG State   | State ปัจจุบันของแต่ละ Stream                                  |
 
@@ -78,7 +79,8 @@ playing  --ถึงเป้าหมาย และยังมี Round ถ�
 playing  --ถึงเป้าหมายใน Round สุดท้าย--> runWon
 playing  --แพ้ Round--> runLost
 
-roundWon --nextRound--> playing
+roundWon --chooseReward--> roundWon   [เมื่อมีรางวัลให้เลือก]
+roundWon --nextRound--> playing       [เมื่อเลือกหรือข้ามรางวัลแล้ว]
 ```
 
 ```ts
@@ -96,6 +98,7 @@ type GameAction =
   | { type: 'playHand'; cardIds: string[] }
   | { type: 'discardHand'; cardIds: string[] }
   | { type: 'reorderModifiers'; modifierIds: string[] }
+  | { type: 'chooseReward'; definitionId: string | null } // null คือข้าม
   | { type: 'nextRound' }
 
 type ActionResult =
@@ -110,6 +113,8 @@ type ActionError =
   | 'NO_PLAYS_REMAINING'
   | 'NO_DISCARDS_REMAINING'
   | 'INVALID_MODIFIER_ORDER'
+  | 'INVALID_REWARD'
+  | 'REWARD_PENDING'
 
 startRun(options: { runId: string; seed: string; config: GameConfig }): {
   state: GameState
@@ -296,19 +301,11 @@ interface Retrigger {
 
 ยังไม่รองรับใน v1 และให้เพิ่มเมื่อมีการ์ดที่ต้องใช้จริง: คัดลอก Modifier อื่น, Effect แบบสุ่ม, Effect บนไพ่ และการสร้างหรือทำลายไพ่
 
-### Example Modifiers
+### Modifiers
 
-ใช้พิสูจน์ว่า Engine รองรับทุก Trigger, Rule Changes และ Retrigger ค่าทั้งหมดเป็นค่าชั่วคราว และไม่อยู่ใน Run เริ่มต้น
+Modifier 12 ใบอยู่ใน `src/content/modifiers.ts` ซึ่งเป็น Source of Truth ของชื่อ คำอธิบาย และค่า ชุดนี้ครอบคลุมทุก Trigger, Rule Changes และ Retrigger
 
-| ID             | Effect                                                                                 |
-| -------------- | -------------------------------------------------------------------------------------- |
-| `heart-boost`  | `cardScored`: ไพ่ Hearts แต่ละใบเพิ่ม Multiplier 2                                         |
-| `pair-double`  | `handScored`: Pair คูณ Multiplier 2                                                     |
-| `full-discard` | `cardsDiscarded`: ทิ้งอย่างน้อย 5 ใบ จั่วเพิ่ม 1 ใบ                                            |
-| `big-draw`     | `cardsDrawn`: จั่วพร้อมกันอย่างน้อย 5 ใบ เพิ่ม Counter 1 และ `handScored`: +5 Chips ต่อ Counter |
-| `round-growth` | `roundEnded`: เพิ่ม Counter 1 และ `handScored`: +1 Multiplier ต่อ Counter                 |
-| `four-flush`   | Rule Change: Flush Size เป็น 4                                                          |
-| `heart-echo`   | Retrigger: ไพ่ Hearts แต่ละใบ 1 ครั้ง                                                      |
+ลำดับในไฟล์มีผลต่อการสุ่มรางวัล จึงให้เพิ่มใบใหม่ต่อท้าย
 
 ## Game Events
 
@@ -323,6 +320,8 @@ interface Retrigger {
 | `EFFECT_TRIGGERED`     | Operation นอกการคิดคะแนนทำงาน พร้อม `EffectSource`, Trigger และผลลัพธ์ |
 | `EFFECT_LIMIT_REACHED` | `drawCards` ถูกข้ามเพราะครบขีดจำกัด                                    |
 | `ROUND_WON`            | ชนะ Round รวมถึง Round สุดท้าย                                        |
+| `REWARD_OFFERED`       | เสนอรางวัลหลัง `ROUND_WON`                                           |
+| `REWARD_CHOSEN`        | เลือกหรือข้ามรางวัล                                                    |
 | `RUN_WON`              | ชนะ Run ส่งต่อจาก `ROUND_WON`                                        |
 | `RUN_LOST`             | แพ้ Round ซึ่งทำให้จบ Run                                              |
 
@@ -336,7 +335,7 @@ interface Retrigger {
 - ใช้อัลกอริทึม `sfc32` ที่เขียนไว้ใน Engine และแปลง Seed ด้วย `cyrb128` เพื่อให้ผลไม่เปลี่ยนตามเวอร์ชันของ Library
 - Shuffle ด้วย Fisher–Yates โดยเริ่มจากลำดับไพ่ใน Deck เสมอ
 - แยก Stream ตามการใช้งาน เช่น `shuffle` โดยสร้างจาก Seed กับชื่อ Stream เพื่อไม่ให้ Random Events ใหม่เปลี่ยนลำดับไพ่
-- v1 มีเฉพาะ Stream `shuffle`
+- มี Stream `shuffle` สำหรับไพ่ และ `reward` สำหรับรางวัล
 
 ## Replay
 
@@ -375,12 +374,14 @@ interface GameConfig {
   rounds: { targetScore: number }[]
   modifierDefinitions: ModifierDefinition[]
   startingModifierIds: string[] // Definition ID ซ้ำกันได้
+  rewardPool: string[] // Definition ID ที่สุ่มเป็นรางวัลได้ ห้ามซ้ำ
+  rewardChoices: number
   maxEffectDrawsPerAction: number
 }
 ```
 
 - `maxSelectedCards` ต้องไม่เกิน 5 เพราะกติกา Poker Hand กำหนดไว้สำหรับไพ่ไม่เกิน 5 ใบ
-- ค่าเริ่มต้นใช้ Deck มาตรฐาน 52 ใบ และ `startingModifierIds` ว่าง
+- ค่าเริ่มต้นใช้ Deck มาตรฐาน 52 ใบ โดย `startingModifierIds` และ `rewardPool` ว่าง แอปกำหนด `rewardPool` ใน `src/content/game-config.ts`
 - `deck` มีไพ่ซ้ำได้ Engine สร้าง Instance ID ของไพ่และ Modifier จากลำดับในรายการ จึงได้ ID เดิมทุกครั้ง
 
 ## Engine Invariants
@@ -404,7 +405,7 @@ interface GameConfig {
 - สลับลำดับ `addMultiplier` กับ `timesMultiplier` แล้วได้คะแนนตาม Scoring Order
 - `previewHand` ได้คะแนนตรงกับ `playHand`
 - Deck ที่มี Rank และ Suit ซ้ำกันเล่น ทิ้ง และคิดคะแนนได้ถูกใบ
-- Example Modifiers ทุกใบทำงานโดย Engine ไม่อ้างถึง Modifier ID
+- Modifier ทุกใบทำงานโดย Engine ไม่อ้างถึง Modifier ID
 - Effect ที่จั่วไพ่ต่อกันไม่รู้จบหยุดที่ขีดจำกัด
 - Flush Size 4 ทำให้ไพ่ Suit เดียวกัน 4 ใบเป็น Flush และกลับเป็นกฎเดิมเมื่อไม่มี Modifier นั้น
 - `heart-boost` กับ `heart-echo` ทำงานร่วมกันแล้ว ไพ่ Hearts แต่ละใบเพิ่ม Multiplier 2 สองครั้ง

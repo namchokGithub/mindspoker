@@ -1,8 +1,8 @@
 import { create } from 'zustand'
 
+import { createGameConfig } from '@/content/game-config'
 import {
   applyAction,
-  createDefaultConfig,
   startRun,
   type ActionError,
   type GameAction,
@@ -38,7 +38,7 @@ export const useGameStore = create<GameStore>()((set, get) => {
       const { state, events } = startRun({
         runId: createRandomId(),
         seed,
-        config: createDefaultConfig(),
+        config: createGameConfig(),
       })
       set({ game: state, actions: [], eventBatch: nextBatch(events) })
     },

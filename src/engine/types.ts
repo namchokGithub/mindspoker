@@ -109,6 +109,10 @@ export interface GameConfig {
   modifierDefinitions: ModifierDefinition[]
   /** Definition IDs. May contain duplicates. */
   startingModifierIds: string[]
+  /** Definition IDs that can be offered after a round. */
+  rewardPool: string[]
+  /** Number of modifiers offered after each round except the last. */
+  rewardChoices: number
   maxEffectDrawsPerAction: number
 }
 
@@ -178,7 +182,9 @@ export interface GameState {
   discardPile: string[]
 
   modifiers: ModifierInstance[]
-  rng: { shuffle: RngState }
+  /** Definition IDs waiting for a choice. Empty when there is nothing to choose. */
+  rewardOptions: string[]
+  rng: { shuffle: RngState; reward: RngState }
 }
 
 // Actions
@@ -187,6 +193,8 @@ export type GameAction =
   | { type: 'playHand'; cardIds: string[] }
   | { type: 'discardHand'; cardIds: string[] }
   | { type: 'reorderModifiers'; modifierIds: string[] }
+  /** A null definition ID skips the reward. */
+  | { type: 'chooseReward'; definitionId: string | null }
   | { type: 'nextRound' }
 
 export type ActionError =
@@ -197,6 +205,8 @@ export type ActionError =
   | 'NO_PLAYS_REMAINING'
   | 'NO_DISCARDS_REMAINING'
   | 'INVALID_MODIFIER_ORDER'
+  | 'INVALID_REWARD'
+  | 'REWARD_PENDING'
 
 export type ActionResult =
   { ok: true; state: GameState; events: GameEvent[] } | { ok: false; error: ActionError }
@@ -220,6 +230,8 @@ export type GameEvent =
     }
   | { type: 'EFFECT_LIMIT_REACHED'; source: EffectSource }
   | { type: 'ROUND_WON'; round: number; score: number }
+  | { type: 'REWARD_OFFERED'; definitionIds: string[] }
+  | { type: 'REWARD_CHOSEN'; definitionId: string | null }
   | { type: 'RUN_WON' }
   | { type: 'RUN_LOST'; round: number; score: number }
 

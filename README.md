@@ -54,7 +54,7 @@ pnpm dev
 
 ## Project Status
 
-Early Development — a full six-round run is playable. The engine also supports modifiers and replays, but players cannot obtain modifiers yet. The shop, audio, and local saves are not implemented.
+Early Development — a full six-round run is playable. Players choose a modifier after each round, and any run can be replayed from its seed. The shop, audio, and local saves are not implemented.
 
 ## License
 

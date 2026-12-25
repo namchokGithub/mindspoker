@@ -13,14 +13,15 @@ import type {
   GameConfig,
   GameEvent,
   GameState,
+  ModifierInstance,
   ScoringResult,
 } from './types'
 
 /** Increase when the shape of GameState changes. */
-const SCHEMA_VERSION = 1
+const SCHEMA_VERSION = 2
 
 /** Increase when the same input gives a different result. */
-export const ENGINE_VERSION = 1
+export const ENGINE_VERSION = 2
 
 interface PendingTrigger {
   trigger: EffectTrigger
@@ -114,6 +115,34 @@ function winRound(turn: Turn) {
   events.push({ type: 'ROUND_WON', round: state.round, score: state.score })
   runTriggers(turn, [{ trigger: 'roundEnded', context: {} }])
   if (isFinalRound) events.push({ type: 'RUN_WON' })
+  else offerReward(turn)
+}
+
+function offerReward({ state, events }: Turn) {
+  const { rewardPool, rewardChoices } = state.config
+  const available = rewardPool.filter(
+    (id) => !state.modifiers.some(({ definitionId }) => definitionId === id),
+  )
+  const { items, rng } = shuffle(available, state.rng.reward)
+  const definitionIds = items.slice(0, rewardChoices)
+  if (definitionIds.length === 0) return
+
+  state.rewardOptions = definitionIds
+  state.rng = { ...state.rng, reward: rng }
+  events.push({ type: 'REWARD_OFFERED', definitionIds: [...definitionIds] })
+}
+
+// Modifiers are never removed, so their count gives an unused ID.
+function createModifier(definitionId: string, index: number): ModifierInstance {
+  return { id: `modifier-${index}`, definitionId, counters: {} }
+}
+
+function chooseReward({ state, events }: Turn, definitionId: string | null) {
+  state.rewardOptions = []
+  if (definitionId !== null) {
+    state.modifiers = [...state.modifiers, createModifier(definitionId, state.modifiers.length)]
+  }
+  events.push({ type: 'REWARD_CHOSEN', definitionId })
 }
 
 function loseRun(turn: Turn) {
@@ -166,7 +195,15 @@ function reorderModifiers({ state, events }: Turn, modifierIds: string[]) {
 function findActionError(state: GameState, action: GameAction): ActionError | null {
   switch (action.type) {
     case 'nextRound':
-      return state.status === 'roundWon' ? null : 'INVALID_STATUS'
+      if (state.status !== 'roundWon') return 'INVALID_STATUS'
+      return state.rewardOptions.length > 0 ? 'REWARD_PENDING' : null
+
+    case 'chooseReward': {
+      if (state.rewardOptions.length === 0) return 'INVALID_STATUS'
+      const { definitionId } = action
+      const isOffered = definitionId === null || state.rewardOptions.includes(definitionId)
+      return isOffered ? null : 'INVALID_REWARD'
+    }
 
     case 'reorderModifiers': {
       if (state.status !== 'playing' && state.status !== 'roundWon') return 'INVALID_STATUS'
@@ -218,12 +255,12 @@ export function startRun(options: { runId: string; seed: string; config: GameCon
       hand: [],
       playedPile: [],
       discardPile: [],
-      modifiers: config.startingModifierIds.map((definitionId, index) => ({
-        id: `modifier-${index}`,
-        definitionId,
-        counters: {},
-      })),
-      rng: { shuffle: createRngState(seed, 'shuffle') },
+      modifiers: config.startingModifierIds.map(createModifier),
+      rewardOptions: [],
+      rng: {
+        shuffle: createRngState(seed, 'shuffle'),
+        reward: createRngState(seed, 'reward'),
+      },
     },
     events: [{ type: 'RUN_STARTED', runId, seed }],
   }
@@ -246,6 +283,9 @@ export function applyAction(state: GameState, action: GameAction): ActionResult 
       break
     case 'reorderModifiers':
       reorderModifiers(turn, action.modifierIds)
+      break
+    case 'chooseReward':
+      chooseReward(turn, action.definitionId)
       break
     case 'nextRound':
       beginRound(turn, state.round + 1)

@@ -4,11 +4,10 @@ import type { Card } from '@/engine'
 interface CardHandProps {
   cards: Card[]
   selectedIds: string[]
-  disabled?: boolean
   onSelect: (id: string) => void
 }
 
-export function CardHand({ cards, selectedIds, disabled, onSelect }: CardHandProps) {
+export function CardHand({ cards, selectedIds, onSelect }: CardHandProps) {
   return (
     // The narrow width gives rows of four on mobile, so cards never overlap.
     <div
@@ -21,7 +20,6 @@ export function CardHand({ cards, selectedIds, disabled, onSelect }: CardHandPro
           key={card.id}
           card={card}
           selected={selectedIds.includes(card.id)}
-          disabled={disabled}
           onSelect={onSelect}
         />
       ))}
