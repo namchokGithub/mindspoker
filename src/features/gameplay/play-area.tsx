@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button'
 import { getModifier } from '@/content/modifiers'
 import type { Card, GameState, ScoringResult, ScoringStep } from '@/engine'
 import { handLabels } from '@/features/gameplay/labels'
+import { PokerTable } from '@/features/gameplay/poker-table'
 import { getContributions } from '@/features/gameplay/score-breakdown'
 import { cn } from '@/lib/utils'
 
@@ -19,11 +20,16 @@ const operationLabels = {
   timesMultiplier: (amount: number) => `×${amount} multiplier`,
 }
 
+interface ShownHand {
+  cardIds: string[]
+  result: ScoringResult
+}
+
 interface PlayAreaProps {
   game: GameState
   /** The selected hand before it is played. */
-  preview: ScoringResult | null
-  lastPlayed: { cardIds: string[]; result: ScoringResult } | null
+  preview: ShownHand | null
+  lastPlayed: ShownHand | null
   /** The scoring step being shown, or undefined when there is no animation. */
   step: ScoringStep | undefined
   onSkip: () => void
@@ -47,10 +53,8 @@ function getStepLabel(step: ScoringStep, result: ScoringResult, game: GameState)
 
 export function PlayArea({ game, preview, lastPlayed, step, onSkip, onNextRound }: PlayAreaProps) {
   const outcome = step ? null : outcomeLabels[game.status]
-  const result = preview ?? lastPlayed?.result
-  const playedCards = (preview ? [] : (lastPlayed?.cardIds ?? [])).map((cardId) =>
-    game.deck.find(({ id }) => id === cardId)!,
-  )
+  const shown = preview ?? lastPlayed
+  const result = shown?.result
   const activeCardId =
     step?.type === 'card' || step?.type === 'retrigger'
       ? step.cardId
@@ -62,79 +66,106 @@ export function PlayArea({ game, preview, lastPlayed, step, onSkip, onNextRound 
     <section
       aria-label="Play area"
       aria-live={step ? 'off' : 'polite'}
-      className="relative flex min-h-48 flex-1 flex-col items-center justify-center gap-1 rounded-xl border bg-card/60 p-4 text-center"
+      className="flex flex-1 flex-col items-center justify-center text-center"
     >
-      {outcome && <h2 className="text-2xl font-bold text-primary">{outcome}</h2>}
-      {onNextRound && (
-        <Button autoFocus className="my-2 h-11 px-6" onClick={onNextRound}>
-          Next round
-        </Button>
-      )}
-
-      {result && playedCards.length > 0 && (
-        <PlayedCards
-          cards={playedCards}
-          scoringCardIds={result.scoringCardIds}
-          activeCardId={activeCardId}
-        />
-      )}
-
-      {result && step && (
-        <>
-          <p className="font-medium">{getStepLabel(step, result, game)}</p>
-          <p className="text-2xl font-semibold tabular-nums">
-            {step.after.chips} × {step.after.multiplier}
-          </p>
-          <Button variant="ghost" className="absolute top-1 right-1 h-11" onClick={onSkip}>
-            Skip
+      <PokerTable>
+        {outcome && <h2 className="text-2xl font-bold text-primary tall:sm:text-4xl">{outcome}</h2>}
+        {onNextRound && (
+          <Button autoFocus className="my-2 h-11 px-6" onClick={onNextRound}>
+            Next round
           </Button>
-        </>
-      )}
+        )}
 
-      {result && !step && (
-        <>
-          <p className="text-sm text-muted-foreground">{preview ? 'Selected' : 'Last played'}</p>
-          <p className="font-semibold">{getHandLabel(result)}</p>
-          <p className="tabular-nums">
-            {result.totalChips} × {result.multiplier} ={' '}
-            <strong>{result.finalScore.toLocaleString()}</strong>
-          </p>
-          <ul className="text-sm text-muted-foreground">
-            {getContributions(result, game.modifiers).map(({ modifierId, text }) => (
-              <li key={modifierId}>{text}</li>
-            ))}
-          </ul>
-        </>
-      )}
+        {(shown || game.status === 'playing') && (
+          <TableCards
+            label={preview ? 'Selected cards' : 'Played cards'}
+            cards={(shown?.cardIds ?? []).map((cardId) =>
+              game.deck.find(({ id }) => id === cardId)!,
+            )}
+            slotCount={game.config.maxSelectedCards}
+            scoringCardIds={result?.scoringCardIds ?? []}
+            activeCardId={activeCardId}
+          />
+        )}
 
-      {!result && game.status === 'playing' && (
-        <p className="text-sm text-muted-foreground">Select cards to see their score.</p>
-      )}
+        {result && step && (
+          <>
+            <p className="font-medium">{getStepLabel(step, result, game)}</p>
+            <p className="text-2xl font-semibold tabular-nums tall:sm:text-4xl">
+              {step.after.chips} × {step.after.multiplier}
+            </p>
+            <Button variant="ghost" className="h-11 px-6" onClick={onSkip}>
+              Skip
+            </Button>
+          </>
+        )}
+
+        {result && !step && (
+          <>
+            <p className="font-semibold tall:sm:text-xl">
+              <span className="font-normal">{preview ? 'Selected' : 'Last played'}: </span>
+              {getHandLabel(result)}
+            </p>
+            <p className="text-lg tabular-nums tall:sm:text-3xl">
+              {result.totalChips} × {result.multiplier} ={' '}
+              <strong className="text-primary">{result.finalScore.toLocaleString()}</strong>
+            </p>
+            <ul className="text-sm">
+              {getContributions(result, game.modifiers).map(({ modifierId, text }) => (
+                <li key={modifierId}>{text}</li>
+              ))}
+            </ul>
+          </>
+        )}
+
+        {!result && game.status === 'playing' && <p>Select cards to see their score.</p>}
+      </PokerTable>
     </section>
   )
 }
 
-interface PlayedCardsProps {
+interface TableCardsProps {
+  label: string
   cards: Card[]
+  /** Empty slots show how many cards can be selected. */
+  slotCount: number
   scoringCardIds: string[]
   activeCardId: string | undefined
 }
 
-function PlayedCards({ cards, scoringCardIds, activeCardId }: PlayedCardsProps) {
+function TableCards({ label, cards, slotCount, scoringCardIds, activeCardId }: TableCardsProps) {
+  const slotClass = 'w-10 min-[360px]:w-11 sm:w-14 tall:md:w-20'
+
   return (
-    <ul aria-label="Played cards" className="flex gap-1.5 pt-2 pb-1">
+    // Not announced, because the hand buttons and the score already are.
+    <ul
+      aria-label={label}
+      aria-live="off"
+      className="flex gap-1.5 pt-2 pb-1 tall:md:gap-3 tall:md:pb-4"
+    >
       {cards.map((card) => (
         <li
           key={card.id}
           aria-label={`${card.rank} of ${card.suit}`}
           className={cn(
-            'w-11 transition-transform duration-150 motion-reduce:transition-none sm:w-14',
-            !scoringCardIds.includes(card.id) && 'opacity-50',
+            slotClass,
+            'transition-transform duration-150 motion-reduce:transition-none',
+            !scoringCardIds.includes(card.id) && 'brightness-60',
             card.id === activeCardId && '-translate-y-2',
           )}
         >
           <CardFace card={card} className={cn(card.id === activeCardId && 'ring-3 ring-primary')} />
         </li>
+      ))}
+      {Array.from({ length: Math.max(slotCount - cards.length, 0) }, (_, index) => (
+        <li
+          key={index}
+          aria-hidden
+          className={cn(
+            slotClass,
+            'aspect-5/7 rounded-lg border border-dashed border-card-edge/50 bg-background/15',
+          )}
+        />
       ))}
     </ul>
   )

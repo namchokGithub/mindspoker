@@ -4,6 +4,7 @@
 @import 'shadcn/tailwind.css';
 
 @custom-variant dark (&:is(.dark *));
+@custom-variant tall (@media (min-height: 900px));
 
 @theme inline {
   --font-heading: 'Cinzel Variable', ui-serif, Georgia, serif;
@@ -13,6 +14,9 @@
   --color-border: var(--border);
   --color-destructive: var(--destructive);
   --color-suit-red: var(--suit-red);
+  --color-felt: var(--felt);
+  --color-felt-edge: var(--felt-edge);
+  --color-table-rim: var(--table-rim);
   --color-card-face: var(--card-face);
   --color-card-edge: var(--card-edge);
   --color-card-ink: var(--card-ink);
@@ -66,6 +70,10 @@
   --card-edge: oklch(0.74 0.08 80);
   --card-ink: oklch(0.24 0.05 305);
   --suit-red: oklch(0.52 0.21 15);
+
+  --felt: oklch(0.37 0.13 355);
+  --felt-edge: oklch(0.27 0.095 345);
+  --table-rim: oklch(0.15 0.035 305);
 }
 
 @layer base {

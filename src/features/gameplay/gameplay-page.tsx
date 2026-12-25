@@ -116,6 +116,7 @@ function Game({ game }: { game: GameState }) {
     startRun(replay)
   }
 
+  const preview = previewHand(game, selectedIds)
   // The score rises when the animation ends, although the game state is already final.
   const shownScore = isAnimating && played ? game.score - played.result.finalScore : game.score
   const stats = [
@@ -169,7 +170,7 @@ function Game({ game }: { game: GameState }) {
 
       <PlayArea
         game={game}
-        preview={previewHand(game, selectedIds)}
+        preview={preview && { cardIds: selectedIds, result: preview }}
         lastPlayed={selectedIds.length === 0 ? played : null}
         step={step}
         onSkip={skip}
