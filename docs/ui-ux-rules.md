@@ -21,6 +21,7 @@ Rules for all MindsPoker screens and components. The visual direction describes 
 - Support widths from 320px without horizontal page scrolling.
 - Hide all scrollbars. Scrolling must still work by touch, wheel, and keyboard.
 - Keep Score, Target, Hands, and Discards visible throughout gameplay, except behind an open dialog.
+- Selecting cards must not move the hand.
 - On mobile, place the hand and primary actions in the lower half of the screen.
 
 ## Animation

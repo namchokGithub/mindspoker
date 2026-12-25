@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { difficulties, type Difficulty } from '@/content/game-config'
 import { applyAction } from '@/engine'
 import { AnimatedLogo } from '@/features/main-menu/animated-logo'
+import { version } from '@/lib/version'
 import { useGameStore } from '@/stores/game-store'
 import { useRecordsStore } from '@/stores/records-store'
 import { useSettingsStore } from '@/stores/settings-store'
@@ -29,8 +30,8 @@ export function MainMenuPage() {
     // A won run can go on in endless mode.
     (game !== null && applyAction(game, { type: 'continueRun' }).ok)
   const startNewRun = (difficulty: Difficulty, time: number) => {
-    // A double tap on New run must not replace the current run.
-    if (canContinue && time - openedAt.current < DOUBLE_TAP_MS) return
+    // A double tap on New run must not also choose a difficulty.
+    if (time - openedAt.current < DOUBLE_TAP_MS) return
     useSettingsStore.getState().update({ difficulty })
     startRun()
     void navigate('/play')
@@ -52,9 +53,6 @@ export function MainMenuPage() {
           <p id="difficulty-text" className="text-center">
             Choose a difficulty.{canContinue && ' Your current run will be lost.'}
           </p>
-          <Button autoFocus variant="outline" className="h-12" onClick={() => setIsChoosing(false)}>
-            {canContinue ? 'Keep current run' : 'Back'}
-          </Button>
           {Object.entries(difficulties).map(([id, { name, targetScores }]) => (
             <Button
               key={id}
@@ -68,6 +66,9 @@ export function MainMenuPage() {
               </span>
             </Button>
           ))}
+          <Button autoFocus variant="outline" className="h-12" onClick={() => setIsChoosing(false)}>
+            {canContinue ? 'Keep current run' : 'Back'}
+          </Button>
         </div>
       ) : (
         <nav aria-label="Main menu" className="flex w-full max-w-xs flex-col gap-3">
@@ -104,6 +105,8 @@ export function MainMenuPage() {
           )}
         </nav>
       )}
+
+      <p className="text-xs text-muted-foreground">Version {version}</p>
     </main>
   )
 }

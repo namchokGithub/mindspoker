@@ -3,7 +3,14 @@ import { getCardName } from '@/components/cards/card-name'
 import { Button } from '@/components/ui/button'
 import { getEnhancement } from '@/content/enhancements'
 import { getModifier } from '@/content/modifiers'
-import type { Card, EffectSource, GameState, ScoringResult, ScoringStep } from '@/engine'
+import {
+  getTargetScore,
+  type Card,
+  type EffectSource,
+  type GameState,
+  type ScoringResult,
+  type ScoringStep,
+} from '@/engine'
 import { formatNumber } from '@/features/gameplay/format-number'
 import { handLabels } from '@/features/gameplay/labels'
 import { PokerTable } from '@/features/gameplay/poker-table'
@@ -75,8 +82,14 @@ export function PlayArea({ game, preview, lastPlayed, step, onSkip, nextAction }
       aria-live={step ? 'off' : 'polite'}
       className="flex flex-1 flex-col items-center justify-center text-center"
     >
-      <PokerTable>
+      <PokerTable isPlaying={game.status === 'playing' || step !== undefined}>
         {outcome && <h2 className="text-2xl font-bold text-primary tall:sm:text-4xl">{outcome}</h2>}
+        {outcome && game.status === 'runLost' && (
+          <p>
+            You scored {formatNumber(game.score)} of{' '}
+            {formatNumber(getTargetScore(game.config, game.round))} in round {game.round}.
+          </p>
+        )}
         {nextAction && (
           <Button autoFocus className="my-2 h-11 px-6" onClick={nextAction.onClick}>
             {nextAction.label}

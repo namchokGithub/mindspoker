@@ -91,6 +91,14 @@
   }
   html {
     @apply font-sans;
+    /* Keeps a focused element clear of the sticky stats. */
+    scroll-padding-top: 6rem;
+  }
+  /* Rapid taps must not zoom the page. */
+  a,
+  button,
+  label {
+    touch-action: manipulation;
   }
   h1,
   h2 {

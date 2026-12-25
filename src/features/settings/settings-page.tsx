@@ -1,5 +1,6 @@
 import { PageLayout } from '@/app/page-layout'
 import { Switch } from '@/components/ui/switch'
+import { version } from '@/lib/version'
 import { useSettingsStore } from '@/stores/settings-store'
 
 const options = [
@@ -11,8 +12,8 @@ export function SettingsPage() {
   const settings = useSettingsStore()
 
   return (
-    <PageLayout title="Settings">
-      <div className="w-full max-w-md divide-y rounded-lg border">
+    <PageLayout title="Settings" className="max-w-md">
+      <div className="divide-y rounded-lg border bg-card">
         {options.map(({ key, label }) => (
           <label key={key} className="flex min-h-14 items-center justify-between gap-4 px-4">
             {label}
@@ -23,6 +24,7 @@ export function SettingsPage() {
           </label>
         ))}
       </div>
+      <p className="text-center text-sm text-muted-foreground">Version {version}</p>
     </PageLayout>
   )
 }

@@ -48,14 +48,51 @@ export function GameplayPage() {
     if (!store.game) store.startRun()
   }, [])
 
-  return <PageLayout title="Gameplay">{game && <Game key={game.runId} game={game} />}</PageLayout>
+  return (
+    <PageLayout title="Gameplay" actions={game && <RunInfo game={game} />}>
+      {game && <Game key={game.runId} game={game} />}
+    </PageLayout>
+  )
+}
+
+/** Read-only details of the run, in the page header. */
+function RunInfo({ game }: { game: GameState }) {
+  const actions = useGameStore((state) => state.actions)
+
+  return (
+    <>
+      <InfoDialog
+        label="Deck"
+        icon={Layers}
+        title="Your deck"
+        description="Dimmed cards are already drawn in this round. All cards return in the next round."
+      >
+        <DeckView game={game} />
+      </InfoDialog>
+      <InfoDialog
+        label="Guide"
+        icon={BookOpen}
+        title="Poker hands"
+        description="Strongest first. The base score is chips × multiplier. Scoring cards add their chips."
+      >
+        <HandGuide game={game} />
+      </InfoDialog>
+      <InfoDialog
+        label="History"
+        icon={History}
+        title="Run history"
+        description="Every hand, discard, reward, and purchase in this run. Latest first."
+      >
+        <RunHistory game={game} actions={actions} />
+      </InfoDialog>
+    </>
+  )
 }
 
 function Game({ game }: { game: GameState }) {
   const [sortKey, setSortKey] = useState<SortKey>('rank')
   const { selectedIds, toggle, clear } = useSelectionStore()
   const eventBatch = useGameStore((state) => state.eventBatch)
-  const actions = useGameStore((state) => state.actions)
   const dispatch = useGameStore((state) => state.dispatch)
   const startRun = useGameStore((state) => state.startRun)
 
@@ -115,11 +152,12 @@ function Game({ game }: { game: GameState }) {
   const nextAction = canDo('nextRound') ? 'nextRound' : canDo('continueRun') ? 'continueRun' : null
 
   const preview = previewHand(game, selectedIds)
+  const targetScore = getTargetScore(config, game.round)
   // The score rises when the animation ends, although the game state is already final.
   const shownScore = isAnimating && played ? game.score - played.result.finalScore : game.score
   const stats = [
     { label: 'Round', value: isEndless ? game.round : `${game.round}/${config.rounds.length}` },
-    { label: 'Target', value: formatCompact(getTargetScore(config, game.round)) },
+    { label: 'Target', value: formatCompact(targetScore) },
     { label: 'Score', value: formatCompact(shownScore) },
     { label: 'Hands', value: game.playsRemaining },
     { label: 'Discards', value: game.discardsRemaining },
@@ -127,52 +165,35 @@ function Game({ game }: { game: GameState }) {
 
   return (
     <>
-      <dl className="sticky top-0 z-10 grid grid-cols-5 divide-x rounded-xl border bg-card">
-        {stats.map(({ label, value }) => (
-          <div key={label} className="px-1 py-2 text-center max-[360px]:px-0 sm:p-3">
-            <dt className="text-xs text-muted-foreground">{label}</dt>
-            <dd className="font-semibold tabular-nums max-[360px]:text-sm sm:text-lg">{value}</dd>
-          </div>
-        ))}
-      </dl>
+      <div className="sticky top-0 z-10 overflow-hidden rounded-xl border bg-card">
+        <dl className="grid grid-cols-5 divide-x">
+          {stats.map(({ label, value }) => (
+            <div key={label} className="px-1 py-2 text-center max-[360px]:px-0 sm:p-3">
+              <dt className="text-xs text-muted-foreground">{label}</dt>
+              <dd className="font-semibold tabular-nums max-[360px]:text-sm sm:text-lg">{value}</dd>
+            </div>
+          ))}
+        </dl>
+        {/* The numbers above say the same. */}
+        <div aria-hidden className="h-1 bg-background">
+          <div
+            className="h-full origin-left bg-primary transition-transform duration-300 motion-reduce:transition-none"
+            style={{ transform: `scaleX(${Math.min(shownScore / targetScore, 1)})` }}
+          />
+        </div>
+      </div>
 
-      <div className="-my-2 flex items-center justify-between gap-2">
-        <p className="text-sm text-muted-foreground">
+      <p className="-my-1 flex justify-between text-sm text-muted-foreground sm:-my-3">
+        <span>
           Cards drawn{' '}
           <span className="font-semibold text-foreground tabular-nums">
             {game.deck.length - game.drawPile.length}/{game.deck.length}
           </span>
-          <span className="block">
-            Money <span className="font-semibold text-foreground tabular-nums">${game.money}</span>
-          </span>
-        </p>
-        <div className="flex gap-2">
-          <InfoDialog
-            label="Deck"
-            icon={Layers}
-            title="Your deck"
-            description="Dimmed cards are already drawn in this round. All cards return in the next round."
-          >
-            <DeckView game={game} />
-          </InfoDialog>
-          <InfoDialog
-            label="Guide"
-            icon={BookOpen}
-            title="Poker hands"
-            description="Strongest first. The base score is chips × multiplier. Scoring cards add their chips."
-          >
-            <HandGuide game={game} />
-          </InfoDialog>
-          <InfoDialog
-            label="History"
-            icon={History}
-            title="Run history"
-            description="Every hand, discard, reward, and purchase in this run. Latest first."
-          >
-            <RunHistory game={game} actions={actions} />
-          </InfoDialog>
-        </div>
-      </div>
+        </span>
+        <span>
+          Money <span className="font-semibold text-foreground tabular-nums">${game.money}</span>
+        </span>
+      </p>
 
       <PlayArea
         game={game}

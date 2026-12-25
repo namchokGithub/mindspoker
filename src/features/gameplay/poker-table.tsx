@@ -6,9 +6,20 @@ import { cn } from '@/lib/utils'
  * The table fills the free space up to a limit, so tall screens do not get an empty panel.
  * The rim and lines are CSS because a stretched SVG would distort them.
  */
-export function PokerTable({ children }: { children: ReactNode }) {
+interface PokerTableProps {
+  /** Reserves space for a score, so selecting cards does not move the hand. */
+  isPlaying: boolean
+  children: ReactNode
+}
+
+export function PokerTable({ isPlaying, children }: PokerTableProps) {
   return (
-    <div className="relative flex max-h-152 min-h-60 w-full flex-1 rounded-[3.5rem] border border-card-edge/50 bg-table-rim p-2 shadow-xl sm:rounded-full sm:p-4">
+    <div
+      className={cn(
+        'relative flex w-full sm:max-h-152 sm:flex-1 rounded-[3.5rem] border border-card-edge/50 bg-table-rim p-2 shadow-xl sm:rounded-full sm:p-4',
+        isPlaying ? 'min-h-48 sm:min-h-60 [@media(min-height:740px)]:min-h-60' : 'min-h-40',
+      )}
+    >
       <div className="relative flex w-full flex-col items-center justify-center rounded-[3rem] border border-card-edge/70 bg-radial from-felt to-felt-edge px-3 py-4 sm:rounded-full sm:px-16">
         <div
           aria-hidden
