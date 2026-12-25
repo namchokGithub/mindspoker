@@ -47,6 +47,19 @@ describe('validateConfig', () => {
     ['rewardPool', (c) => (c.rewardPool = [{ type: 'modifier', definitionId: 'missing' }])],
     ['rankChips.A', (c) => (c.rankChips.A = -1)],
     ['handLevelGains.pair.chips', (c) => (c.handLevelGains.pair.chips = -1)],
+    ['cardPool', (c) => (c.cardPool = ['missing'])],
+    [
+      'gold.addChips',
+      (c) =>
+        (c.enhancementDefinitions = [
+          { id: 'gold', operations: [{ type: 'addChips', amount: -1 }], retriggers: 0 },
+        ]),
+    ],
+    [
+      'gold.retriggers',
+      (c) => (c.enhancementDefinitions = [{ id: 'gold', operations: [], retriggers: 0.5 }]),
+    ],
+    ['shop.cardSize', (c) => (c.shop.cardSize = -1)],
     ['roundMoney', (c) => (c.roundMoney = -1)],
     ['moneyPerPlayLeft', (c) => (c.moneyPerPlayLeft = 0.5)],
     ['shop.modifierPrice', (c) => (c.shop.modifierPrice = -1)],

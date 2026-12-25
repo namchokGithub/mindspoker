@@ -1,5 +1,6 @@
 import { useMemo, type ReactNode } from 'react'
 
+import { getCardName } from '@/components/cards/card-name'
 import { MiniCards } from '@/components/cards/mini-cards'
 import { getModifier } from '@/content/modifiers'
 import {
@@ -44,9 +45,14 @@ function getHistory({ runId, seed, config }: GameState, actions: GameAction[]): 
 
 function getRewardLabel(reward: Reward | null): string {
   if (!reward) return 'Skipped'
-  return reward.type === 'modifier'
-    ? getModifier(reward.definitionId).name
-    : `${handLabels[reward.handType]}, 1 level up`
+  switch (reward.type) {
+    case 'modifier':
+      return getModifier(reward.definitionId).name
+    case 'handLevel':
+      return `${handLabels[reward.handType]}, 1 level up`
+    case 'card':
+      return getCardName(reward)
+  }
 }
 
 interface RunHistoryProps {
@@ -76,7 +82,7 @@ export function RunHistory({ game, actions }: RunHistoryProps) {
                 <strong className="text-primary">{finalScore.toLocaleString()}</strong>
               </span>
             </p>
-            <MiniCards cards={getCards(event.cardIds)} scoringCardIds={scoringCardIds} />
+            <MiniCards cards={getCards(event.cardIds)} highlightedCardIds={scoringCardIds} />
           </>
         )
       }

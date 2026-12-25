@@ -117,7 +117,7 @@ export function HandGuide({ game }: { game: GameState }) {
             <p className="text-muted-foreground">{describe(rules)}</p>
             <MiniCards
               cards={cards}
-              scoringCardIds={cards.slice(0, scoringCount).map(({ id }) => id)}
+              highlightedCardIds={cards.slice(0, scoringCount).map(({ id }) => id)}
             />
           </li>
         )

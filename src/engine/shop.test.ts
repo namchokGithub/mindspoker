@@ -15,7 +15,15 @@ const config: Partial<GameConfig> = {
   rewardChoices: 0,
   roundMoney: 4,
   moneyPerPlayLeft: 1,
-  shop: { size: 3, modifierPrice: 6, handLevelPrice: 4, rerollPrice: 2, rerollPriceIncrease: 1 },
+  shop: {
+    size: 3,
+    cardSize: 0,
+    cardPrice: 0,
+    modifierPrice: 6,
+    handLevelPrice: 4,
+    rerollPrice: 2,
+    rerollPriceIncrease: 1,
+  },
 }
 const levelsOnly: Partial<GameConfig> = {
   ...config,

@@ -1,6 +1,7 @@
 import { motion } from 'motion/react'
 
 import { CardFace } from '@/components/cards/card-face'
+import { getCardName } from '@/components/cards/card-name'
 import type { Card } from '@/engine'
 import { cn } from '@/lib/utils'
 
@@ -23,7 +24,7 @@ export function PlayingCard({
   return (
     <motion.button
       type="button"
-      aria-label={`${card.rank} of ${card.suit}`}
+      aria-label={getCardName(card)}
       aria-pressed={selected}
       aria-disabled={unavailable}
       onClick={() => onSelect?.(card.id)}

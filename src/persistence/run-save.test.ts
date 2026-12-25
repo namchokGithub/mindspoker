@@ -28,6 +28,20 @@ describe('restoreRun', () => {
     ['has an incomplete config', { ...save, config: {} }],
     ['has an invalid config', { ...save, config: { ...config, rounds: [] } }],
     [
+      'uses a special card that no longer exists',
+      {
+        ...save,
+        actions: [],
+        config: {
+          ...config,
+          enhancementDefinitions: [
+            ...config.enhancementDefinitions,
+            { id: 'removed', operations: [], retriggers: 0 },
+          ],
+        },
+      },
+    ],
+    [
       'uses a modifier that no longer exists',
       {
         ...save,

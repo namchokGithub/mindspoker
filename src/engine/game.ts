@@ -21,10 +21,10 @@ import type {
 } from './types'
 
 /** Increase when the shape of GameState changes. */
-const SCHEMA_VERSION = 4
+const SCHEMA_VERSION = 5
 
 /** Increase when the same input gives a different result. */
-export const ENGINE_VERSION = 4
+export const ENGINE_VERSION = 5
 
 interface PendingTrigger {
   trigger: EffectTrigger
@@ -154,18 +154,27 @@ function offerReward({ state, events }: Turn) {
 }
 
 function stockShop(state: GameState): ShopItem[] {
-  const { size, modifierPrice, handLevelPrice } = state.config.shop
+  const { cardPool, deck } = state.config
+  const { size, cardSize, modifierPrice, handLevelPrice, cardPrice } = state.config.shop
   const { rewards, rng } = pickRewards(state, size, state.rng.shop)
-  state.rng = { ...state.rng, shop: rng }
-  return rewards.map((reward) => ({
+  const enhancements = shuffle(cardPool, rng)
+  const cards = shuffle(deck, enhancements.rng)
+  state.rng = { ...state.rng, shop: cards.rng }
+
+  const items = rewards.map((reward): ShopItem => ({
     reward,
     price: reward.type === 'modifier' ? modifierPrice : handLevelPrice,
     sold: false,
   }))
+  const cardItems = enhancements.items.slice(0, cardSize).map((enhancementId, index): ShopItem => {
+    // A small deck can have fewer cards than the shop needs.
+    const { rank, suit } = cards.items[index % cards.items.length]
+    return { reward: { type: 'card', rank, suit, enhancementId }, price: cardPrice, sold: false }
+  })
+  return [...items, ...cardItems]
 }
 
 function openShop({ state, events }: Turn) {
-  if (state.config.shop.size === 0) return
   const items = stockShop(state)
   if (items.length === 0) return
   state.shop = { items, rerollPrice: state.config.shop.rerollPrice }
@@ -198,12 +207,25 @@ function createModifier(definitionId: string, index: number): ModifierInstance {
 }
 
 function addReward(state: GameState, reward: Reward) {
-  if (reward.type === 'modifier') {
-    const modifier = createModifier(reward.definitionId, state.modifiers.length)
-    state.modifiers = [...state.modifiers, modifier]
-  } else {
-    const { handType } = reward
-    state.handLevels = { ...state.handLevels, [handType]: state.handLevels[handType] + 1 }
+  switch (reward.type) {
+    case 'modifier': {
+      const modifier = createModifier(reward.definitionId, state.modifiers.length)
+      state.modifiers = [...state.modifiers, modifier]
+      break
+    }
+    case 'handLevel': {
+      const { handType } = reward
+      state.handLevels = { ...state.handLevels, [handType]: state.handLevels[handType] + 1 }
+      break
+    }
+    case 'card': {
+      // Cards are never removed, so their count gives an unused ID.
+      const id = `card-${state.deck.length}`
+      const { rank, suit, enhancementId } = reward
+      state.deck = [...state.deck, { id, rank, suit, enhancementId }]
+      // Every card must be in one place. The next round shuffles the whole deck.
+      state.drawPile = [...state.drawPile, id]
+    }
   }
 }
 

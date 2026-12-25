@@ -18,6 +18,7 @@ const SCORING_OPERATIONS: Operation['type'][] = [
   'timesMultiplier',
   'addCounter',
 ]
+const CARD_OPERATIONS: Operation['type'][] = ['addChips', 'addMultiplier', 'timesMultiplier']
 const CARD_CONDITIONS: Condition['type'][] = ['cardSuit', 'cardRank', 'handType']
 
 /** The only conditions and operations that make sense for each trigger. */
@@ -83,11 +84,15 @@ export function createDefaultConfig(): GameConfig {
     modifierDefinitions: [],
     startingModifierIds: [],
     rewardPool: [],
+    enhancementDefinitions: [],
+    cardPool: [],
     rewardChoices: 3,
     roundMoney: 0,
     moneyPerPlayLeft: 0,
     shop: {
       size: 0,
+      cardSize: 0,
+      cardPrice: 0,
       modifierPrice: 0,
       handLevelPrice: 0,
       rerollPrice: 0,
@@ -185,6 +190,18 @@ export function validateConfig(config: GameConfig): void {
     throw new Error('Invalid config: modifierDefinitions must not repeat an ID')
   }
   config.modifierDefinitions.forEach(validateModifier)
+  const enhancementIds = config.enhancementDefinitions.map(({ id }) => id)
+  if (new Set(enhancementIds).size !== enhancementIds.length) {
+    throw new Error('Invalid config: enhancementDefinitions must not repeat an ID')
+  }
+  for (const { id, operations, retriggers } of config.enhancementDefinitions) {
+    assertInteger(`${id}.retriggers`, retriggers, 0)
+    for (const { type, amount } of operations) {
+      assertSupported(id, type, CARD_OPERATIONS)
+      assertNonNegative(`${id}.${type}`, amount)
+    }
+  }
+
   const rewardModifierIds = config.rewardPool.flatMap((reward) =>
     reward.type === 'modifier' ? [reward.definitionId] : [],
   )
@@ -195,6 +212,7 @@ export function validateConfig(config: GameConfig): void {
     ['startingModifierIds', config.startingModifierIds, definitionIds],
     ['rewardPool', rewardModifierIds, definitionIds],
     ['rewardPool', rewardHandTypes, Object.keys(config.handLevelGains)],
+    ['cardPool', config.cardPool, enhancementIds],
   ] as const) {
     for (const id of ids) {
       if (!knownIds.includes(id)) {
@@ -202,9 +220,13 @@ export function validateConfig(config: GameConfig): void {
       }
     }
   }
-  for (const ids of [rewardModifierIds, rewardHandTypes]) {
+  for (const [name, ids] of [
+    ['rewardPool', rewardModifierIds],
+    ['rewardPool', rewardHandTypes],
+    ['cardPool', config.cardPool],
+  ] as const) {
     if (new Set<string>(ids).size !== ids.length) {
-      throw new Error('Invalid config: rewardPool must not repeat a reward')
+      throw new Error(`Invalid config: ${name} must not repeat an item`)
     }
   }
 }

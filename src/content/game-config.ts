@@ -1,5 +1,8 @@
+import { enhancements } from '@/content/enhancements'
 import { modifiers } from '@/content/modifiers'
-import { createDefaultConfig, type GameConfig, type LeveledHandType, type Reward } from '@/engine'
+import { createDefaultConfig, type GameConfig, type LeveledHandType } from '@/engine'
+
+type RewardPoolItem = GameConfig['rewardPool'][number]
 
 const handTypes: LeveledHandType[] = [
   'highCard',
@@ -35,14 +38,22 @@ export function createGameConfig(difficulty: Difficulty = 'easy'): GameConfig {
     moneyPerPlayLeft: 1,
     shop: {
       size: 3,
+      cardSize: 2,
+      cardPrice: 2,
       modifierPrice: 6,
       handLevelPrice: 4,
       rerollPrice: 2,
       rerollPriceIncrease: 1,
     },
+    enhancementDefinitions: enhancements.map(({ id, operations, retriggers }) => ({
+      id,
+      operations,
+      retriggers,
+    })),
+    cardPool: enhancements.map(({ id }) => id),
     rewardPool: [
-      ...modifiers.map(({ id }): Reward => ({ type: 'modifier', definitionId: id })),
-      ...handTypes.map((handType): Reward => ({ type: 'handLevel', handType })),
+      ...modifiers.map(({ id }): RewardPoolItem => ({ type: 'modifier', definitionId: id })),
+      ...handTypes.map((handType): RewardPoolItem => ({ type: 'handLevel', handType })),
     ],
   }
 }

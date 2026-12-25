@@ -108,13 +108,11 @@ describe('retriggers', () => {
 
     expect(result.totalChips).toBe(5 + 10 * 4)
     expect(
-      result.steps.flatMap((step) =>
-        step.type === 'retrigger' ? [[step.pass, step.source.modifierId]] : [],
-      ),
+      result.steps.flatMap((step) => (step.type === 'retrigger' ? [[step.pass, step.source]] : [])),
     ).toEqual([
-      [2, 'modifier-0'],
-      [3, 'modifier-1'],
-      [4, 'modifier-1'],
+      [2, { type: 'modifier', modifierId: 'modifier-0' }],
+      [3, { type: 'modifier', modifierId: 'modifier-1' }],
+      [4, { type: 'modifier', modifierId: 'modifier-1' }],
     ])
   })
 })

@@ -1,7 +1,9 @@
 import { CardFace } from '@/components/cards/card-face'
+import { getCardName } from '@/components/cards/card-name'
 import { Button } from '@/components/ui/button'
+import { getEnhancement } from '@/content/enhancements'
 import { getModifier } from '@/content/modifiers'
-import type { Card, GameState, ScoringResult, ScoringStep } from '@/engine'
+import type { Card, EffectSource, GameState, ScoringResult, ScoringStep } from '@/engine'
 import { handLabels } from '@/features/gameplay/labels'
 import { PokerTable } from '@/features/gameplay/poker-table'
 import { getContributions } from '@/features/gameplay/score-breakdown'
@@ -41,14 +43,18 @@ function getHandLabel({ handType, handLevel }: ScoringResult): string {
   return `${handLabels[handType]}, level ${handLevel}`
 }
 
+function getSourceName(source: EffectSource, { deck, modifiers }: GameState): string {
+  return source.type === 'card'
+    ? getEnhancement(deck.find(({ id }) => id === source.cardId)!.enhancementId!).name
+    : getModifier(modifiers.find(({ id }) => id === source.modifierId)!.definitionId).name
+}
+
 function getStepLabel(step: ScoringStep, result: ScoringResult, game: GameState): string {
   if (step.type === 'base') return getHandLabel(result)
   if (step.type === 'card') return `+${step.after.chips - step.before.chips} chips`
 
-  const { modifierId } = step.source
-  const { definitionId } = game.modifiers.find(({ id }) => id === modifierId)!
   const text = step.type === 'retrigger' ? 'again' : operationLabels[step.operation](step.amount)
-  return `${getModifier(definitionId).name}: ${text}`
+  return `${getSourceName(step.source, game)}: ${text}`
 }
 
 export function PlayArea({ game, preview, lastPlayed, step, onSkip, onNextRound }: PlayAreaProps) {
@@ -111,8 +117,8 @@ export function PlayArea({ game, preview, lastPlayed, step, onSkip, onNextRound 
               <strong className="text-primary">{result.finalScore.toLocaleString()}</strong>
             </p>
             <ul className="text-sm">
-              {getContributions(result, game.modifiers).map(({ modifierId, text }) => (
-                <li key={modifierId}>{text}</li>
+              {getContributions(result, game).map(({ id, text }) => (
+                <li key={id}>{text}</li>
               ))}
             </ul>
           </>
@@ -146,7 +152,7 @@ function TableCards({ label, cards, slotCount, scoringCardIds, activeCardId }: T
       {cards.map((card) => (
         <li
           key={card.id}
-          aria-label={`${card.rank} of ${card.suit}`}
+          aria-label={getCardName(card)}
           className={cn(
             slotClass,
             'transition-transform duration-150 motion-reduce:transition-none',

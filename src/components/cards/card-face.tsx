@@ -1,5 +1,16 @@
-import { Club, Diamond, Heart, Spade, type LucideIcon } from 'lucide-react'
+import {
+  CirclePlus,
+  Club,
+  Diamond,
+  Gem,
+  Heart,
+  Repeat2,
+  Spade,
+  Zap,
+  type LucideIcon,
+} from 'lucide-react'
 
+import { getEnhancement } from '@/content/enhancements'
 import type { Card, Suit } from '@/engine'
 import { cn } from '@/lib/utils'
 
@@ -10,9 +21,17 @@ const suitIcons: Record<Suit, LucideIcon> = {
   diamonds: Diamond,
 }
 
+const enhancementIcons: Record<string, LucideIcon> = {
+  bonus: CirclePlus,
+  power: Zap,
+  crystal: Gem,
+  echo: Repeat2,
+}
+
 /** The look of a card. The parent sets its width and accessible name. */
-export function CardFace({ card, className }: { card: Card; className?: string }) {
+export function CardFace({ card, className }: { card: Omit<Card, 'id'>; className?: string }) {
   const SuitIcon = suitIcons[card.suit]
+  const EnhancementIcon = card.enhancementId && enhancementIcons[card.enhancementId]
   const isRed = card.suit === 'hearts' || card.suit === 'diamonds'
 
   return (
@@ -30,6 +49,17 @@ export function CardFace({ card, className }: { card: Card; className?: string }
         <SuitIcon className="mt-[10%] size-[17cqw] fill-current" />
       </span>
       <SuitIcon className="absolute right-[13%] bottom-[11%] size-[42cqw] fill-current" />
+      {card.enhancementId && EnhancementIcon && (
+        <>
+          <span className="absolute top-[6%] right-[8%] flex size-[36cqw] items-center justify-center rounded-full bg-secondary text-secondary-foreground">
+            <EnhancementIcon className="size-[24cqw]" />
+          </span>
+          {/* Hidden on small cards, where the text would be too small to read. */}
+          <span className="absolute inset-x-0 top-[42%] hidden text-center text-xs leading-none font-semibold text-card-ink @min-[4.5rem]:block">
+            {getEnhancement(card.enhancementId).name}
+          </span>
+        </>
+      )}
     </span>
   )
 }

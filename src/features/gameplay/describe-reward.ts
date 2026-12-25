@@ -1,3 +1,5 @@
+import { getCardName } from '@/components/cards/card-name'
+import { getEnhancement } from '@/content/enhancements'
 import { getModifier } from '@/content/modifiers'
 import { getHandBase, type GameState, type Reward } from '@/engine'
 import { handLabels } from '@/features/gameplay/labels'
@@ -13,6 +15,11 @@ export function describeReward(reward: Reward, game: GameState): RewardDescripti
   if (reward.type === 'modifier') {
     const { name, description } = getModifier(reward.definitionId)
     return { kind: 'Modifier', name, description }
+  }
+
+  if (reward.type === 'card') {
+    const { description } = getEnhancement(reward.enhancementId)
+    return { kind: 'Special card', name: getCardName(reward), description }
   }
 
   const { handType } = reward

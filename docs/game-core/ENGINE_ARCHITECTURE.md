@@ -29,6 +29,7 @@ src/
     *.test.ts           # Unit Tests อยู่ข้างไฟล์ที่ทดสอบ
   content/
     modifiers.ts        # ข้อมูล ชื่อ และคำอธิบายของ Modifier
+    enhancements.ts     # ข้อมูล ชื่อ และคำอธิบายของไพ่พิเศษ
     game-config.ts      # Configuration ของ Run ปกติ
     modifiers.test.ts   # ทดสอบ Modifier ทีละใบและทีละคู่
   stores/
@@ -84,6 +85,7 @@ Types ทั้งหมดอยู่ใน `types.ts` ส่วนที่�
 | Actions       | `GameStatus`, `GameAction`, `ActionResult`, `ActionError`                                              | Requirements: State Machine, Engine API    |
 | Scoring       | `ScoreValue`, `ScoringStep`, `ScoringResult`                                                           | Requirements: Scoring Pipeline             |
 | Modifiers     | `ModifierDefinition`, `ModifierInstance`, `Effect`, `Condition`, `Amount`, `Operation`, `EffectSource` | Requirements: Modifier System              |
+| Special Cards | `EnhancementDefinition`, `ScoringOperationType`                                                        | Requirements: Special Cards                |
 | Rules         | `GameRules`, `RuleChange`, `Retrigger`                                                                 | Requirements: Modifier System              |
 | Config/Replay | `GameConfig`, `ReplayRecord`                                                                           | Requirements: Configuration System, Replay |
 | Cards         | `Card`, `Rank`, `Suit`                                                                                 | โค้ดปัจจุบันใน `src/engine/`                   |
@@ -109,6 +111,7 @@ type LeveledHandType = Exclude<PokerHandType, 'royalStraightFlush'>
 type Reward =
   | { type: 'modifier'; definitionId: string }
   | { type: 'handLevel'; handType: LeveledHandType }
+  | { type: 'card'; rank: Rank; suit: Suit; enhancementId: string } // มีเฉพาะใน Shop
 
 interface ShopItem {
   reward: Reward

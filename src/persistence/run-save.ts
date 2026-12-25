@@ -1,5 +1,6 @@
 import * as z from 'zod/mini'
 
+import { enhancements } from '@/content/enhancements'
 import { modifiers } from '@/content/modifiers'
 import {
   ENGINE_VERSION,
@@ -43,10 +44,11 @@ export function restoreRun(value: unknown): { game: GameState; actions: GameActi
 
   try {
     const { state } = replayRun(save.data)
-    const hasUnknownModifier = state.config.modifierDefinitions.some(
-      ({ id }) => !modifiers.some((modifier) => modifier.id === id),
-    )
-    return hasUnknownModifier ? null : { game: state, actions: save.data.actions }
+    const { modifierDefinitions, enhancementDefinitions } = state.config
+    const hasUnknownContent =
+      modifierDefinitions.some(({ id }) => !modifiers.some((item) => item.id === id)) ||
+      enhancementDefinitions.some(({ id }) => !enhancements.some((item) => item.id === id))
+    return hasUnknownContent ? null : { game: state, actions: save.data.actions }
   } catch {
     return null
   }

@@ -1,5 +1,6 @@
 import { RefreshCw } from 'lucide-react'
 
+import { CardFace } from '@/components/cards/card-face'
 import { Button } from '@/components/ui/button'
 import { applyAction, type GameAction, type GameState, type Shop } from '@/engine'
 import { describeReward } from '@/features/gameplay/describe-reward'
@@ -29,7 +30,7 @@ export function ShopPanel({ game, shop, onAction }: ShopPanelProps) {
         </p>
       </div>
 
-      <ul className="grid gap-2 sm:grid-cols-3">
+      <ul className="grid gap-2 sm:grid-cols-3 lg:grid-cols-5">
         {shop.items.map(({ reward, price, sold }, itemIndex) => {
           const { kind, name, description } = describeReward(reward, game)
           const buy: GameAction = { type: 'buyItem', itemIndex }
@@ -42,13 +43,20 @@ export function ShopPanel({ game, shop, onAction }: ShopPanelProps) {
                 <p className="m-auto text-muted-foreground">Sold</p>
               ) : (
                 <>
-                  <div>
-                    <p className="flex justify-between text-xs text-primary">
-                      {kind}
-                      <span className="text-sm font-semibold tabular-nums">${price}</span>
-                    </p>
-                    <h3 className="font-medium">{name}</h3>
-                    <p className="text-sm text-muted-foreground">{description}</p>
+                  <div className="flex gap-3 sm:flex-col sm:gap-2">
+                    <div className="flex-1">
+                      <p className="flex justify-between text-xs text-primary">
+                        {kind}
+                        <span className="text-sm font-semibold tabular-nums">${price}</span>
+                      </p>
+                      <h3 className="font-medium">{name}</h3>
+                      <p className="text-sm text-muted-foreground">{description}</p>
+                    </div>
+                    {reward.type === 'card' && (
+                      <div className="w-14 max-sm:order-first">
+                        <CardFace card={reward} />
+                      </div>
+                    )}
                   </div>
                   <Button
                     variant="secondary"

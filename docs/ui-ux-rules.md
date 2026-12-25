@@ -46,6 +46,7 @@ Modern Fantasy with elegant card design, based on the mascot. There is one dark 
 - **Accent:** Gold, reserved for primary actions, selection, and results
 - **Secondary:** Magenta, from the mascot's body
 - **Card face:** Ivory with a gold edge
+- **Special cards:** A magenta badge with an icon for each type. Cards at least 72px wide also show the name, and the accessible name always includes it
 - **Table:** Magenta felt with a dark rim, gold lines, and flat SVG chips. Card slots show the selected or played hand
 - **Type:** Cinzel for headings and card ranks, system sans-serif for body text
 - **Avoid:** Casino-style green felt and heavy 3D effects

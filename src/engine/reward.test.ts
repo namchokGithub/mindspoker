@@ -13,7 +13,7 @@ const pool: Partial<GameConfig> = {
 const levelPool: Partial<GameConfig> = { rewardPool: [{ type: 'handLevel', handType: 'pair' }] }
 
 const getIds = (rewards: Reward[]) =>
-  rewards.map((reward) => (reward.type === 'modifier' ? reward.definitionId : reward.handType))
+  rewards.map((reward) => (reward.type === 'modifier' ? reward.definitionId : reward.type))
 
 /** Wins the current round by playing one king. */
 function win(config: Partial<GameConfig> = pool, state: Partial<GameState> = {}) {
@@ -106,7 +106,7 @@ describe('rewards', () => {
     expect(deal(pool)).toEqual(deal({}))
   })
 
-  it.each<[string, Reward[], string]>([
+  it.each<[string, GameConfig['rewardPool'], string]>([
     [
       'repeats a modifier',
       [

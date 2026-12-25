@@ -1,4 +1,4 @@
-import { BookOpen, History } from 'lucide-react'
+import { BookOpen, History, Layers } from 'lucide-react'
 import { useReducedMotionConfig } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 
@@ -9,11 +9,11 @@ import { Button } from '@/components/ui/button'
 import {
   applyAction,
   previewHand,
-  type Card,
   type GameAction,
   type GameConfig,
   type GameState,
 } from '@/engine'
+import { DeckView } from '@/features/gameplay/deck-view'
 import { HandGuide } from '@/features/gameplay/hand-guide'
 import { InfoDialog } from '@/features/gameplay/info-dialog'
 import { getErrorMessage } from '@/features/gameplay/labels'
@@ -22,27 +22,13 @@ import { PlayArea } from '@/features/gameplay/play-area'
 import { RewardPicker } from '@/features/gameplay/reward-picker'
 import { RunHistory } from '@/features/gameplay/run-history'
 import { ShopPanel } from '@/features/gameplay/shop-panel'
+import { sortCards, type SortKey } from '@/features/gameplay/sort-cards'
 import { useSelectionStore } from '@/features/gameplay/selection-store'
 import { useScoreSequence } from '@/features/gameplay/use-score-sequence'
 import { useGameStore } from '@/stores/game-store'
 
 /** Long enough to ignore the second tap of a double tap. */
 const DOUBLE_TAP_MS = 400
-
-type SortKey = 'rank' | 'suit'
-
-const RANK_ORDER = ['A', 'K', 'Q', 'J', '10', '9', '8', '7', '6', '5', '4', '3', '2']
-const SUIT_ORDER = ['spades', 'hearts', 'clubs', 'diamonds']
-
-function getSortedHand(game: GameState, sortKey: SortKey): Card[] {
-  const byRank = (a: Card, b: Card) => RANK_ORDER.indexOf(a.rank) - RANK_ORDER.indexOf(b.rank)
-  const bySuit = (a: Card, b: Card) => SUIT_ORDER.indexOf(a.suit) - SUIT_ORDER.indexOf(b.suit)
-  return game.deck
-    .filter(({ id }) => game.hand.includes(id))
-    .sort((a, b) =>
-      sortKey === 'rank' ? byRank(a, b) || bySuit(a, b) : bySuit(a, b) || byRank(a, b),
-    )
-}
 
 export function GameplayPage() {
   const game = useGameStore((state) => state.game)
@@ -150,6 +136,14 @@ function Game({ game }: { game: GameState }) {
         </p>
         <div className="flex gap-2">
           <InfoDialog
+            label="Deck"
+            icon={Layers}
+            title="Your deck"
+            description="Dimmed cards are already drawn in this round. All cards return in the next round."
+          >
+            <DeckView game={game} />
+          </InfoDialog>
+          <InfoDialog
             label="Guide"
             icon={BookOpen}
             title="Poker hands"
@@ -187,7 +181,10 @@ function Game({ game }: { game: GameState }) {
 
       {isPlaying && (
         <CardHand
-          cards={getSortedHand(game, sortKey)}
+          cards={sortCards(
+            game.deck.filter(({ id }) => game.hand.includes(id)),
+            sortKey,
+          )}
           selectedIds={selectedIds}
           limit={config.maxSelectedCards}
           onSelect={select}

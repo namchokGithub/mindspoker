@@ -9,6 +9,8 @@ export interface Card {
   id: string
   rank: Rank
   suit: Suit
+  /** Only present on special cards. */
+  enhancementId?: string
 }
 
 // Poker hands
@@ -65,6 +67,8 @@ export type Operation =
   | { type: 'drawCards'; count: number }
   | { type: 'addCounter'; counter: string; amount: number }
 
+export type ScoringOperationType = 'addChips' | 'addMultiplier' | 'timesMultiplier'
+
 export type EffectTrigger =
   'cardsDrawn' | 'cardScored' | 'handScored' | 'cardsDiscarded' | 'roundEnded'
 
@@ -94,12 +98,28 @@ export interface ModifierInstance {
   counters: Record<string, number>
 }
 
-export type EffectSource = { type: 'modifier'; modifierId: string }
+export type EffectSource =
+  | { type: 'modifier'; modifierId: string }
+  /** A special card that affects its own score. */
+  | { type: 'card'; cardId: string }
+
+// Special cards
+
+export interface EnhancementDefinition {
+  id: string
+  /** Run each time the card scores, before the effects of modifiers. */
+  operations: { type: ScoringOperationType; amount: number }[]
+  /** Extra times the card scores. */
+  retriggers: number
+}
 
 // Rewards
 
 export type Reward =
-  { type: 'modifier'; definitionId: string } | { type: 'handLevel'; handType: LeveledHandType }
+  | { type: 'modifier'; definitionId: string }
+  | { type: 'handLevel'; handType: LeveledHandType }
+  /** Adds a special card to the deck for the rest of the run. */
+  | { type: 'card'; rank: Rank; suit: Suit; enhancementId: string }
 
 // Shop
 
@@ -136,16 +156,23 @@ export interface GameConfig {
   /** Definition IDs. May contain duplicates. */
   startingModifierIds: string[]
   /** Used by rewards and the shop. Owned modifiers are left out. */
-  rewardPool: Reward[]
+  rewardPool: Exclude<Reward, { type: 'card' }>[]
+  enhancementDefinitions: EnhancementDefinition[]
+  /** Enhancement IDs of the special cards in the shop. Their rank and suit are random. */
+  cardPool: string[]
   /** Number of rewards offered after each round except the last. */
   rewardChoices: number
   /** Money earned for winning a round, except the last. */
   roundMoney: number
   /** Extra money for each play left. */
   moneyPerPlayLeft: number
-  /** A size of 0 turns the shop off. */
+  /** The shop stays closed when it has nothing to sell. */
   shop: {
+    /** Number of items from rewardPool. */
     size: number
+    /** Number of special cards. */
+    cardSize: number
+    cardPrice: number
     modifierPrice: number
     handLevelPrice: number
     rerollPrice: number
@@ -171,7 +198,7 @@ export type ScoringStep = { before: ScoreValue; after: ScoreValue } & (
       source: EffectSource
       /** Only present for cardScored effects. */
       card?: { cardId: string; pass: number }
-      operation: 'addChips' | 'addMultiplier' | 'timesMultiplier'
+      operation: ScoringOperationType
       amount: number
     }
 )

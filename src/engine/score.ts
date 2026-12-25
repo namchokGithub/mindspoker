@@ -1,7 +1,15 @@
 import { getRetriggerSources, runEffects, type EffectContext } from './effects'
 import { evaluateHand } from './evaluate-hand'
 import { getActiveRules, getHandBase } from './rules'
-import type { GameEvent, GameState, ScoreOutcome, ScoreValue, ScoringStep } from './types'
+import type {
+  EffectSource,
+  GameEvent,
+  GameState,
+  ScoreOutcome,
+  ScoreValue,
+  ScoringOperationType,
+  ScoringStep,
+} from './types'
 
 type StepDetails = ScoringStep extends infer Step
   ? Step extends ScoringStep
@@ -30,31 +38,33 @@ export function scoreHand(state: GameState, cardIds: string[]): ScoreOutcome {
     value = after
   }
 
+  const applyOperation = (
+    operation: ScoringOperationType,
+    amount: number,
+    source: EffectSource,
+    card?: { cardId: string; pass: number },
+  ) => {
+    let { chips, multiplier } = value
+    if (operation === 'addChips') chips += amount
+    if (operation === 'addMultiplier') multiplier += amount
+    if (operation === 'timesMultiplier') multiplier *= amount
+    addStep({ type: 'effect', source, ...(card && { card }), operation, amount }, chips, multiplier)
+  }
+
   const runScoringEffects = (
     trigger: 'cardScored' | 'handScored',
     context: EffectContext,
     card?: { cardId: string; pass: number },
   ) => {
     modifiers = runEffects(modifiers, config, trigger, context, (operation, source) => {
-      const { chips, multiplier } = value
       switch (operation.type) {
         case 'addCounter':
           events.push({ type: 'EFFECT_TRIGGERED', source, trigger, outcome: operation })
           break
         case 'addChips':
         case 'addMultiplier':
-        case 'timesMultiplier': {
-          const { type, amount } = operation
-          addStep(
-            { type: 'effect', source, ...(card && { card }), operation: type, amount },
-            type === 'addChips' ? chips + amount : chips,
-            type === 'addMultiplier'
-              ? multiplier + amount
-              : type === 'timesMultiplier'
-                ? multiplier * amount
-                : multiplier,
-          )
-        }
+        case 'timesMultiplier':
+          applyOperation(operation.type, operation.amount, source, card)
       }
     })
   }
@@ -65,7 +75,12 @@ export function scoreHand(state: GameState, cardIds: string[]): ScoreOutcome {
   for (const cardId of scoringCardIds) {
     const card = cardsById.get(cardId)!
     const context = { card, handType }
-    const retriggers = getRetriggerSources(modifiers, config, context)
+    const enhancement = config.enhancementDefinitions.find(({ id }) => id === card.enhancementId)
+    const cardSource: EffectSource = { type: 'card', cardId }
+    const retriggers = [
+      ...Array.from({ length: enhancement?.retriggers ?? 0 }, () => cardSource),
+      ...getRetriggerSources(modifiers, config, context),
+    ]
 
     for (let pass = 1; pass <= retriggers.length + 1; pass++) {
       if (pass > 1) {
@@ -74,6 +89,9 @@ export function scoreHand(state: GameState, cardIds: string[]): ScoreOutcome {
       }
       const chips = value.chips + config.rankChips[card.rank]
       addStep({ type: 'card', cardId, pass }, chips, value.multiplier)
+      for (const { type, amount } of enhancement?.operations ?? []) {
+        applyOperation(type, amount, cardSource, { cardId, pass })
+      }
       runScoringEffects('cardScored', context, { cardId, pass })
     }
   }

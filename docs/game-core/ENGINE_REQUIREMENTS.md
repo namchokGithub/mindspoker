@@ -29,7 +29,7 @@
 | `replay.ts`        | เล่น Run ซ้ำจาก Replay Record                          |
 | `game.ts`          | Validation, Action, Events และความคืบหน้าของ Round/Run |
 
-ข้อมูลของ Modifier แต่ละใบอยู่นอก Engine ที่ `src/content/` และส่งเข้ามาผ่าน Configuration
+ข้อมูลของ Modifier และไพ่พิเศษแต่ละแบบอยู่นอก Engine ที่ `src/content/` และส่งเข้ามาผ่าน Configuration
 
 แยก Module เพิ่มเมื่อมีความซับซ้อนจริงเท่านั้น
 
@@ -228,11 +228,25 @@ type Operation =
 ### Effect Source
 
 ```ts
-type EffectSource = { type: 'modifier'; modifierId: string } // Instance ID
+type EffectSource =
+  | { type: 'modifier'; modifierId: string } // Instance ID
+  | { type: 'card'; cardId: string } // ไพ่พิเศษที่มีผลกับคะแนนของตัวเอง
 ```
 
-- ตัวรัน Effect รับ `source`, `effects` และ `counters` โดยไม่ผูกกับ Modifier โดยตรง
-- v1 มีแหล่งที่มาเดียวคือ Modifier เมื่อเพิ่ม Effect บนไพ่ ให้เพิ่มชนิด `card` และทำงานก่อน Modifier ในแต่ละรอบ
+### Special Cards
+
+```ts
+interface EnhancementDefinition {
+  id: string
+  operations: { type: 'addChips' | 'addMultiplier' | 'timesMultiplier'; amount: number }[]
+  retriggers: number
+}
+```
+
+- ไพ่พิเศษคือ `Card` ที่มี `enhancementId` ข้อมูลของแต่ละแบบอยู่ใน `src/content/enhancements.ts` และลำดับในไฟล์มีผลต่อการสุ่ม จึงให้เพิ่มแบบใหม่ต่อท้าย
+- ในแต่ละรอบ ผลของไพ่ทำงานหลังเพิ่ม Chips ของไพ่ และก่อน `cardScored` ของ Modifier
+- Retrigger ของไพ่มาก่อน Retrigger ของ Modifier
+- ไพ่ที่ซื้อได้ ID ถัดจากไพ่ใบสุดท้ายใน Deck และเข้า Draw Pile ทันที Round ถัดไปจะสับใหม่ทั้ง Deck
 
 ### Rule Changes
 
@@ -303,7 +317,7 @@ interface Retrigger {
 - Effect เปลี่ยน Game State ได้ผ่าน Operation เท่านั้น
 - ห้ามเขียนเงื่อนไขเฉพาะ Modifier ID ใน Engine ถ้าจำเป็นต้องทำ แปลว่ายังขาด Operation
 
-ยังไม่รองรับใน v1 และให้เพิ่มเมื่อมีการ์ดที่ต้องใช้จริง: คัดลอก Modifier อื่น, Effect แบบสุ่ม, Effect บนไพ่ และการสร้างหรือทำลายไพ่
+ยังไม่รองรับใน v1 และให้เพิ่มเมื่อมีการ์ดที่ต้องใช้จริง: คัดลอก Modifier อื่น, Effect แบบสุ่ม, ไพ่พิเศษที่เปลี่ยนการนับมือ และการลบไพ่ออกจาก Deck
 
 ### Modifiers
 
@@ -360,7 +374,7 @@ replayRun(record: ReplayRecord): { state: GameState; events: GameEvent[] }
 ```
 
 - Application Layer บันทึกเฉพาะ Action ที่สำเร็จ ตามลำดับที่เกิด
-- `config` มี Modifier Definitions ครบ จึงเล่นซ้ำได้แม้เนื้อหาเกมเปลี่ยนไปแล้ว
+- `config` มี Modifier และ Enhancement Definitions ครบ จึงเล่นซ้ำได้แม้เนื้อหาเกมเปลี่ยนไปแล้ว
 - เพิ่ม `engineVersion` ทุกครั้งที่การเปลี่ยน Engine ทำให้ผลลัพธ์ของ Input เดิมเปลี่ยน
 - `replayRun` ต้อง throw เมื่อ `engineVersion` ไม่ตรง หรือมี Action ที่ไม่ถูกต้อง
 - เมื่อต้องการ Debug ทีละขั้น ให้เรียก `startRun` แล้วใช้ `applyAction` กับ Action ทีละรายการ
@@ -383,12 +397,16 @@ interface GameConfig {
   rounds: { targetScore: number }[]
   modifierDefinitions: ModifierDefinition[]
   startingModifierIds: string[] // Definition ID ซ้ำกันได้
-  rewardPool: Reward[] // Modifier หรือ Hand Level สำหรับรางวัลและ Shop ห้ามซ้ำ
+  rewardPool: Exclude<Reward, { type: 'card' }>[] // สำหรับรางวัลและ Shop ห้ามซ้ำ
+  enhancementDefinitions: EnhancementDefinition[]
+  cardPool: string[] // Enhancement ID ของไพ่พิเศษใน Shop ห้ามซ้ำ
   rewardChoices: number
   roundMoney: number
   moneyPerPlayLeft: number
   shop: {
-    size: number // 0 คือปิด Shop
+    size: number // จำนวนจาก rewardPool
+    cardSize: number // จำนวนไพ่พิเศษ และ Shop จะปิดเมื่อไม่มีของขาย
+    cardPrice: number
     modifierPrice: number
     handLevelPrice: number
     rerollPrice: number
@@ -399,7 +417,7 @@ interface GameConfig {
 ```
 
 - `maxSelectedCards` ต้องไม่เกิน 5 เพราะกติกา Poker Hand กำหนดไว้สำหรับไพ่ไม่เกิน 5 ใบ
-- ค่าเริ่มต้นใช้ Deck มาตรฐาน 52 ใบ โดย `startingModifierIds` และ `rewardPool` ว่าง และปิดระบบเงินกับ Shop แอปกำหนดค่าเหล่านี้ใน `src/content/game-config.ts`
+- ค่าเริ่มต้นใช้ Deck มาตรฐาน 52 ใบ โดย `startingModifierIds`, `rewardPool` และ `cardPool` ว่าง และปิดระบบเงินกับ Shop แอปกำหนดค่าเหล่านี้ใน `src/content/game-config.ts`
 - `deck` มีไพ่ซ้ำได้ Engine สร้าง Instance ID ของไพ่และ Modifier จากลำดับในรายการ จึงได้ ID เดิมทุกครั้ง
 
 ## Engine Invariants
