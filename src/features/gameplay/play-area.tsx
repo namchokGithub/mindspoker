@@ -27,6 +27,8 @@ interface PlayAreaProps {
   /** The scoring step being shown, or undefined when there is no animation. */
   step: ScoringStep | undefined
   onSkip: () => void
+  /** Missing when the next round cannot start yet. */
+  onNextRound?: () => void
 }
 
 function getHandLabel({ handType, handLevel }: ScoringResult): string {
@@ -43,7 +45,7 @@ function getStepLabel(step: ScoringStep, result: ScoringResult, game: GameState)
   return `${getModifier(definitionId).name}: ${text}`
 }
 
-export function PlayArea({ game, preview, lastPlayed, step, onSkip }: PlayAreaProps) {
+export function PlayArea({ game, preview, lastPlayed, step, onSkip, onNextRound }: PlayAreaProps) {
   const outcome = step ? null : outcomeLabels[game.status]
   const result = preview ?? lastPlayed?.result
   const playedCards = (preview ? [] : (lastPlayed?.cardIds ?? [])).map((cardId) =>
@@ -63,6 +65,11 @@ export function PlayArea({ game, preview, lastPlayed, step, onSkip }: PlayAreaPr
       className="relative flex min-h-48 flex-1 flex-col items-center justify-center gap-1 rounded-xl border bg-card/60 p-4 text-center"
     >
       {outcome && <h2 className="text-2xl font-bold text-primary">{outcome}</h2>}
+      {onNextRound && (
+        <Button autoFocus className="my-2 h-11 px-6" onClick={onNextRound}>
+          Next round
+        </Button>
+      )}
 
       {result && playedCards.length > 0 && (
         <PlayedCards

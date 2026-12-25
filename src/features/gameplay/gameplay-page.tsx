@@ -59,6 +59,7 @@ function Game({ game }: { game: GameState }) {
   const isInstant = useReducedMotionConfig() === true
   const { played, step, skip } = useScoreSequence(eventBatch, isInstant)
   const isAnimating = step !== undefined
+  const canStartNextRound = status === 'roundWon' && game.rewardOptions.length === 0 && !isAnimating
 
   const soundedBatchId = useRef(eventBatch?.id)
   useEffect(() => {
@@ -153,6 +154,7 @@ function Game({ game }: { game: GameState }) {
         lastPlayed={selectedIds.length === 0 ? played : null}
         step={step}
         onSkip={skip}
+        onNextRound={canStartNextRound ? () => dispatch({ type: 'nextRound' }) : undefined}
       />
 
       <ModifierBar
@@ -217,22 +219,14 @@ function Game({ game }: { game: GameState }) {
             </Button>
           </div>
         </div>
-      ) : (
+      ) : status === 'roundWon' ? null : (
         <div className="flex flex-wrap justify-center gap-2">
-          {status === 'roundWon' ? (
-            <Button autoFocus className="h-11 px-6" onClick={() => dispatch({ type: 'nextRound' })}>
-              Next round
-            </Button>
-          ) : (
-            <>
-              <Button autoFocus className="h-11 px-6" onClick={() => restart()}>
-                New run
-              </Button>
-              <Button variant="outline" className="h-11 px-6" onClick={() => restart(game)}>
-                Replay same seed
-              </Button>
-            </>
-          )}
+          <Button autoFocus className="h-11 px-6" onClick={() => restart()}>
+            New run
+          </Button>
+          <Button variant="outline" className="h-11 px-6" onClick={() => restart(game)}>
+            Replay same seed
+          </Button>
         </div>
       )}
     </>

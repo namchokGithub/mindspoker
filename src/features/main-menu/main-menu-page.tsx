@@ -1,5 +1,5 @@
-import { Play, RotateCcw, Settings, Store } from 'lucide-react'
-import { useState } from 'react'
+import { Play, RotateCcw, Settings } from 'lucide-react'
+import { useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 
 import { Button } from '@/components/ui/button'
@@ -7,14 +7,20 @@ import { difficulties, type Difficulty } from '@/content/game-config'
 import { useGameStore } from '@/stores/game-store'
 import { useSettingsStore } from '@/stores/settings-store'
 
+/** Long enough to ignore the second tap of a double tap. */
+const DOUBLE_TAP_MS = 400
+
 export function MainMenuPage() {
   const navigate = useNavigate()
   const game = useGameStore((state) => state.game)
   const startRun = useGameStore((state) => state.startRun)
   const [isChoosing, setIsChoosing] = useState(false)
+  const openedAt = useRef(0)
 
   const canContinue = game?.status === 'playing' || game?.status === 'roundWon'
-  const startNewRun = (difficulty: Difficulty) => {
+  const startNewRun = (difficulty: Difficulty, time: number) => {
+    // A double tap on New run must not replace the current run.
+    if (canContinue && time - openedAt.current < DOUBLE_TAP_MS) return
     useSettingsStore.getState().update({ difficulty })
     startRun()
     void navigate('/play')
@@ -42,7 +48,6 @@ export function MainMenuPage() {
           <p id="difficulty-text" className="text-center">
             Choose a difficulty.{canContinue && ' Your current run will be lost.'}
           </p>
-          {/* First, so a double tap on New run cannot replace the current run. */}
           <Button autoFocus variant="outline" className="h-12" onClick={() => setIsChoosing(false)}>
             {canContinue ? 'Keep current run' : 'Back'}
           </Button>
@@ -51,7 +56,7 @@ export function MainMenuPage() {
               key={id}
               variant="secondary"
               className="h-14 flex-col gap-0"
-              onClick={() => startNewRun(id as Difficulty)}
+              onClick={(event) => startNewRun(id as Difficulty, event.timeStamp)}
             >
               <span className="text-base">{name}</span>
               <span className="text-xs">
@@ -73,16 +78,13 @@ export function MainMenuPage() {
           <Button
             variant={canContinue ? 'outline' : 'default'}
             className="h-12 text-base"
-            onClick={() => setIsChoosing(true)}
+            onClick={(event) => {
+              openedAt.current = event.timeStamp
+              setIsChoosing(true)
+            }}
           >
             {canContinue ? <RotateCcw /> : <Play />}
             New run
-          </Button>
-          <Button asChild variant="outline" className="h-12 text-base">
-            <Link to="/shop">
-              <Store />
-              Shop
-            </Link>
           </Button>
           <Button asChild variant="outline" className="h-12 text-base">
             <Link to="/settings">
