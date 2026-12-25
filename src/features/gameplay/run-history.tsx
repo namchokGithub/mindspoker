@@ -37,7 +37,8 @@ function getHistory({ runId, seed, config }: GameState, actions: GameAction[]): 
       event.type === 'RUN_CONTINUED' ||
       event.type === 'REWARD_CHOSEN' ||
       event.type === 'ITEM_BOUGHT' ||
-      event.type === 'SHOP_REROLLED'
+      event.type === 'SHOP_REROLLED' ||
+      event.type === 'CARD_REMOVED'
     ) {
       current?.entries.push(event)
     }
@@ -65,8 +66,13 @@ interface RunHistoryProps {
 /** The latest round and action come first. */
 export function RunHistory({ game, actions }: RunHistoryProps) {
   const rounds = useMemo(() => getHistory(game, actions), [game, actions])
+  // Removed cards are no longer in the deck, but earlier rounds still show them.
+  const removedCards = rounds.flatMap(({ entries }) =>
+    entries.flatMap((event) => (event.type === 'CARD_REMOVED' ? [event.card] : [])),
+  )
+  const allCards = [...game.deck, ...removedCards]
   const getCards = (cardIds: string[]) =>
-    cardIds.map((cardId) => game.deck.find(({ id }) => id === cardId)!)
+    cardIds.map((cardId) => allCards.find(({ id }) => id === cardId)!)
 
   const renderEntry = (event: GameEvent): ReactNode => {
     switch (event.type) {
@@ -107,6 +113,12 @@ export function RunHistory({ game, actions }: RunHistoryProps) {
         )
       case 'SHOP_REROLLED':
         return <p className="text-muted-foreground">New shop items for ${event.price}</p>
+      case 'CARD_REMOVED':
+        return (
+          <p>
+            Removed for ${event.price}: {getCardName(event.card)}
+          </p>
+        )
       default:
         return null
     }

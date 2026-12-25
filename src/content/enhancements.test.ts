@@ -154,7 +154,7 @@ describe('special cards', () => {
         roundMoney: 20,
         rounds: [1, 20, 40, 60, 9999].map((targetScore) => ({ targetScore })),
       })
-      cardsBought += state.deck.length - 52
+      cardsBought += state.nextCardIndex - 52
       for (const event of events) {
         if (event.type !== 'HAND_PLAYED') continue
         cardEffects += event.result.steps.filter(

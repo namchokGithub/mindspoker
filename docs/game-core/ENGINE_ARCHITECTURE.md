@@ -123,6 +123,7 @@ interface ShopItem {
 interface Shop {
   items: ShopItem[]
   rerollPrice: number
+  removalPrice: number
 }
 
 interface HandEvaluation {
@@ -150,6 +151,7 @@ interface GameState {
   discardsRemaining: number
 
   deck: Card[]
+  nextCardIndex: number // ใช้ตั้ง ID ของไพ่ใบใหม่
   drawPile: string[] // Index 0 คือใบที่จะจั่วถัดไป
   hand: string[]
   playedPile: string[]
@@ -196,6 +198,7 @@ type GameEvent =
   | { type: 'SHOP_OPENED'; items: ShopItem[] }
   | { type: 'ITEM_BOUGHT'; reward: Reward; price: number }
   | { type: 'SHOP_REROLLED'; items: ShopItem[]; price: number }
+  | { type: 'CARD_REMOVED'; card: Card; price: number }
   | { type: 'RUN_WON' }
   | { type: 'RUN_CONTINUED' }
   | { type: 'RUN_LOST'; round: number; score: number }

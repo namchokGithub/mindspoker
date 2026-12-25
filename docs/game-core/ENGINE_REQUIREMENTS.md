@@ -80,7 +80,7 @@ playing  --ถึงเป้าหมายใน Round สุดท้าย--
 playing  --แพ้ Round--> runLost
 
 roundWon --chooseReward--> roundWon   [เมื่อมีรางวัลให้เลือก]
-roundWon --buyItem / rerollShop--> roundWon   [เมื่อ Shop เปิดและเงินพอ]
+roundWon --buyItem / rerollShop / removeCard--> roundWon   [เมื่อ Shop เปิดและเงินพอ]
 roundWon --nextRound--> playing       [เมื่อเลือกหรือข้ามรางวัลแล้ว]
 
 runWon   --continueRun--> roundWon    [เมื่อเปิด Endless]
@@ -105,6 +105,7 @@ type GameAction =
   | { type: 'chooseReward'; optionIndex: number | null } // ลำดับใน rewardOptions, null คือข้าม
   | { type: 'buyItem'; itemIndex: number } // ลำดับใน shop.items
   | { type: 'rerollShop' }
+  | { type: 'removeCard'; cardId: string }
   | { type: 'nextRound' }
   | { type: 'continueRun' }
 
@@ -122,6 +123,10 @@ type ActionError =
   | 'INVALID_MODIFIER_ORDER'
   | 'INVALID_REWARD'
   | 'REWARD_PENDING'
+  | 'INVALID_ITEM'
+  | 'NOT_ENOUGH_MONEY'
+  | 'CARD_NOT_IN_DECK'
+  | 'DECK_TOO_SMALL'
 
 startRun(options: { runId: string; seed: string; config: GameConfig }): {
   state: GameState
@@ -323,7 +328,7 @@ interface Retrigger {
 - Effect เปลี่ยน Game State ได้ผ่าน Operation เท่านั้น
 - ห้ามเขียนเงื่อนไขเฉพาะ Modifier ID ใน Engine ถ้าจำเป็นต้องทำ แปลว่ายังขาด Operation
 
-ยังไม่รองรับใน v1 และให้เพิ่มเมื่อมีการ์ดที่ต้องใช้จริง: คัดลอก Modifier อื่น, Effect แบบสุ่ม, ไพ่ที่เป็นได้ทุก Rank และการลบไพ่ออกจาก Deck
+ยังไม่รองรับใน v1 และให้เพิ่มเมื่อมีการ์ดที่ต้องใช้จริง: คัดลอก Modifier อื่น, Effect แบบสุ่ม และไพ่ที่เป็นได้ทุก Rank
 
 ### Modifiers
 
@@ -350,6 +355,7 @@ Modifier 12 ใบอยู่ใน `src/content/modifiers.ts` ซึ่งเ�
 | `SHOP_OPENED`          | เปิด Shop พร้อมรายการสินค้า                                             |
 | `ITEM_BOUGHT`          | ซื้อของ พร้อมราคาที่จ่าย                                                  |
 | `SHOP_REROLLED`        | เปลี่ยนสินค้า พร้อมราคาที่จ่าย                                              |
+| `CARD_REMOVED`         | ลบไพ่ออกจาก Deck พร้อมข้อมูลไพ่และราคาที่จ่าย                              |
 | `RUN_WON`              | ชนะ Run ส่งต่อจาก `ROUND_WON`                                        |
 | `RUN_CONTINUED`        | เล่นต่อใน Endless หลังชนะ Run                                         |
 | `RUN_LOST`             | แพ้ Round ซึ่งทำให้จบ Run                                              |
@@ -419,6 +425,9 @@ interface GameConfig {
     handLevelPrice: number
     rerollPrice: number
     rerollPriceIncrease: number
+    removalPrice: number
+    removalPriceIncrease: number
+    minDeckSize: number // ลบไพ่ได้เมื่อ Deck มีมากกว่านี้
   }
   maxEffectDrawsPerAction: number
 }
@@ -426,7 +435,7 @@ interface GameConfig {
 
 - `maxSelectedCards` ต้องไม่เกิน 5 เพราะกติกา Poker Hand กำหนดไว้สำหรับไพ่ไม่เกิน 5 ใบ
 - ค่าเริ่มต้นใช้ Deck มาตรฐาน 52 ใบ โดย `startingModifierIds`, `rewardPool` และ `cardPool` ว่าง และปิดระบบเงินกับ Shop แอปกำหนดค่าเหล่านี้ใน `src/content/game-config.ts`
-- `deck` มีไพ่ซ้ำได้ Engine สร้าง Instance ID ของไพ่และ Modifier จากลำดับในรายการ จึงได้ ID เดิมทุกครั้ง
+- `deck` มีไพ่ซ้ำได้ Engine สร้าง Instance ID ของไพ่และ Modifier จากลำดับในรายการ จึงได้ ID เดิมทุกครั้ง ไพ่ที่ได้เพิ่มใช้ `nextCardIndex` เพื่อไม่ให้ซ้ำกับ ID ของไพ่ที่ลบไปแล้ว
 
 ## Engine Invariants
 

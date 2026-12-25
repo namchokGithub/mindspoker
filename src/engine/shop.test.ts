@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { createDefaultConfig } from './config'
 import { applyAction, startRun } from './game'
-import { act, createState, playCheckedRun } from './testing'
+import { act, createState, expectInvariants, playCheckedRun } from './testing'
 import type { GameConfig, GameState } from './types'
 
 const ids = ['a', 'b', 'c', 'd', 'e', 'f']
@@ -23,6 +23,9 @@ const config: Partial<GameConfig> = {
     handLevelPrice: 4,
     rerollPrice: 2,
     rerollPriceIncrease: 1,
+    removalPrice: 2,
+    removalPriceIncrease: 1,
+    minDeckSize: 40,
   },
 }
 const levelsOnly: Partial<GameConfig> = {
@@ -188,7 +191,7 @@ describe('shop', () => {
   })
 
   it('keeps every invariant and replays exactly over random runs', () => {
-    const counts = { ITEM_BOUGHT: 0, SHOP_REROLLED: 0 }
+    const counts = { ITEM_BOUGHT: 0, SHOP_REROLLED: 0, CARD_REMOVED: 0 }
     for (let seed = 0; seed < 20; seed++) {
       const { events } = playCheckedRun(`shop-${seed}`, {
         ...createDefaultConfig(),
@@ -197,10 +200,96 @@ describe('shop', () => {
         rounds: [1, 20, 40, 9999].map((targetScore) => ({ targetScore })),
       })
       for (const { type } of events) {
-        if (type === 'ITEM_BOUGHT' || type === 'SHOP_REROLLED') counts[type]++
+        if (type === 'ITEM_BOUGHT' || type === 'SHOP_REROLLED' || type === 'CARD_REMOVED') {
+          counts[type]++
+        }
       }
     }
     expect(counts.ITEM_BOUGHT).toBeGreaterThan(10)
     expect(counts.SHOP_REROLLED).toBeGreaterThan(10)
+    expect(counts.CARD_REMOVED).toBeGreaterThan(10)
+  })
+})
+
+describe('removing cards', () => {
+  const removable: Partial<GameConfig> = { ...config, shop: { ...config.shop!, minDeckSize: 1 } }
+  const open = (minDeckSize = 1) => {
+    const ready = createState('KS KD 5H', {
+      drawPile: '6H 7H',
+      config: { ...removable, shop: { ...removable.shop!, minDeckSize } },
+      state: { score: 199, money: 13 },
+    })
+    return act(ready, { type: 'playHand', cardIds: ['card-0'] }).state
+  }
+
+  it.each(['card-0', 'card-1', 'card-2', 'card-3', 'card-4'])(
+    'takes %s out of the deck, wherever it is',
+    (cardId) => {
+      const state = open()
+      const { state: next, events } = act(state, { type: 'removeCard', cardId })
+
+      expectInvariants(next)
+      expect(next.deck.map(({ id }) => id)).not.toContain(cardId)
+      expect(next.deck).toHaveLength(4)
+      expect(next.money).toBe(state.money - 2)
+      expect(events).toEqual([
+        { type: 'CARD_REMOVED', card: state.deck.find(({ id }) => id === cardId), price: 2 },
+      ])
+      const round = act(next, { type: 'nextRound' }).state
+      expect([...round.hand, ...round.drawPile]).not.toContain(cardId)
+      expect([...round.hand, ...round.drawPile]).toHaveLength(4)
+    },
+  )
+
+  it('costs more for each card, apart from the reroll price, and resets in the next shop', () => {
+    const first = act(open(), { type: 'removeCard', cardId: 'card-1' }).state
+    expect(first.shop).toMatchObject({ removalPrice: 3, rerollPrice: 2 })
+
+    const rerolled = act(first, { type: 'rerollShop' }).state
+    expect(rerolled.shop).toMatchObject({ removalPrice: 3, rerollPrice: 3 })
+
+    const next = act(rerolled, { type: 'nextRound' }).state
+    const won = act({ ...next, score: 299 }, { type: 'playHand', cardIds: [next.hand[0]] }).state
+    expect(won.shop!.removalPrice).toBe(2)
+  })
+
+  it('stops at the smallest deck size', () => {
+    const { state } = act(open(4), { type: 'removeCard', cardId: 'card-1' })
+
+    expect(applyAction(state, { type: 'removeCard', cardId: 'card-2' })).toMatchObject({
+      error: 'DECK_TOO_SMALL',
+    })
+  })
+
+  it('needs enough money, an open shop, and a card in the deck', () => {
+    const state = open()
+    const remove = { type: 'removeCard', cardId: 'card-1' } as const
+
+    expect(act({ ...state, money: 2 }, remove).state.money).toBe(0)
+    expect(applyAction({ ...state, money: 1 }, remove)).toMatchObject({ error: 'NOT_ENOUGH_MONEY' })
+    expect(applyAction(act(state, remove).state, remove)).toMatchObject({
+      error: 'CARD_NOT_IN_DECK',
+    })
+    expect(applyAction(act(state, { type: 'nextRound' }).state, remove)).toMatchObject({
+      error: 'INVALID_STATUS',
+    })
+  })
+
+  it('never gives a new card the ID of a removed card', () => {
+    const card = { type: 'card', rank: 'A', suit: 'spades', enhancementId: 'x' } as const
+    const state = open()
+    const shop = { ...state.shop!, items: [{ reward: card, price: 1, sold: false }] }
+    // The last card has the highest ID.
+    const removed = act({ ...state, shop }, { type: 'removeCard', cardId: 'card-4' }).state
+    const bought = act(removed, { type: 'buyItem', itemIndex: 0 }).state
+
+    expect(bought.deck.map(({ id }) => id)).toEqual([
+      'card-0',
+      'card-1',
+      'card-2',
+      'card-3',
+      'card-5',
+    ])
+    expectInvariants(bought)
   })
 })

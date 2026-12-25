@@ -15,6 +15,20 @@ describe('restoreRun', () => {
     expect(restoreRun(save)).toEqual({ game: state, actions })
   })
 
+  it('restores a run with a removed card', () => {
+    const { shop } = config
+    const run = playCheckedRun('removed', {
+      ...config,
+      rounds: [{ targetScore: 1 }, { targetScore: 9999 }],
+      roundMoney: 50,
+      shop: { ...shop, size: 0, cardSize: 1, rerollPrice: 999 },
+    })
+
+    expect(run.actions.some(({ type }) => type === 'removeCard')).toBe(true)
+    const removedSave = JSON.parse(JSON.stringify(createRunSave(run.state, run.actions)))
+    expect(restoreRun(removedSave)).toEqual({ game: run.state, actions: run.actions })
+  })
+
   it('restores a run that has just started', () => {
     expect(restoreRun({ ...save, actions: [] })?.game).toMatchObject({ round: 1, score: 0 })
   })

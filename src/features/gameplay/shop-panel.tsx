@@ -1,9 +1,11 @@
 import { RefreshCw } from 'lucide-react'
+import { useRef } from 'react'
 
 import { CardFace } from '@/components/cards/card-face'
 import { Button } from '@/components/ui/button'
 import { applyAction, type GameAction, type GameState, type Shop } from '@/engine'
 import { describeReward } from '@/features/gameplay/describe-reward'
+import { RemoveCardDialog } from '@/features/gameplay/remove-card-dialog'
 
 interface ShopPanelProps {
   game: GameState
@@ -12,6 +14,7 @@ interface ShopPanelProps {
 }
 
 export function ShopPanel({ game, shop, onAction }: ShopPanelProps) {
+  const headingRef = useRef<HTMLHeadingElement>(null)
   // The engine decides whether an action is allowed, so the rules stay in one place.
   const canDo = (action: GameAction) => applyAction(game, action).ok
   const getLabel = (action: GameAction, label: string, price: number) =>
@@ -22,7 +25,12 @@ export function ShopPanel({ game, shop, onAction }: ShopPanelProps) {
   return (
     <section aria-labelledby="shop-heading" className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-2">
-        <h2 id="shop-heading" className="text-lg font-semibold">
+        <h2
+          ref={headingRef}
+          id="shop-heading"
+          tabIndex={-1}
+          className="text-lg font-semibold outline-none"
+        >
           Shop
         </h2>
         <p aria-live="polite" className="font-semibold text-primary tabular-nums">
@@ -74,16 +82,24 @@ export function ShopPanel({ game, shop, onAction }: ShopPanelProps) {
         })}
       </ul>
 
-      <Button
-        variant="outline"
-        className="h-11 self-center px-6"
-        disabled={!canDo(reroll)}
-        onClick={() => onAction(reroll)}
-      >
-        <RefreshCw />
-        New items for ${shop.rerollPrice}
-        {!canDo(reroll) && ` (${getLabel(reroll, '', shop.rerollPrice).toLowerCase()})`}
-      </Button>
+      <div className="flex flex-wrap justify-center gap-2">
+        <Button
+          variant="outline"
+          className="h-11 px-6"
+          disabled={!canDo(reroll)}
+          onClick={() => onAction(reroll)}
+        >
+          <RefreshCw />
+          New items for ${shop.rerollPrice}
+          {!canDo(reroll) && ` (${getLabel(reroll, '', shop.rerollPrice).toLowerCase()})`}
+        </Button>
+        <RemoveCardDialog
+          game={game}
+          shop={shop}
+          onAction={onAction}
+          fallbackFocusRef={headingRef}
+        />
+      </div>
     </section>
   )
 }

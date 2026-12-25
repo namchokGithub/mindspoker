@@ -12,6 +12,7 @@ import {
   previewHand,
   type GameAction,
   type GameConfig,
+  type GameEvent,
   type GameState,
 } from '@/engine'
 import { DeckView } from '@/features/gameplay/deck-view'
@@ -28,6 +29,8 @@ import { sortCards, type SortKey } from '@/features/gameplay/sort-cards'
 import { useSelectionStore } from '@/features/gameplay/selection-store'
 import { useScoreSequence } from '@/features/gameplay/use-score-sequence'
 import { useGameStore } from '@/stores/game-store'
+
+const slideEvents: GameEvent['type'][] = ['CARDS_DRAWN', 'SHOP_REROLLED', 'CARD_REMOVED']
 
 /** Long enough to ignore the second tap of a double tap. */
 const DOUBLE_TAP_MS = 400
@@ -112,7 +115,7 @@ function Game({ game }: { game: GameState }) {
     if (types.includes('RUN_LOST')) playSound('lose')
     else if (types.includes('ROUND_WON')) playSound('win')
     else if (types.includes('REWARD_CHOSEN') || types.includes('ITEM_BOUGHT')) playSound('reward')
-    else if (types.includes('CARDS_DRAWN') || types.includes('SHOP_REROLLED')) playSound('slide')
+    else if (types.some((type) => slideEvents.includes(type))) playSound('slide')
   }, [eventBatch, isAnimating])
 
   // Leaving the page or starting another run removes the old selection.

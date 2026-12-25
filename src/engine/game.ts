@@ -21,10 +21,10 @@ import type {
 } from './types'
 
 /** Increase when the shape of GameState changes. */
-const SCHEMA_VERSION = 7
+const SCHEMA_VERSION = 8
 
 /** Increase when the same input gives a different result. */
-export const ENGINE_VERSION = 7
+export const ENGINE_VERSION = 8
 
 interface PendingTrigger {
   trigger: EffectTrigger
@@ -186,15 +186,17 @@ function stockShop(state: GameState): ShopItem[] {
 function openShop({ state, events }: Turn) {
   const items = stockShop(state)
   if (items.length === 0) return
-  state.shop = { items, rerollPrice: state.config.shop.rerollPrice }
+  const { rerollPrice, removalPrice } = state.config.shop
+  state.shop = { items, rerollPrice, removalPrice }
   events.push({ type: 'SHOP_OPENED', items: [...items] })
 }
 
 function rerollShop({ state, events }: Turn) {
-  const { rerollPrice: price } = state.shop!
+  const shop = state.shop!
+  const price = shop.rerollPrice
   state.money -= price
   const items = stockShop(state)
-  state.shop = { items, rerollPrice: price + state.config.shop.rerollPriceIncrease }
+  state.shop = { ...shop, items, rerollPrice: price + state.config.shop.rerollPriceIncrease }
   events.push({ type: 'SHOP_REROLLED', items: [...items], price })
 }
 
@@ -208,6 +210,21 @@ function buyItem({ state, events }: Turn, itemIndex: number) {
   }
   addReward(state, reward)
   events.push({ type: 'ITEM_BOUGHT', reward, price })
+}
+
+function removeCard({ state, events }: Turn, cardId: string) {
+  const shop = state.shop!
+  const price = shop.removalPrice
+  const card = state.deck.find(({ id }) => id === cardId)!
+  const isKept = (id: string) => id !== cardId
+  state.money -= price
+  state.shop = { ...shop, removalPrice: price + state.config.shop.removalPriceIncrease }
+  state.deck = state.deck.filter(({ id }) => isKept(id))
+  state.drawPile = state.drawPile.filter(isKept)
+  state.hand = state.hand.filter(isKept)
+  state.playedPile = state.playedPile.filter(isKept)
+  state.discardPile = state.discardPile.filter(isKept)
+  events.push({ type: 'CARD_REMOVED', card, price })
 }
 
 // Modifiers are never removed, so their count gives an unused ID.
@@ -228,8 +245,8 @@ function addReward(state: GameState, reward: Reward) {
       break
     }
     case 'card': {
-      // Cards are never removed, so their count gives an unused ID.
-      const id = `card-${state.deck.length}`
+      const id = `card-${state.nextCardIndex}`
+      state.nextCardIndex++
       const { rank, suit, enhancementId } = reward
       state.deck = [...state.deck, { id, rank, suit, enhancementId }]
       // Every card must be in one place. The next round shuffles the whole deck.
@@ -323,6 +340,12 @@ function findActionError(state: GameState, action: GameAction): ActionError | nu
       if (!state.shop) return 'INVALID_STATUS'
       return state.shop.rerollPrice > state.money ? 'NOT_ENOUGH_MONEY' : null
 
+    case 'removeCard':
+      if (!state.shop) return 'INVALID_STATUS'
+      if (!state.deck.some(({ id }) => id === action.cardId)) return 'CARD_NOT_IN_DECK'
+      if (state.deck.length <= state.config.shop.minDeckSize) return 'DECK_TOO_SMALL'
+      return state.shop.removalPrice > state.money ? 'NOT_ENOUGH_MONEY' : null
+
     case 'reorderModifiers': {
       if (state.status !== 'playing' && state.status !== 'roundWon') return 'INVALID_STATUS'
       const { modifierIds } = action
@@ -369,6 +392,7 @@ export function startRun(options: { runId: string; seed: string; config: GameCon
       playsRemaining: 0,
       discardsRemaining: 0,
       deck: createDeck(config),
+      nextCardIndex: config.deck.length,
       drawPile: [],
       hand: [],
       playedPile: [],
@@ -424,6 +448,9 @@ export function applyAction(state: GameState, action: GameAction): ActionResult 
       break
     case 'rerollShop':
       rerollShop(turn)
+      break
+    case 'removeCard':
+      removeCard(turn, action.cardId)
       break
     case 'continueRun':
       continueRun(turn)

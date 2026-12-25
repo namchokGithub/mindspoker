@@ -56,6 +56,9 @@ export function createGameConfig(difficulty: Difficulty = 'easy'): GameConfig {
       handLevelPrice: 4,
       rerollPrice: 2,
       rerollPriceIncrease: 1,
+      removalPrice: 2,
+      removalPriceIncrease: 1,
+      minDeckSize: 40,
     },
     enhancementDefinitions: enhancements.map(({ id, operations, retriggers, anySuit }) => ({
       id,

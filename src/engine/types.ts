@@ -136,6 +136,8 @@ export interface Shop {
   items: ShopItem[]
   /** The cost of the next reroll. */
   rerollPrice: number
+  /** The cost of removing the next card from the deck. */
+  removalPrice: number
 }
 
 // Configuration
@@ -182,6 +184,11 @@ export interface GameConfig {
     rerollPrice: number
     /** Added after each reroll in the same shop. */
     rerollPriceIncrease: number
+    removalPrice: number
+    /** Added after each removed card in the same shop. */
+    removalPriceIncrease: number
+    /** Cards can only be removed while the deck has more cards than this. */
+    minDeckSize: number
   }
   maxEffectDrawsPerAction: number
 }
@@ -247,6 +254,8 @@ export interface GameState {
   discardsRemaining: number
 
   deck: Card[]
+  /** Gives the ID of the next new card, so the ID of a removed card is never used again. */
+  nextCardIndex: number
   /** Index 0 is drawn next. */
   drawPile: string[]
   hand: string[]
@@ -275,6 +284,8 @@ export type GameAction =
   /** An index in shop.items. */
   | { type: 'buyItem'; itemIndex: number }
   | { type: 'rerollShop' }
+  /** Removes a card from the deck for the rest of the run. */
+  | { type: 'removeCard'; cardId: string }
   | { type: 'nextRound' }
   /** Keeps playing after the run is won, until a round is lost. */
   | { type: 'continueRun' }
@@ -291,6 +302,8 @@ export type ActionError =
   | 'REWARD_PENDING'
   | 'INVALID_ITEM'
   | 'NOT_ENOUGH_MONEY'
+  | 'CARD_NOT_IN_DECK'
+  | 'DECK_TOO_SMALL'
 
 export type ActionResult =
   { ok: true; state: GameState; events: GameEvent[] } | { ok: false; error: ActionError }
@@ -320,6 +333,7 @@ export type GameEvent =
   | { type: 'SHOP_OPENED'; items: ShopItem[] }
   | { type: 'ITEM_BOUGHT'; reward: Reward; price: number }
   | { type: 'SHOP_REROLLED'; items: ShopItem[]; price: number }
+  | { type: 'CARD_REMOVED'; card: Card; price: number }
   | { type: 'RUN_WON' }
   | { type: 'RUN_CONTINUED' }
   | { type: 'RUN_LOST'; round: number; score: number }

@@ -101,6 +101,10 @@ export function playCheckedRun(seed: string, config: GameConfig) {
         sold || price > state.money ? [] : [{ type: 'buyItem', itemIndex }],
       )
       if (state.shop.rerollPrice <= state.money) affordable.push({ type: 'rerollShop' })
+      const { removalPrice } = state.shop
+      if (removalPrice <= state.money && state.deck.length > config.shop.minDeckSize) {
+        affordable.push({ type: 'removeCard', cardId: state.deck[choose(state.deck.length)].id })
+      }
       if (affordable.length > 0) action = affordable[choose(affordable.length)]
     } else if (state.status === 'playing') {
       const pool = [...state.hand]

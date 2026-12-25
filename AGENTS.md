@@ -14,7 +14,7 @@ Shared instructions for AI coding agents working in this repository, regardless 
 - **Project:** MindsPoker
 - **Description:** A single-player poker roguelike deckbuilder inspired by Balatro and Silver Palace.
 - **Version:** Set in `package.json`, and shown on the main menu and in Settings through `src/lib/version.ts`.
-- **Status:** Early development. Engine v1 is complete and a six-round run is playable in Easy or Normal (targets are in `src/content/game-config.ts`). Players choose one of three rewards (modifiers or hand levels) after each round except the last, then spend money in the shop, which also sells special cards for the deck. A won run can continue in endless mode. Runs, settings, and records are saved locally, and scoring has animation and sound effects. Music is not implemented.
+- **Status:** Early development. Engine v1 is complete and a six-round run is playable in Easy or Normal (targets are in `src/content/game-config.ts`). Players choose one of three rewards (modifiers or hand levels) after each round except the last, then spend money in the shop, which also sells special cards and removes cards from the deck. A won run can continue in endless mode. Runs, settings, and records are saved locally, and scoring has animation and sound effects. Music is not implemented.
 - **Planned Core Features:** Poker-based scoring, strategic deckbuilding, special cards and modifiers, card synergies and combinations, roguelike progression, seeded random generation, local saves, and interactive card animations.
 - **Overview:** `README.md`
 - **Requirements:** `docs/requirement.md`

@@ -1,9 +1,7 @@
 import { MiniCards } from '@/components/cards/mini-cards'
-import { enhancements, isAnySuit } from '@/content/enhancements'
-import type { Card, GameState } from '@/engine'
-import { sortCards } from '@/features/gameplay/sort-cards'
-
-const groups: (Card['suit'] | 'wild')[] = ['spades', 'hearts', 'clubs', 'diamonds', 'wild']
+import { enhancements } from '@/content/enhancements'
+import type { GameState } from '@/engine'
+import { groupDeck } from '@/features/gameplay/sort-cards'
 
 /** Shows which cards are left, but never the order they will be drawn in. */
 export function DeckView({ game }: { game: GameState }) {
@@ -28,12 +26,7 @@ export function DeckView({ game }: { game: GameState }) {
           </ul>
         </section>
       )}
-      {groups.map((group) => {
-        const cards = sortCards(
-          game.deck.filter((card) => (isAnySuit(card) ? 'wild' : card.suit) === group),
-          'rank',
-        )
-        if (cards.length === 0) return null
+      {groupDeck(game.deck).map(({ group, cards }) => {
         const left = cards.filter(({ id }) => game.drawPile.includes(id)).map(({ id }) => id)
         return (
           <section key={group} aria-labelledby={`deck-${group}`} className="flex flex-col gap-2">

@@ -98,6 +98,9 @@ export function createDefaultConfig(): GameConfig {
       handLevelPrice: 0,
       rerollPrice: 0,
       rerollPriceIncrease: 0,
+      removalPrice: 0,
+      removalPriceIncrease: 0,
+      minDeckSize: 52,
     },
     maxEffectDrawsPerAction: 20,
   }
@@ -172,6 +175,7 @@ export function validateConfig(config: GameConfig): void {
   assertInteger('roundMoney', config.roundMoney, 0)
   assertInteger('moneyPerPlayLeft', config.moneyPerPlayLeft, 0)
   for (const [name, value] of Object.entries(config.shop)) assertInteger(`shop.${name}`, value, 0)
+  assertInteger('shop.minDeckSize', config.shop.minDeckSize, 1)
 
   for (const [rank, chips] of Object.entries(config.rankChips)) {
     assertNonNegative(`rankChips.${rank}`, chips)
