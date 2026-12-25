@@ -3,10 +3,8 @@ import { createDefaultConfig, type GameConfig } from '@/engine'
 
 export type ChallengeId = 'no-discards' | 'small-hand' | 'no-shop' | 'two-suits'
 
+/** The name and rule are in `src/i18n`. */
 interface Challenge {
-  name: string
-  /** The special rule, in one short sentence. */
-  rule: string
   targetScores: number[]
   /** Replaces these parts of the normal configuration. Every challenge must change something. */
   changes: Partial<GameConfig>
@@ -18,27 +16,19 @@ const twoSuits = deck.filter(({ suit }) => suit === 'spades' || suit === 'hearts
 /** The targets are tuned by simulation, so a strong bot wins about 60% to 80% of its runs. */
 export const challenges: Record<ChallengeId, Challenge> = {
   'no-discards': {
-    name: 'No Discards',
-    rule: 'You cannot discard cards.',
     targetScores: [100, 200, 400, 700, 1200, 1800],
     changes: { discardsPerRound: 0 },
   },
   'small-hand': {
-    name: 'Small Hand',
-    rule: 'You hold 6 cards instead of 8.',
     targetScores: [200, 300, 500, 900, 1500, 2200],
     changes: { rules: { ...rules, handSize: 6 } },
   },
   'no-shop': {
-    name: 'No Shop',
-    rule: 'You earn no money, and the shop is closed.',
     targetScores: [200, 300, 500, 900, 1500, 2200],
     // The default shop sells nothing, so it never opens.
     changes: { roundMoney: 0, moneyPerPlayLeft: 0, shop },
   },
   'two-suits': {
-    name: 'Two Suits',
-    rule: 'Your deck has only spades and hearts.',
     targetScores: [500, 900, 1500, 2500, 4000, 6000],
     changes: { deck: [...twoSuits, ...twoSuits] },
   },

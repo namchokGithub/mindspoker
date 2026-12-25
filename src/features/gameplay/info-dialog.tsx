@@ -10,6 +10,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import { useMessages } from '@/i18n/use-messages'
 
 interface InfoDialogProps {
   label: string
@@ -22,6 +23,8 @@ interface InfoDialogProps {
 
 /** A button that opens read-only information. */
 export function InfoDialog({ label, icon: Icon, title, description, children }: InfoDialogProps) {
+  const t = useMessages()
+
   return (
     <Dialog>
       <DialogTrigger asChild>
@@ -49,7 +52,7 @@ export function InfoDialog({ label, icon: Icon, title, description, children }: 
         </div>
         <DialogClose asChild>
           <Button variant="outline" className="h-11">
-            Close
+            {t.close}
           </Button>
         </DialogClose>
       </DialogContent>

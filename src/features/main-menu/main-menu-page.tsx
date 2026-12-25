@@ -3,15 +3,12 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 
 import { Button } from '@/components/ui/button'
-import {
-  challengeIds,
-  challenges,
-  createChallengeConfig,
-  type ChallengeId,
-} from '@/content/challenges'
+import { challengeIds, createChallengeConfig, type ChallengeId } from '@/content/challenges'
 import { difficulties, type Difficulty } from '@/content/game-config'
 import { applyAction } from '@/engine'
 import { AnimatedLogo } from '@/features/main-menu/animated-logo'
+import { useMessages } from '@/i18n/use-messages'
+import { formatNumber } from '@/lib/format-number'
 import { version } from '@/lib/version'
 import { useGameStore } from '@/stores/game-store'
 import { useRecordsStore } from '@/stores/records-store'
@@ -21,6 +18,7 @@ import { useSettingsStore } from '@/stores/settings-store'
 const DOUBLE_TAP_MS = 400
 
 export function MainMenuPage() {
+  const t = useMessages()
   const navigate = useNavigate()
   const game = useGameStore((state) => state.game)
   const startRun = useGameStore((state) => state.startRun)
@@ -67,20 +65,23 @@ export function MainMenuPage() {
           className="flex w-full max-w-xs flex-col gap-3"
         >
           <p id="choose-text" className="text-center">
-            {choosing === 'difficulty' ? 'Choose a difficulty.' : 'Choose a challenge.'}
-            {canContinue && ' Your current run will be lost.'}
+            {choosing === 'difficulty' ? t.menu.chooseDifficulty : t.menu.chooseChallenge}
+            {canContinue && ` ${t.menu.runWillBeLost}`}
           </p>
           {choosing === 'difficulty'
-            ? Object.entries(difficulties).map(([id, { name, targetScores }]) => (
+            ? (Object.keys(difficulties) as Difficulty[]).map((id) => (
                 <Button
                   key={id}
                   variant="secondary"
                   className="h-14 flex-col gap-0"
-                  onClick={(event) => startDifficulty(id as Difficulty, event.timeStamp)}
+                  onClick={(event) => startDifficulty(id, event.timeStamp)}
                 >
-                  <span className="text-base">{name}</span>
+                  <span className="text-base">{t.difficultyNames[id]}</span>
                   <span className="text-xs">
-                    Targets {targetScores[0]} to {targetScores.at(-1)!.toLocaleString()}
+                    {t.menu.targets(
+                      formatNumber(difficulties[id].targetScores[0]),
+                      formatNumber(difficulties[id].targetScores.at(-1)!),
+                    )}
                   </span>
                 </Button>
               ))
@@ -92,28 +93,28 @@ export function MainMenuPage() {
                   onClick={(event) => startChallenge(id, event.timeStamp)}
                 >
                   <span className="flex items-center gap-1.5 text-base">
-                    {challenges[id].name}
+                    {t.challengeNames[id]}
                     {completedChallenges.includes(id) && (
                       <>
                         <CircleCheck aria-hidden className="text-primary" />
-                        <span className="sr-only">(completed)</span>
+                        <span className="sr-only">{t.menu.completed}</span>
                       </>
                     )}
                   </span>
-                  <span className="text-xs">{challenges[id].rule}</span>
+                  <span className="text-xs">{t.challengeRules[id]}</span>
                 </Button>
               ))}
           <Button autoFocus variant="outline" className="h-12" onClick={() => setChoosing(null)}>
-            {canContinue ? 'Keep current run' : 'Back'}
+            {canContinue ? t.menu.keepRun : t.menu.back}
           </Button>
         </div>
       ) : (
-        <nav aria-label="Main menu" className="flex w-full max-w-xs flex-col gap-3">
+        <nav aria-label={t.menu.label} className="flex w-full max-w-xs flex-col gap-3">
           {canContinue && (
             <Button asChild className="h-12 text-base">
               <Link to="/play">
                 <Play />
-                Continue (round {game.round})
+                {t.menu.continueRun(game.round)}
               </Link>
             </Button>
           )}
@@ -123,7 +124,7 @@ export function MainMenuPage() {
             onClick={(event) => openChoices('difficulty', event.timeStamp)}
           >
             {canContinue ? <RotateCcw /> : <Play />}
-            New run
+            {t.menu.newRun}
           </Button>
           <Button
             variant="outline"
@@ -131,24 +132,24 @@ export function MainMenuPage() {
             onClick={(event) => openChoices('challenge', event.timeStamp)}
           >
             <Trophy />
-            Challenges
+            {t.menu.challenges}
           </Button>
           <Button asChild variant="outline" className="h-12 text-base">
             <Link to="/settings">
               <Settings />
-              Settings
+              {t.menu.settings}
             </Link>
           </Button>
           {records.length > 0 && (
             <p className="text-center text-sm text-muted-foreground">
-              Most rounds won:{' '}
-              {records.map((id) => `${difficulties[id].name} ${bestRounds[id]}`).join(', ')}
+              {t.menu.mostRoundsWon}:{' '}
+              {records.map((id) => `${t.difficultyNames[id]} ${bestRounds[id]}`).join(', ')}
             </p>
           )}
         </nav>
       )}
 
-      <p className="text-xs text-muted-foreground">Version {version}</p>
+      <p className="text-xs text-muted-foreground">{t.version(version)}</p>
     </main>
   )
 }

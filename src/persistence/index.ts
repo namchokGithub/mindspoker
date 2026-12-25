@@ -33,7 +33,7 @@ export async function initPersistence(): Promise<void> {
     if (game && game !== previous.game) save('run', createRunSave(game, actions))
   })
   useRecordsStore.subscribe((records) => save('records', createRecordsSave(records)))
-  useSettingsStore.subscribe(({ sound, reducedMotion, difficulty }) => {
-    save('settings', { sound, reducedMotion, difficulty })
+  useSettingsStore.subscribe(({ language, sound, reducedMotion, difficulty }) => {
+    save('settings', { language, sound, reducedMotion, difficulty })
   })
 }

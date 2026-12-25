@@ -13,6 +13,7 @@ import {
 
 import { getEnhancement, isAnySuit } from '@/content/enhancements'
 import type { Card, Suit } from '@/engine'
+import { useMessages } from '@/i18n/use-messages'
 import { cn } from '@/lib/utils'
 
 const suitIcons: Record<Suit, LucideIcon> = {
@@ -34,6 +35,7 @@ const isRedSuit = (suit: Suit) => suit === 'hearts' || suit === 'diamonds'
 
 /** The look of a card. The parent sets its width and accessible name. */
 export function CardFace({ card, className }: { card: Omit<Card, 'id'>; className?: string }) {
+  const t = useMessages()
   const SuitIcon = suitIcons[card.suit]
   const EnhancementIcon = card.enhancementId && enhancementIcons[card.enhancementId]
   const isWild = isAnySuit(card)
@@ -75,7 +77,7 @@ export function CardFace({ card, className }: { card: Omit<Card, 'id'>; classNam
           </span>
           {/* Hidden on small cards, where the text would be too small to read. */}
           <span className="absolute inset-x-0 top-[42%] hidden text-center text-xs leading-none font-semibold text-card-ink @min-[4.5rem]:block">
-            {getEnhancement(card.enhancementId).name}
+            {t.enhancementNames[getEnhancement(card.enhancementId).id]}
           </span>
         </>
       )}

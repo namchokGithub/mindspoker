@@ -6,7 +6,7 @@ import { PageLayout } from '@/app/page-layout'
 import { playSound } from '@/audio/play-sound'
 import { CardHand } from '@/components/cards/card-hand'
 import { Button } from '@/components/ui/button'
-import { challenges, getChallenge } from '@/content/challenges'
+import { getChallenge } from '@/content/challenges'
 import {
   applyAction,
   getTargetScore,
@@ -17,7 +17,6 @@ import {
   type GameState,
 } from '@/engine'
 import { DeckView } from '@/features/gameplay/deck-view'
-import { formatCompact } from '@/features/gameplay/format-number'
 import { HandGuide } from '@/features/gameplay/hand-guide'
 import { InfoDialog } from '@/features/gameplay/info-dialog'
 import { getErrorMessage } from '@/features/gameplay/labels'
@@ -29,6 +28,8 @@ import { ShopPanel } from '@/features/gameplay/shop-panel'
 import { sortCards, type SortKey } from '@/features/gameplay/sort-cards'
 import { useSelectionStore } from '@/features/gameplay/selection-store'
 import { useScoreSequence } from '@/features/gameplay/use-score-sequence'
+import { useMessages } from '@/i18n/use-messages'
+import { formatCompact } from '@/lib/format-number'
 import { useGameStore } from '@/stores/game-store'
 
 const slideEvents: GameEvent['type'][] = ['CARDS_DRAWN', 'SHOP_REROLLED', 'CARD_REMOVED']
@@ -38,12 +39,8 @@ const DOUBLE_TAP_MS = 400
 
 type NextAction = 'nextRound' | 'continueRun'
 
-const nextActionLabels: Record<NextAction, string> = {
-  nextRound: 'Next round',
-  continueRun: 'Continue in Endless',
-}
-
 export function GameplayPage() {
+  const t = useMessages()
   const game = useGameStore((state) => state.game)
 
   useEffect(() => {
@@ -53,7 +50,7 @@ export function GameplayPage() {
   }, [])
 
   return (
-    <PageLayout title="Gameplay" actions={game && <RunInfo game={game} />}>
+    <PageLayout title={t.game.title} actions={game && <RunInfo game={game} />}>
       {game && <Game key={game.runId} game={game} />}
     </PageLayout>
   )
@@ -61,31 +58,32 @@ export function GameplayPage() {
 
 /** Read-only details of the run, in the page header. */
 function RunInfo({ game }: { game: GameState }) {
+  const t = useMessages()
   const actions = useGameStore((state) => state.actions)
 
   return (
     <>
       <InfoDialog
-        label="Deck"
+        label={t.deck.button}
         icon={Layers}
-        title="Your deck"
-        description="Dimmed cards are already drawn in this round. All cards return in the next round."
+        title={t.deck.title}
+        description={t.deck.description}
       >
         <DeckView game={game} />
       </InfoDialog>
       <InfoDialog
-        label="Guide"
+        label={t.guide.button}
         icon={BookOpen}
-        title="Poker hands"
-        description="Strongest first. The base score is chips × multiplier. Scoring cards add their chips. A Wild card counts as every suit."
+        title={t.guide.title}
+        description={t.guide.description}
       >
         <HandGuide game={game} />
       </InfoDialog>
       <InfoDialog
-        label="History"
+        label={t.history.button}
         icon={History}
-        title="Run history"
-        description="Every hand, discard, reward, and purchase in this run. Latest first."
+        title={t.history.title}
+        description={t.history.description}
       >
         <RunHistory game={game} actions={actions} />
       </InfoDialog>
@@ -94,6 +92,7 @@ function RunInfo({ game }: { game: GameState }) {
 }
 
 function Game({ game }: { game: GameState }) {
+  const t = useMessages()
   const [sortKey, setSortKey] = useState<SortKey>('rank')
   const { selectedIds, toggle, clear } = useSelectionStore()
   const eventBatch = useGameStore((state) => state.eventBatch)
@@ -107,7 +106,6 @@ function Game({ game }: { game: GameState }) {
   const { played, step, skip } = useScoreSequence(eventBatch, isInstant)
   const isAnimating = step !== undefined
   const challengeId = getChallenge(config)
-  const challenge = challengeId && challenges[challengeId]
   const isEndless = game.round > config.rounds.length
 
   const soundedBatchId = useRef(eventBatch?.id)
@@ -162,11 +160,14 @@ function Game({ game }: { game: GameState }) {
   // The score rises when the animation ends, although the game state is already final.
   const shownScore = isAnimating && played ? game.score - played.result.finalScore : game.score
   const stats = [
-    { label: 'Round', value: isEndless ? game.round : `${game.round}/${config.rounds.length}` },
-    { label: 'Target', value: formatCompact(targetScore) },
-    { label: 'Score', value: formatCompact(shownScore) },
-    { label: 'Hands', value: game.playsRemaining },
-    { label: 'Discards', value: game.discardsRemaining },
+    {
+      label: t.game.round,
+      value: isEndless ? game.round : `${game.round}/${config.rounds.length}`,
+    },
+    { label: t.game.target, value: formatCompact(targetScore) },
+    { label: t.game.score, value: formatCompact(shownScore) },
+    { label: t.game.hands, value: game.playsRemaining },
+    { label: t.game.discards, value: game.discardsRemaining },
   ]
 
   return (
@@ -191,33 +192,34 @@ function Game({ game }: { game: GameState }) {
 
       <p className="-my-1 flex justify-between gap-2 text-sm text-muted-foreground sm:-my-3">
         <span>
-          Cards drawn{' '}
+          {t.game.cardsDrawn}{' '}
           <span className="font-semibold text-foreground tabular-nums">
             {game.deck.length - game.drawPile.length}/{game.deck.length}
           </span>
         </span>
-        {challenge && (
+        {challengeId && (
           <span className="text-center">
-            <span className="font-semibold text-primary">{challenge.name}</span>
-            <span className="max-sm:hidden">: {challenge.rule}</span>
+            <span className="font-semibold text-primary">{t.challengeNames[challengeId]}</span>
+            <span className="max-sm:hidden">: {t.challengeRules[challengeId]}</span>
           </span>
         )}
         <span>
-          Money <span className="font-semibold text-foreground tabular-nums">${game.money}</span>
+          {t.game.money}{' '}
+          <span className="font-semibold text-foreground tabular-nums">${game.money}</span>
         </span>
       </p>
 
       <PlayArea
         game={game}
         preview={preview && { cardIds: selectedIds, result: preview }}
-        challengeRule={challenge?.rule}
+        challengeRule={challengeId && t.challengeRules[challengeId]}
         lastPlayed={selectedIds.length === 0 ? played : null}
         step={step}
         onSkip={skip}
         nextAction={
           nextAction
             ? {
-                label: nextActionLabels[nextAction],
+                label: nextAction === 'nextRound' ? t.game.nextRound : t.game.continueInEndless,
                 onClick: () => dispatchAfterReward({ type: nextAction }),
               }
             : undefined
@@ -253,9 +255,11 @@ function Game({ game }: { game: GameState }) {
       ) : isPlaying ? (
         <div className="flex flex-col items-center gap-2">
           <p aria-live="polite" className="min-h-5 text-center text-sm text-muted-foreground">
-            {selectedIds.length} selected
-            {selectedIds.length === config.maxSelectedCards && ', the maximum'}.{' '}
-            {error && <span id="action-hint">{getErrorMessage(error, config)}</span>}
+            {t.game.selectedCount(
+              selectedIds.length,
+              selectedIds.length === config.maxSelectedCards,
+            )}{' '}
+            {error && <span id="action-hint">{getErrorMessage(error, config, t)}</span>}
           </p>
           <div className="grid w-full max-w-md grid-cols-2 gap-2 sm:grid-cols-4">
             <Button
@@ -264,7 +268,7 @@ function Game({ game }: { game: GameState }) {
               aria-describedby={playError ? 'action-hint' : undefined}
               onClick={() => submit('playHand')}
             >
-              Play hand
+              {t.game.playHand}
             </Button>
             <Button
               variant="secondary"
@@ -273,7 +277,7 @@ function Game({ game }: { game: GameState }) {
               aria-describedby={discardError ? 'action-hint' : undefined}
               onClick={() => submit('discardHand')}
             >
-              Discard
+              {t.game.discard}
             </Button>
             <Button
               variant="outline"
@@ -281,14 +285,14 @@ function Game({ game }: { game: GameState }) {
               disabled={selectedIds.length === 0}
               onClick={clear}
             >
-              Clear
+              {t.game.clear}
             </Button>
             <Button
               variant="outline"
               className="h-11"
               onClick={() => setSortKey(sortKey === 'rank' ? 'suit' : 'rank')}
             >
-              Sort by {sortKey === 'rank' ? 'suit' : 'rank'}
+              {sortKey === 'rank' ? t.game.sortBySuit : t.game.sortByRank}
             </Button>
           </div>
         </div>
@@ -300,12 +304,12 @@ function Game({ game }: { game: GameState }) {
             autoFocus={!nextAction}
             variant={nextAction ? 'outline' : 'default'}
             className="h-11 px-6"
-            onClick={() => restart(challenge && { config })}
+            onClick={() => restart(challengeId && { config })}
           >
-            New run
+            {t.game.newRun}
           </Button>
           <Button variant="outline" className="h-11 px-6" onClick={() => restart(game)}>
-            Replay same seed
+            {t.game.replaySeed}
           </Button>
         </div>
       )}

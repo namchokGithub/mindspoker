@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'motion/react'
 
 import { PlayingCard } from '@/components/cards/playing-card'
 import type { Card } from '@/engine'
+import { useMessages } from '@/i18n/use-messages'
 
 interface CardHandProps {
   cards: Card[]
@@ -12,11 +13,13 @@ interface CardHandProps {
 }
 
 export function CardHand({ cards, selectedIds, limit, onSelect }: CardHandProps) {
+  const t = useMessages()
+
   return (
     // The narrow width gives rows of four on mobile, so cards never overlap.
     <div
       role="group"
-      aria-label="Hand"
+      aria-label={t.game.hand}
       className="relative mx-auto flex max-w-64 flex-wrap justify-center gap-x-2 gap-y-4 pt-3 sm:max-w-none"
     >
       <AnimatePresence mode="popLayout">

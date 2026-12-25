@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 
 import { Button } from '@/components/ui/button'
+import { useMessages } from '@/i18n/use-messages'
 import { cn } from '@/lib/utils'
 
 interface PageLayoutProps {
@@ -14,6 +15,8 @@ interface PageLayoutProps {
 }
 
 export function PageLayout({ title, actions, className, children }: PageLayoutProps) {
+  const t = useMessages()
+
   return (
     <div
       className={cn(
@@ -23,7 +26,7 @@ export function PageLayout({ title, actions, className, children }: PageLayoutPr
     >
       <header className="flex items-center gap-2">
         <Button asChild variant="ghost" size="icon" className="size-11">
-          <Link to="/" aria-label="Back to main menu">
+          <Link to="/" aria-label={t.backToMenu}>
             <ArrowLeft />
           </Link>
         </Button>

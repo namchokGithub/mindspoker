@@ -1,0 +1,280 @@
+import type { ChallengeId } from '@/content/challenges'
+import type { EnhancementId } from '@/content/enhancements'
+import type { Difficulty } from '@/content/game-config'
+import type { ModifierId } from '@/content/modifiers'
+import type { GameConfig, GameRules, PokerHandType, Suit } from '@/engine'
+
+type HandSizes = Pick<GameRules, 'flushSize' | 'straightSize'>
+
+/**
+ * The source of every text in the app. Other languages must have the same shape, so a missing text
+ * is a type error. Numbers with separators are formatted before they are passed in.
+ */
+export const en = {
+  version: (version: string) => `Version ${version}`,
+  backToMenu: 'Back to main menu',
+  close: 'Close',
+
+  menu: {
+    label: 'Main menu',
+    chooseDifficulty: 'Choose a difficulty.',
+    chooseChallenge: 'Choose a challenge.',
+    runWillBeLost: 'Your current run will be lost.',
+    targets: (first: string, last: string) => `Targets ${first} to ${last}`,
+    completed: '(completed)',
+    keepRun: 'Keep current run',
+    back: 'Back',
+    continueRun: (round: number) => `Continue (round ${round})`,
+    newRun: 'New run',
+    challenges: 'Challenges',
+    settings: 'Settings',
+    mostRoundsWon: 'Most rounds won',
+  },
+
+  settings: {
+    title: 'Settings',
+    language: 'Language',
+    sound: 'Sound effects',
+    reducedMotion: 'Reduce motion',
+  },
+
+  game: {
+    title: 'Gameplay',
+    round: 'Round',
+    target: 'Target',
+    score: 'Score',
+    hands: 'Hands',
+    discards: 'Discards',
+    cardsDrawn: 'Cards drawn',
+    money: 'Money',
+    hand: 'Hand',
+    selectedCount: (count: number, isMaximum: boolean) =>
+      `${count} selected${isMaximum ? ', the maximum' : ''}.`,
+    playHand: 'Play hand',
+    discard: 'Discard',
+    clear: 'Clear',
+    sortBySuit: 'Sort by suit',
+    sortByRank: 'Sort by rank',
+    nextRound: 'Next round',
+    continueInEndless: 'Continue in Endless',
+    newRun: 'New run',
+    replaySeed: 'Replay same seed',
+  },
+
+  errors: {
+    cardCount: ({ minSelectedCards, maxSelectedCards }: GameConfig) =>
+      `Select ${minSelectedCards} to ${maxSelectedCards} cards.`,
+    noPlays: 'No plays left.',
+    noDiscards: 'No discards left.',
+    unavailable: 'This action is not available now.',
+  },
+
+  table: {
+    label: 'Play area',
+    roundWon: 'Round won',
+    runWon: 'Run victory',
+    runLost: 'Game over',
+    lostSummary: (score: string, target: string, round: number) =>
+      `You scored ${score} of ${target} in round ${round}.`,
+    selectedCards: 'Selected cards',
+    playedCards: 'Played cards',
+    selected: 'Selected',
+    lastPlayed: 'Last played',
+    skip: 'Skip',
+    empty: 'Select cards to see their score.',
+  },
+
+  effects: {
+    addChips: (amount: number) => `+${amount} chips`,
+    addMultiplier: (amount: number) => `+${amount} multiplier`,
+    timesMultiplier: (amount: number) => `×${amount} multiplier`,
+    again: 'again',
+    extraTriggers: (count: number) => `${count} extra ${count === 1 ? 'trigger' : 'triggers'}`,
+  },
+
+  modifierBar: {
+    label: 'Modifiers',
+    count: (count: number) => `Current count: ${count}.`,
+    moveLeft: (name: string) => `Move ${name} left`,
+    moveRight: (name: string) => `Move ${name} right`,
+  },
+
+  reward: {
+    title: 'Choose a reward',
+    summary: (round: number, score: string) => `Round ${round} won with ${score} points.`,
+    earned: (money: number) => `You earned $${money}.`,
+    selectOne: 'Select one',
+    take: 'Take reward',
+    skip: 'Skip',
+    modifier: 'Modifier',
+    specialCard: 'Special card',
+    handLevel: 'Hand level',
+    handLevelName: (hand: string, level: number) => `${hand}: level ${level}`,
+    /** Both are "chips × multiplier". */
+    handLevelDescription: (before: string, after: string) =>
+      `Base score goes from ${before} to ${after}.`,
+  },
+
+  shop: {
+    title: 'Shop',
+    sold: 'Sold',
+    buy: 'Buy',
+    buyItem: (name: string, price: number) => `Buy ${name} for $${price}`,
+    needMoney: (amount: number) => `Need $${amount} more`,
+    newItems: (price: number) => `New items for $${price}`,
+    /** Adds the reason why a button is disabled. */
+    withReason: (label: string, reason: string) =>
+      `${label} (${reason.charAt(0).toLowerCase()}${reason.slice(1)})`,
+  },
+
+  removeCard: {
+    title: 'Remove a card',
+    open: (price: number) => `Remove a card for $${price}`,
+    description: (deckSize: number, minDeckSize: number) =>
+      `The card leaves your deck for the rest of the run. Your deck has ${deckSize} cards and must keep ${minDeckSize}.`,
+    deckTooSmall: (minDeckSize: number) => `The deck must keep ${minDeckSize} cards`,
+    selectCard: 'Select a card',
+    confirm: (card: string, price: number) => `Remove ${card} for $${price}`,
+  },
+
+  deck: {
+    button: 'Deck',
+    title: 'Your deck',
+    description:
+      'Dimmed cards are already drawn in this round. All cards return in the next round.',
+    specialCards: 'Special cards',
+    /** Follows the name of a suit. */
+    leftSuffix: (left: number, total: number) => `, ${left} of ${total} left`,
+  },
+
+  guide: {
+    button: 'Guide',
+    title: 'Poker hands',
+    description:
+      'Strongest first. The base score is chips × multiplier. Scoring cards add their chips. A Wild card counts as every suit.',
+  },
+
+  history: {
+    button: 'History',
+    title: 'Run history',
+    description: 'Every hand, discard, reward, and purchase in this run. Latest first.',
+    round: (round: number) => `Round ${round}`,
+    empty: 'Nothing played yet.',
+    discarded: 'Discarded',
+    continued: 'Run won. Continued in Endless.',
+    reward: (name: string) => `Reward: ${name}`,
+    skipped: 'Skipped',
+    levelUp: (hand: string) => `${hand}, 1 level up`,
+    bought: (name: string, price: number) => `Bought for $${price}: ${name}`,
+    newItems: (price: number) => `New shop items for $${price}`,
+    removed: (card: string, price: number) => `Removed for $${price}: ${card}`,
+  },
+
+  /** Follows the name of a poker hand. */
+  levelSuffix: (level: number) => `, level ${level}`,
+
+  suits: {
+    spades: 'spades',
+    hearts: 'hearts',
+    clubs: 'clubs',
+    diamonds: 'diamonds',
+  } satisfies Record<Suit, string>,
+
+  /** Wild cards have no suit. For example "K of hearts", "Crystal K of hearts", or "Wild K". */
+  cardName: (rank: string, suit: string | undefined, enhancement: string | undefined) =>
+    [enhancement, suit ? `${rank} of ${suit}` : rank].filter(Boolean).join(' '),
+
+  handNames: {
+    highCard: 'High Card',
+    pair: 'Pair',
+    twoPair: 'Two Pair',
+    threeOfAKind: 'Three of a Kind',
+    straight: 'Straight',
+    flush: 'Flush',
+    fullHouse: 'Full House',
+    fourOfAKind: 'Four of a Kind',
+    straightFlush: 'Straight Flush',
+    royalStraightFlush: 'Royal Straight Flush',
+  } satisfies Record<PokerHandType, string>,
+
+  handDescriptions: {
+    highCard: () => 'No other hand. Only the highest card scores.',
+    pair: () => '2 cards of the same rank.',
+    twoPair: () => '2 pairs of different ranks.',
+    threeOfAKind: () => '3 cards of the same rank.',
+    straight: ({ straightSize }: HandSizes) =>
+      `${straightSize} cards in a row, of any suit. An ace can be high or low.`,
+    flush: ({ flushSize }: HandSizes) => `${flushSize} cards of the same suit, in any order.`,
+    fullHouse: () => '3 cards of one rank and 2 of another.',
+    fourOfAKind: () => '4 cards of the same rank.',
+    straightFlush: ({ flushSize, straightSize }: HandSizes) =>
+      `${Math.max(flushSize, straightSize)} cards in a row, all of one suit.`,
+    royalStraightFlush: () => '10, J, Q, K, and A of one suit.',
+  } satisfies Record<PokerHandType, (sizes: HandSizes) => string>,
+
+  difficultyNames: { easy: 'Easy', normal: 'Normal' } satisfies Record<Difficulty, string>,
+
+  challengeNames: {
+    'no-discards': 'No Discards',
+    'small-hand': 'Small Hand',
+    'no-shop': 'No Shop',
+    'two-suits': 'Two Suits',
+  } satisfies Record<ChallengeId, string>,
+
+  /** The special rule of each challenge, in one short sentence. */
+  challengeRules: {
+    'no-discards': 'You cannot discard cards.',
+    'small-hand': 'You hold 6 cards instead of 8.',
+    'no-shop': 'You earn no money, and the shop is closed.',
+    'two-suits': 'Your deck has only spades and hearts.',
+  } satisfies Record<ChallengeId, string>,
+
+  enhancementNames: {
+    bonus: 'Bonus',
+    power: 'Power',
+    crystal: 'Crystal',
+    echo: 'Echo',
+    wild: 'Wild',
+  } satisfies Record<EnhancementId, string>,
+
+  enhancementDescriptions: {
+    bonus: '+30 chips when scored.',
+    power: '+4 multiplier when scored.',
+    crystal: '×1.5 multiplier when scored.',
+    echo: 'Scores 1 extra time.',
+    wild: 'Counts as every suit.',
+  } satisfies Record<EnhancementId, string>,
+
+  modifierNames: {
+    'heart-boost': 'Heart Boost',
+    'pair-double': 'Pair Power',
+    'full-discard': 'Full Discard',
+    'big-draw': 'Big Draw',
+    'round-growth': 'Round Growth',
+    'four-flush': 'Four Flush',
+    'heart-echo': 'Heart Echo',
+    'short-straight': 'Short Straight',
+    'extra-card': 'Extra Card',
+    'spade-edge': 'Spade Edge',
+    'court-cards': 'Court Cards',
+    'double-up': 'Double Up',
+  } satisfies Record<ModifierId, string>,
+
+  modifierDescriptions: {
+    'heart-boost': 'Each scoring heart gives +2 multiplier.',
+    'pair-double': 'A Pair gives ×2 multiplier.',
+    'full-discard': 'Discarding 5 cards draws 2 extra cards.',
+    'big-draw':
+      'Every hand gives +15 chips for each time you have drawn 5 or more cards at once, including the start of a round.',
+    'round-growth': 'Every hand gives +1 multiplier for each round finished with this modifier.',
+    'four-flush': 'A Flush needs only 4 cards.',
+    'heart-echo': 'Each scoring heart is scored one more time.',
+    'short-straight': 'A Straight needs only 4 cards.',
+    'extra-card': 'Your hand size is 1 larger.',
+    'spade-edge': 'Each scoring spade gives +15 chips.',
+    'court-cards': 'Each scoring J, Q, or K gives +10 chips.',
+    'double-up': 'Two Pair and Three of a Kind give ×2 multiplier.',
+  } satisfies Record<ModifierId, string>,
+}
+
+export type Messages = typeof en

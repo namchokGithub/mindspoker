@@ -4,6 +4,8 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { getRoundMoney, type GameState } from '@/engine'
 import { describeReward } from '@/features/gameplay/describe-reward'
+import { useMessages } from '@/i18n/use-messages'
+import { formatNumber } from '@/lib/format-number'
 import { cn } from '@/lib/utils'
 
 interface RewardPickerProps {
@@ -17,6 +19,7 @@ interface RewardPickerProps {
  * The dialog closes only by taking or skipping, because the engine waits for a choice.
  */
 export function RewardPicker({ game, onChoose }: RewardPickerProps) {
+  const t = useMessages()
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null)
   const headingRef = useRef<HTMLHeadingElement>(null)
 
@@ -36,16 +39,16 @@ export function RewardPicker({ game, onChoose }: RewardPickerProps) {
       >
         <div className="flex flex-col gap-1 text-center">
           <DialogTitle ref={headingRef} tabIndex={-1} className="text-lg outline-none">
-            Choose a reward
+            {t.reward.title}
           </DialogTitle>
           <DialogDescription>
-            Round {game.round} won with {game.score.toLocaleString()} points.
-            {getRoundMoney(game) > 0 && ` You earned $${getRoundMoney(game)}.`}
+            {t.reward.summary(game.round, formatNumber(game.score))}
+            {getRoundMoney(game) > 0 && ` ${t.reward.earned(getRoundMoney(game))}`}
           </DialogDescription>
         </div>
         <div className="grid w-full gap-2 sm:grid-cols-3">
           {game.rewardOptions.map((reward, index) => {
-            const { kind, name, description } = describeReward(reward, game)
+            const { kind, name, description } = describeReward(reward, game, t)
             return (
               <button
                 key={name}
@@ -70,10 +73,10 @@ export function RewardPicker({ game, onChoose }: RewardPickerProps) {
             disabled={selectedIndex === null}
             onClick={() => onChoose(selectedIndex)}
           >
-            {selectedIndex === null ? 'Select one' : 'Take reward'}
+            {selectedIndex === null ? t.reward.selectOne : t.reward.take}
           </Button>
           <Button variant="outline" className="h-11" onClick={() => onChoose(null)}>
-            Skip
+            {t.reward.skip}
           </Button>
         </div>
       </DialogContent>

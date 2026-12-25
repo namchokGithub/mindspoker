@@ -1,0 +1,226 @@
+import { en, type Messages } from '@/i18n/en'
+
+/** Names of poker hands, modifiers, and special cards stay in English, as Thai players know them. */
+export const th: Messages = {
+  version: (version) => `เวอร์ชัน ${version}`,
+  backToMenu: 'กลับเมนูหลัก',
+  close: 'ปิด',
+
+  menu: {
+    label: 'เมนูหลัก',
+    chooseDifficulty: 'เลือกระดับความยาก',
+    chooseChallenge: 'เลือกชาเลนจ์',
+    runWillBeLost: 'เกมที่เล่นค้างไว้จะหายไป',
+    targets: (first, last) => `เป้าหมาย ${first} ถึง ${last}`,
+    completed: '(ผ่านแล้ว)',
+    keepRun: 'เก็บเกมเดิมไว้',
+    back: 'กลับ',
+    continueRun: (round) => `เล่นต่อ (รอบ ${round})`,
+    newRun: 'เริ่มเกมใหม่',
+    challenges: 'ชาเลนจ์',
+    settings: 'ตั้งค่า',
+    mostRoundsWon: 'ชนะมากที่สุด (รอบ)',
+  },
+
+  settings: {
+    title: 'ตั้งค่า',
+    language: 'ภาษา',
+    sound: 'เสียงเอฟเฟกต์',
+    reducedMotion: 'ลดการเคลื่อนไหว',
+  },
+
+  game: {
+    title: 'เล่นเกม',
+    round: 'รอบ',
+    target: 'เป้า',
+    score: 'คะแนน',
+    hands: 'เล่นได้',
+    discards: 'ทิ้งได้',
+    cardsDrawn: 'จั่วไปแล้ว',
+    money: 'เงิน',
+    hand: 'ไพ่ในมือ',
+    selectedCount: (count, isMaximum) => `เลือกแล้ว ${count} ใบ${isMaximum ? ' ครบจำนวนแล้ว' : ''}`,
+    playHand: 'เล่นไพ่',
+    discard: 'ทิ้งไพ่',
+    clear: 'ล้างที่เลือก',
+    sortBySuit: 'เรียงตามดอก',
+    sortByRank: 'เรียงตามแต้ม',
+    nextRound: 'รอบถัดไป',
+    continueInEndless: 'เล่นต่อแบบไม่รู้จบ',
+    newRun: 'เริ่มเกมใหม่',
+    replaySeed: 'เล่นซ้ำ seed เดิม',
+  },
+
+  errors: {
+    cardCount: ({ minSelectedCards, maxSelectedCards }) =>
+      `ต้องเลือก ${minSelectedCards} ถึง ${maxSelectedCards} ใบ`,
+    noPlays: 'เล่นครบจำนวนครั้งแล้ว',
+    noDiscards: 'ทิ้งไพ่ไม่ได้แล้ว',
+    unavailable: 'ตอนนี้ยังทำไม่ได้',
+  },
+
+  table: {
+    label: 'โต๊ะไพ่',
+    roundWon: 'ชนะรอบนี้',
+    runWon: 'ชนะทั้งเกม',
+    runLost: 'จบเกม',
+    lostSummary: (score, target, round) => `รอบ ${round}: ได้ ${score} จาก ${target} คะแนน`,
+    selectedCards: 'ไพ่ที่เลือก',
+    playedCards: 'ไพ่ที่เล่น',
+    selected: 'ที่เลือก',
+    lastPlayed: 'เล่นล่าสุด',
+    skip: 'ข้าม',
+    empty: 'เลือกไพ่เพื่อดูคะแนน',
+  },
+
+  effects: {
+    addChips: (amount) => `+${amount} ชิป`,
+    addMultiplier: (amount) => `ตัวคูณ +${amount}`,
+    timesMultiplier: (amount) => `ตัวคูณ ×${amount}`,
+    again: 'คิดซ้ำ',
+    extraTriggers: (count) => `คิดซ้ำ ${count} ครั้ง`,
+  },
+
+  modifierBar: {
+    label: 'Modifier',
+    count: (count) => `(นับได้ ${count})`,
+    moveLeft: (name) => `ย้าย ${name} ไปทางซ้าย`,
+    moveRight: (name) => `ย้าย ${name} ไปทางขวา`,
+  },
+
+  reward: {
+    title: 'เลือกรางวัล',
+    summary: (round, score) => `ชนะรอบ ${round} ด้วย ${score} คะแนน`,
+    earned: (money) => `ได้เงิน $${money}`,
+    selectOne: 'เลือก 1 อย่าง',
+    take: 'รับรางวัล',
+    skip: 'ข้าม',
+    modifier: 'Modifier',
+    specialCard: 'ไพ่พิเศษ',
+    handLevel: 'เลเวลมือ',
+    handLevelName: (hand, level) => `${hand} เลเวล ${level}`,
+    handLevelDescription: (before, after) => `คะแนนพื้นฐานเพิ่มจาก ${before} เป็น ${after}`,
+  },
+
+  shop: {
+    title: 'ร้านค้า',
+    sold: 'ขายแล้ว',
+    buy: 'ซื้อ',
+    buyItem: (name, price) => `ซื้อ ${name} ราคา $${price}`,
+    needMoney: (amount) => `ขาดอีก $${amount}`,
+    newItems: (price) => `เปลี่ยนสินค้า $${price}`,
+    withReason: (label, reason) => `${label} (${reason})`,
+  },
+
+  removeCard: {
+    title: 'ลบไพ่',
+    open: (price) => `ลบไพ่ 1 ใบ $${price}`,
+    description: (deckSize, minDeckSize) =>
+      `ไพ่จะหายไปจากสำรับจนจบเกมนี้ สำรับมี ${deckSize} ใบ และต้องเหลืออย่างน้อย ${minDeckSize} ใบ`,
+    deckTooSmall: (minDeckSize) => `สำรับต้องเหลืออย่างน้อย ${minDeckSize} ใบ`,
+    selectCard: 'เลือกไพ่ 1 ใบ',
+    confirm: (card, price) => `ลบ ${card} ราคา $${price}`,
+  },
+
+  deck: {
+    button: 'สำรับ',
+    title: 'สำรับของคุณ',
+    description: 'ไพ่สีจางคือไพ่ที่จั่วไปแล้วในรอบนี้ ไพ่ทุกใบจะกลับมาในรอบถัดไป',
+    specialCards: 'ไพ่พิเศษ',
+    leftSuffix: (left, total) => ` เหลือ ${left} จาก ${total} ใบ`,
+  },
+
+  guide: {
+    button: 'คู่มือ',
+    title: 'มือโป๊กเกอร์',
+    description:
+      'เรียงจากมือที่แรงที่สุด คะแนนพื้นฐานคือ ชิป × ตัวคูณ ไพ่ที่ได้คะแนนจะเพิ่มชิปของตัวเอง ไพ่ Wild นับเป็นทุกดอก',
+  },
+
+  history: {
+    button: 'ประวัติ',
+    title: 'ประวัติเกมนี้',
+    description: 'ทุกครั้งที่เล่น ทิ้งไพ่ รับรางวัล และซื้อของ เรียงจากล่าสุด',
+    round: (round) => `รอบ ${round}`,
+    empty: 'ยังไม่ได้เล่น',
+    discarded: 'ทิ้งไพ่',
+    continued: 'ชนะทั้งเกม แล้วเล่นต่อแบบไม่รู้จบ',
+    reward: (name) => `รางวัล: ${name}`,
+    skipped: 'ข้าม',
+    levelUp: (hand) => `${hand} เพิ่ม 1 เลเวล`,
+    bought: (name, price) => `ซื้อราคา $${price}: ${name}`,
+    newItems: (price) => `เปลี่ยนสินค้าในร้าน $${price}`,
+    removed: (card, price) => `ลบไพ่ราคา $${price}: ${card}`,
+  },
+
+  levelSuffix: (level) => ` เลเวล ${level}`,
+
+  suits: {
+    spades: 'โพดำ',
+    hearts: 'โพแดง',
+    clubs: 'ดอกจิก',
+    diamonds: 'ข้าวหลามตัด',
+  },
+
+  cardName: (rank, suit, enhancement) => [enhancement, rank, suit].filter(Boolean).join(' '),
+
+  handNames: en.handNames,
+
+  handDescriptions: {
+    highCard: () => 'ไม่เข้ามืออื่น คิดคะแนนเฉพาะไพ่ที่สูงที่สุด',
+    pair: () => 'ไพ่แต้มเดียวกัน 2 ใบ',
+    twoPair: () => 'ไพ่คู่ 2 คู่ที่แต้มต่างกัน',
+    threeOfAKind: () => 'ไพ่แต้มเดียวกัน 3 ใบ',
+    straight: ({ straightSize }) =>
+      `ไพ่แต้มเรียงกัน ${straightSize} ใบ ดอกใดก็ได้ A เป็นได้ทั้งแต้มสูงสุดและต่ำสุด`,
+    flush: ({ flushSize }) => `ไพ่ดอกเดียวกัน ${flushSize} ใบ ไม่ต้องเรียงแต้ม`,
+    fullHouse: () => 'ไพ่แต้มเดียวกัน 3 ใบ กับอีกแต้ม 2 ใบ',
+    fourOfAKind: () => 'ไพ่แต้มเดียวกัน 4 ใบ',
+    straightFlush: ({ flushSize, straightSize }) =>
+      `ไพ่แต้มเรียงกัน ${Math.max(flushSize, straightSize)} ใบ ดอกเดียวกันทั้งหมด`,
+    royalStraightFlush: () => '10, J, Q, K และ A ดอกเดียวกัน',
+  },
+
+  difficultyNames: { easy: 'ง่าย', normal: 'ปกติ' },
+
+  challengeNames: {
+    'no-discards': 'ห้ามทิ้งไพ่',
+    'small-hand': 'มือเล็ก',
+    'no-shop': 'ไม่มีร้านค้า',
+    'two-suits': 'สองดอก',
+  },
+
+  challengeRules: {
+    'no-discards': 'ทิ้งไพ่ไม่ได้',
+    'small-hand': 'ถือไพ่ได้ 6 ใบ แทน 8 ใบ',
+    'no-shop': 'ไม่ได้เงิน และร้านค้าปิด',
+    'two-suits': 'สำรับมีแค่โพดำกับโพแดง',
+  },
+
+  enhancementNames: en.enhancementNames,
+
+  enhancementDescriptions: {
+    bonus: '+30 ชิปเมื่อได้คะแนน',
+    power: 'ตัวคูณ +4 เมื่อได้คะแนน',
+    crystal: 'ตัวคูณ ×1.5 เมื่อได้คะแนน',
+    echo: 'คิดคะแนนซ้ำอีก 1 ครั้ง',
+    wild: 'นับเป็นทุกดอก',
+  },
+
+  modifierNames: en.modifierNames,
+
+  modifierDescriptions: {
+    'heart-boost': 'โพแดงที่ได้คะแนน เพิ่มตัวคูณ +2 ต่อใบ',
+    'pair-double': 'Pair ได้ตัวคูณ ×2',
+    'full-discard': 'ทิ้งไพ่ 5 ใบ จั่วเพิ่ม 2 ใบ',
+    'big-draw': 'ทุกมือได้ +15 ชิป ต่อทุกครั้งที่เคยจั่วไพ่พร้อมกันตั้งแต่ 5 ใบขึ้นไป รวมถึงตอนเริ่มรอบ',
+    'round-growth': 'ทุกมือได้ตัวคูณ +1 ต่อทุกรอบที่เล่นจบโดยมี Modifier นี้',
+    'four-flush': 'Flush ใช้ไพ่แค่ 4 ใบ',
+    'heart-echo': 'โพแดงที่ได้คะแนน คิดซ้ำอีก 1 ครั้ง',
+    'short-straight': 'Straight ใช้ไพ่แค่ 4 ใบ',
+    'extra-card': 'ถือไพ่ในมือเพิ่มได้ 1 ใบ',
+    'spade-edge': 'โพดำที่ได้คะแนน ได้ +15 ชิปต่อใบ',
+    'court-cards': 'J, Q หรือ K ที่ได้คะแนน ได้ +10 ชิปต่อใบ',
+    'double-up': 'Two Pair และ Three of a Kind ได้ตัวคูณ ×2',
+  },
+}

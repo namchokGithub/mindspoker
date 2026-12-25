@@ -18,9 +18,9 @@ const handTypes: LeveledHandType[] = [
 
 export type Difficulty = 'easy' | 'normal'
 
-export const difficulties: Record<Difficulty, { name: string; targetScores: number[] }> = {
-  easy: { name: 'Easy', targetScores: [200, 300, 500, 900, 1500, 2200] },
-  normal: { name: 'Normal', targetScores: [300, 500, 800, 1300, 2000, 3000] },
+export const difficulties: Record<Difficulty, { targetScores: number[] }> = {
+  easy: { targetScores: [200, 300, 500, 900, 1500, 2200] },
+  normal: { targetScores: [300, 500, 800, 1300, 2000, 3000] },
 }
 
 /** Undefined for a challenge, or when the targets do not match any difficulty. */

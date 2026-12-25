@@ -1,3 +1,4 @@
+// The same in every language, because long compact units do not fit in the stats.
 const full = new Intl.NumberFormat('en', { maximumFractionDigits: 2 })
 // Rounds down, so a score never looks like it has reached the target too early.
 const compact = new Intl.NumberFormat('en', {

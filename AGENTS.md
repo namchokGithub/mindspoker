@@ -14,7 +14,7 @@ Shared instructions for AI coding agents working in this repository, regardless 
 - **Project:** MindsPoker
 - **Description:** A single-player poker roguelike deckbuilder inspired by Balatro and Silver Palace.
 - **Version:** Set in `package.json`, and shown on the main menu and in Settings through `src/lib/version.ts`.
-- **Status:** Early development. Engine v1 is complete and a six-round run is playable in Easy or Normal (targets are in `src/content/game-config.ts`). Players choose one of three rewards (modifiers or hand levels) after each round except the last, then spend money in the shop, which also sells special cards and removes cards from the deck. A won run can continue in endless mode. Four challenges change the rules through the run configuration (`src/content/challenges.ts`). Runs, settings, and records are saved locally, and scoring has animation and sound effects. Music is not implemented.
+- **Status:** Early development. Engine v1 is complete and a six-round run is playable in Easy or Normal (targets are in `src/content/game-config.ts`). Players choose one of three rewards (modifiers or hand levels) after each round except the last, then spend money in the shop, which also sells special cards and removes cards from the deck. A won run can continue in endless mode. Four challenges change the rules through the run configuration (`src/content/challenges.ts`). The app is in Thai and English. Runs, settings, and records are saved locally, and scoring has animation and sound effects. Music is not implemented.
 - **Overview:** `README.md`
 - **Requirements:** `docs/requirement.md`
 - **Game Rules:** `docs/game-core/CORE_GAME_RULES.md`
@@ -33,7 +33,8 @@ Installed (see `package.json` for versions):
 - **UI & Styling:** Tailwind CSS v4, shadcn/ui (Radix), Lucide React
 - **Animation:** Motion, and `lottie-web` for the logo on the main menu only
 - **State Management:** Zustand
-- **Fonts:** Cinzel, self-hosted through Fontsource, for headings and card ranks
+- **Fonts:** Cinzel for headings and card ranks, with Noto Serif Thai for Thai letters, both self-hosted through Fontsource
+- **Languages:** Typed text files in `src/i18n`, without a library
 - **Audio:** Howler.js
 - **Storage:** IndexedDB via Dexie.js, local only
 - **Data Validation:** Zod, imported from `zod/mini` to keep the bundle small
@@ -76,6 +77,7 @@ src/
   app/              # App root, router, and shared page layout
   engine/           # Pure TypeScript game engine (v1 rules, effects, and replay)
   content/          # Modifier, special card, and challenge data, and the run configuration
+  i18n/             # All text in the app, with one file per language
   features/         # One directory per screen: main-menu, gameplay (includes the shop), settings
   persistence/      # Saves and restores the run, settings, and records (Dexie, Zod)
   audio/            # Sound effect playback
@@ -115,6 +117,7 @@ These rules apply the development principles in `README.md`:
 - **Deterministic:** The same seed, initial state, and player actions must produce the same result. Do not use `Math.random()` or the system clock in game logic; use the seeded generator.
 - **Data-driven:** Define cards, modifiers, and progression as data where practical, rather than hardcoding them in the engine or UI.
 - **Modular:** The UI displays engine results and sends player actions; it does not calculate scores or enforce rules itself.
+- **Translated:** Put all text in `src/i18n`, never in components or `src/content`. `en.ts` defines the shape, so a missing translation is a type error. To add a language, add a text file and register it in `languages.ts`.
 - **Local-first:** Core gameplay and saves must work without a server or account.
 - **Web-first:** Target the web browser as the primary platform.
 - **UI/UX:** Read and follow `docs/ui-ux-rules.md` before creating or changing UI.

@@ -11,6 +11,9 @@ importers:
       '@fontsource-variable/cinzel':
         specifier: ^5.3.1
         version: 5.3.1
+      '@fontsource-variable/noto-serif-thai':
+        specifier: ^5.3.1
+        version: 5.3.1
       class-variance-authority:
         specifier: ^0.7.1
         version: 0.7.1
@@ -309,6 +312,9 @@ packages:
 
   '@fontsource-variable/cinzel@5.3.1':
     resolution: {integrity: sha512-EdOgkXcXp7MlKfFRgZlP3no40zPPrqKqj62BdAgs/Qs/WYbioooIbiRvZABodFpvTUvqmZVTRt61uacaudZHIg==}
+
+  '@fontsource-variable/noto-serif-thai@5.3.1':
+    resolution: {integrity: sha512-5sp7wWWOoy/y7C9eWNvr4+2PXKpypgpUWze9ohyB0L9nmyvEBDOQOPfGF1f3/EM+oLQrDqewdij+7BWTa+uoLw==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -3063,6 +3069,8 @@ snapshots:
   '@floating-ui/utils@0.2.13': {}
 
   '@fontsource-variable/cinzel@5.3.1': {}
+
+  '@fontsource-variable/noto-serif-thai@5.3.1': {}
 
   '@humanfs/core@0.19.2':
     dependencies:

@@ -324,7 +324,7 @@ interface Retrigger {
 
 ### Adding Content
 
-- Modifier ใหม่ที่ใช้ Trigger, Condition และ Operation ที่มีอยู่ เพิ่มได้ด้วยข้อมูลใน `src/content/` เท่านั้น
+- Modifier ใหม่ที่ใช้ Trigger, Condition และ Operation ที่มีอยู่ เพิ่มได้ด้วยข้อมูลใน `src/content/` และข้อความทุกภาษาใน `src/i18n/`
 - ความสามารถชนิดใหม่ต้องเพิ่ม Condition, Operation หรือ Rule ใน Engine หนึ่งครั้ง แล้วใช้ซ้ำได้
 - Effect เปลี่ยน Game State ได้ผ่าน Operation เท่านั้น
 - ห้ามเขียนเงื่อนไขเฉพาะ Modifier ID ใน Engine ถ้าจำเป็นต้องทำ แปลว่ายังขาด Operation
@@ -333,7 +333,7 @@ interface Retrigger {
 
 ### Modifiers
 
-Modifier 12 ใบอยู่ใน `src/content/modifiers.ts` ซึ่งเป็น Source of Truth ของชื่อ คำอธิบาย และค่า ชุดนี้ครอบคลุมทุก Trigger, Rule Changes และ Retrigger
+Modifier 12 ใบอยู่ใน `src/content/modifiers.ts` ซึ่งเป็น Source of Truth ของค่า ส่วนชื่อและคำอธิบายอยู่ใน `src/i18n/` ชุดนี้ครอบคลุมทุก Trigger, Rule Changes และ Retrigger
 
 ลำดับในไฟล์มีผลต่อการสุ่มรางวัล จึงให้เพิ่มใบใหม่ต่อท้าย
 

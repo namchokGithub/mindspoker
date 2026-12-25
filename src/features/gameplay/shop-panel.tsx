@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { applyAction, type GameAction, type GameState, type Shop } from '@/engine'
 import { describeReward } from '@/features/gameplay/describe-reward'
 import { RemoveCardDialog } from '@/features/gameplay/remove-card-dialog'
+import { useMessages } from '@/i18n/use-messages'
 
 interface ShopPanelProps {
   game: GameState
@@ -14,11 +15,10 @@ interface ShopPanelProps {
 }
 
 export function ShopPanel({ game, shop, onAction }: ShopPanelProps) {
+  const t = useMessages()
   const headingRef = useRef<HTMLHeadingElement>(null)
   // The engine decides whether an action is allowed, so the rules stay in one place.
   const canDo = (action: GameAction) => applyAction(game, action).ok
-  const getLabel = (action: GameAction, label: string, price: number) =>
-    canDo(action) ? label : `Need $${price - game.money} more`
 
   const reroll: GameAction = { type: 'rerollShop' }
 
@@ -31,16 +31,16 @@ export function ShopPanel({ game, shop, onAction }: ShopPanelProps) {
           tabIndex={-1}
           className="text-lg font-semibold outline-none"
         >
-          Shop
+          {t.shop.title}
         </h2>
         <p aria-live="polite" className="font-semibold text-primary tabular-nums">
-          Money: ${game.money}
+          {t.game.money}: ${game.money}
         </p>
       </div>
 
       <ul className="grid gap-2 sm:grid-cols-3 lg:grid-cols-5">
         {shop.items.map(({ reward, price, sold }, itemIndex) => {
-          const { kind, name, description } = describeReward(reward, game)
+          const { kind, name, description } = describeReward(reward, game, t)
           const buy: GameAction = { type: 'buyItem', itemIndex }
           return (
             <li
@@ -48,7 +48,7 @@ export function ShopPanel({ game, shop, onAction }: ShopPanelProps) {
               className="flex min-h-28 flex-col justify-between gap-3 rounded-lg border bg-card p-3"
             >
               {sold ? (
-                <p className="m-auto text-muted-foreground">Sold</p>
+                <p className="m-auto text-muted-foreground">{t.shop.sold}</p>
               ) : (
                 <>
                   <div className="flex gap-3 sm:flex-col sm:gap-2">
@@ -69,11 +69,11 @@ export function ShopPanel({ game, shop, onAction }: ShopPanelProps) {
                   <Button
                     variant="secondary"
                     className="h-11"
-                    aria-label={canDo(buy) ? `Buy ${name} for $${price}` : undefined}
+                    aria-label={canDo(buy) ? t.shop.buyItem(name, price) : undefined}
                     disabled={!canDo(buy)}
                     onClick={() => onAction(buy)}
                   >
-                    {getLabel(buy, 'Buy', price)}
+                    {canDo(buy) ? t.shop.buy : t.shop.needMoney(price - game.money)}
                   </Button>
                 </>
               )}
@@ -90,8 +90,12 @@ export function ShopPanel({ game, shop, onAction }: ShopPanelProps) {
           onClick={() => onAction(reroll)}
         >
           <RefreshCw />
-          New items for ${shop.rerollPrice}
-          {!canDo(reroll) && ` (${getLabel(reroll, '', shop.rerollPrice).toLowerCase()})`}
+          {canDo(reroll)
+            ? t.shop.newItems(shop.rerollPrice)
+            : t.shop.withReason(
+                t.shop.newItems(shop.rerollPrice),
+                t.shop.needMoney(shop.rerollPrice - game.money),
+              )}
         </Button>
         <RemoveCardDialog
           game={game}

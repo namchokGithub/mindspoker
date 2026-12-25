@@ -1,8 +1,22 @@
 import type { Effect, ModifierDefinition } from '@/engine'
 
+export type ModifierId =
+  | 'heart-boost'
+  | 'pair-double'
+  | 'full-discard'
+  | 'big-draw'
+  | 'round-growth'
+  | 'four-flush'
+  | 'heart-echo'
+  | 'short-straight'
+  | 'extra-card'
+  | 'spade-edge'
+  | 'court-cards'
+  | 'double-up'
+
+/** The name and description are in `src/i18n`. */
 export interface Modifier extends ModifierDefinition {
-  name: string
-  description: string
+  id: ModifierId
 }
 
 function onScoredCard(
@@ -19,8 +33,6 @@ export const modifiers: Modifier[] = [
   {
     ...defaults,
     id: 'heart-boost',
-    name: 'Heart Boost',
-    description: 'Each scoring heart gives +2 multiplier.',
     effects: [
       onScoredCard({ type: 'cardSuit', suits: ['hearts'] }, { type: 'addMultiplier', amount: 2 }),
     ],
@@ -28,8 +40,6 @@ export const modifiers: Modifier[] = [
   {
     ...defaults,
     id: 'pair-double',
-    name: 'Pair Power',
-    description: 'A Pair gives ×2 multiplier.',
     effects: [
       {
         trigger: 'handScored',
@@ -41,8 +51,6 @@ export const modifiers: Modifier[] = [
   {
     ...defaults,
     id: 'full-discard',
-    name: 'Full Discard',
-    description: 'Discarding 5 cards draws 2 extra cards.',
     effects: [
       {
         trigger: 'cardsDiscarded',
@@ -54,9 +62,6 @@ export const modifiers: Modifier[] = [
   {
     ...defaults,
     id: 'big-draw',
-    name: 'Big Draw',
-    description:
-      'Every hand gives +15 chips for each time you have drawn 5 or more cards at once, including the start of a round.',
     effects: [
       {
         trigger: 'cardsDrawn',
@@ -73,8 +78,6 @@ export const modifiers: Modifier[] = [
   {
     ...defaults,
     id: 'round-growth',
-    name: 'Round Growth',
-    description: 'Every hand gives +1 multiplier for each round finished with this modifier.',
     effects: [
       {
         trigger: 'roundEnded',
@@ -91,36 +94,26 @@ export const modifiers: Modifier[] = [
   {
     ...defaults,
     id: 'four-flush',
-    name: 'Four Flush',
-    description: 'A Flush needs only 4 cards.',
     ruleChanges: [{ rule: 'flushSize', operation: 'set', value: 4 }],
   },
   {
     ...defaults,
     id: 'heart-echo',
-    name: 'Heart Echo',
-    description: 'Each scoring heart is scored one more time.',
     retriggers: [{ conditions: [{ type: 'cardSuit', suits: ['hearts'] }], count: 1 }],
   },
   {
     ...defaults,
     id: 'short-straight',
-    name: 'Short Straight',
-    description: 'A Straight needs only 4 cards.',
     ruleChanges: [{ rule: 'straightSize', operation: 'set', value: 4 }],
   },
   {
     ...defaults,
     id: 'extra-card',
-    name: 'Extra Card',
-    description: 'Your hand size is 1 larger.',
     ruleChanges: [{ rule: 'handSize', operation: 'add', amount: 1 }],
   },
   {
     ...defaults,
     id: 'spade-edge',
-    name: 'Spade Edge',
-    description: 'Each scoring spade gives +15 chips.',
     effects: [
       onScoredCard({ type: 'cardSuit', suits: ['spades'] }, { type: 'addChips', amount: 15 }),
     ],
@@ -128,8 +121,6 @@ export const modifiers: Modifier[] = [
   {
     ...defaults,
     id: 'court-cards',
-    name: 'Court Cards',
-    description: 'Each scoring J, Q, or K gives +10 chips.',
     effects: [
       onScoredCard({ type: 'cardRank', ranks: ['J', 'Q', 'K'] }, { type: 'addChips', amount: 10 }),
     ],
@@ -137,8 +128,6 @@ export const modifiers: Modifier[] = [
   {
     ...defaults,
     id: 'double-up',
-    name: 'Double Up',
-    description: 'Two Pair and Three of a Kind give ×2 multiplier.',
     effects: [
       {
         trigger: 'handScored',

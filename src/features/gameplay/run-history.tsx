@@ -11,8 +11,9 @@ import {
   type GameState,
   type Reward,
 } from '@/engine'
-import { formatNumber } from '@/features/gameplay/format-number'
-import { handLabels } from '@/features/gameplay/labels'
+import type { Messages } from '@/i18n/en'
+import { useMessages } from '@/i18n/use-messages'
+import { formatNumber } from '@/lib/format-number'
 
 interface RoundHistory {
   round: number
@@ -46,15 +47,15 @@ function getHistory({ runId, seed, config }: GameState, actions: GameAction[]): 
   return rounds
 }
 
-function getRewardLabel(reward: Reward | null): string {
-  if (!reward) return 'Skipped'
+function getRewardLabel(reward: Reward | null, t: Messages): string {
+  if (!reward) return t.history.skipped
   switch (reward.type) {
     case 'modifier':
-      return getModifier(reward.definitionId).name
+      return t.modifierNames[getModifier(reward.definitionId).id]
     case 'handLevel':
-      return `${handLabels[reward.handType]}, 1 level up`
+      return t.history.levelUp(t.handNames[reward.handType])
     case 'card':
-      return getCardName(reward)
+      return getCardName(reward, t)
   }
 }
 
@@ -65,6 +66,7 @@ interface RunHistoryProps {
 
 /** The latest round and action come first. */
 export function RunHistory({ game, actions }: RunHistoryProps) {
+  const t = useMessages()
   const rounds = useMemo(() => getHistory(game, actions), [game, actions])
   // Removed cards are no longer in the deck, but earlier rounds still show them.
   const removedCards = rounds.flatMap(({ entries }) =>
@@ -83,7 +85,8 @@ export function RunHistory({ game, actions }: RunHistoryProps) {
           <>
             <p>
               <span className="font-medium">
-                {handLabels[handType]}, level {handLevel}
+                {t.handNames[handType]}
+                {t.levelSuffix(handLevel)}
               </span>
               <span className="block tabular-nums">
                 {formatNumber(totalChips)} × {formatNumber(multiplier)} ={' '}
@@ -97,28 +100,20 @@ export function RunHistory({ game, actions }: RunHistoryProps) {
       case 'CARDS_DISCARDED':
         return (
           <>
-            <p className="text-muted-foreground">Discarded</p>
+            <p className="text-muted-foreground">{t.history.discarded}</p>
             <MiniCards cards={getCards(event.cardIds)} />
           </>
         )
       case 'RUN_CONTINUED':
-        return <p>Run won. Continued in Endless.</p>
+        return <p>{t.history.continued}</p>
       case 'REWARD_CHOSEN':
-        return <p>Reward: {getRewardLabel(event.reward)}</p>
+        return <p>{t.history.reward(getRewardLabel(event.reward, t))}</p>
       case 'ITEM_BOUGHT':
-        return (
-          <p>
-            Bought for ${event.price}: {getRewardLabel(event.reward)}
-          </p>
-        )
+        return <p>{t.history.bought(getRewardLabel(event.reward, t), event.price)}</p>
       case 'SHOP_REROLLED':
-        return <p className="text-muted-foreground">New shop items for ${event.price}</p>
+        return <p className="text-muted-foreground">{t.history.newItems(event.price)}</p>
       case 'CARD_REMOVED':
-        return (
-          <p>
-            Removed for ${event.price}: {getCardName(event.card)}
-          </p>
-        )
+        return <p>{t.history.removed(getCardName(event.card, t), event.price)}</p>
       default:
         return null
     }
@@ -129,13 +124,13 @@ export function RunHistory({ game, actions }: RunHistoryProps) {
       {rounds.toReversed().map(({ round, targetScore, score, entries }) => (
         <section key={round} aria-labelledby={`history-round-${round}`}>
           <div className="flex justify-between gap-2 border-b pb-1 font-semibold">
-            <h3 id={`history-round-${round}`}>Round {round}</h3>
+            <h3 id={`history-round-${round}`}>{t.history.round(round)}</h3>
             <p className="tabular-nums">
               {formatNumber(score)} / {formatNumber(targetScore)}
             </p>
           </div>
           {entries.length === 0 ? (
-            <p className="py-2 text-muted-foreground">Nothing played yet.</p>
+            <p className="py-2 text-muted-foreground">{t.history.empty}</p>
           ) : (
             <ol reversed className="divide-y">
               {entries.toReversed().map((event, index) => (

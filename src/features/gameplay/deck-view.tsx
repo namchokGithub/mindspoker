@@ -2,12 +2,14 @@ import { MiniCards } from '@/components/cards/mini-cards'
 import { enhancements } from '@/content/enhancements'
 import type { GameState } from '@/engine'
 import { groupDeck } from '@/features/gameplay/sort-cards'
+import { useMessages } from '@/i18n/use-messages'
 
 /** Shows which cards are left, but never the order they will be drawn in. */
 export function DeckView({ game }: { game: GameState }) {
-  const special = enhancements.flatMap(({ id, name, description }) => {
+  const t = useMessages()
+  const special = enhancements.flatMap(({ id }) => {
     const count = game.deck.filter(({ enhancementId }) => enhancementId === id).length
-    return count > 0 ? [{ id, name, description, count }] : []
+    return count > 0 ? [{ id, count }] : []
   })
 
   return (
@@ -15,12 +17,13 @@ export function DeckView({ game }: { game: GameState }) {
       {special.length > 0 && (
         <section aria-labelledby="deck-special">
           <h3 id="deck-special" className="font-semibold">
-            Special cards
+            {t.deck.specialCards}
           </h3>
           <ul>
-            {special.map(({ id, name, description, count }) => (
+            {special.map(({ id, count }) => (
               <li key={id}>
-                {count} {name}: <span className="text-muted-foreground">{description}</span>
+                {count} {t.enhancementNames[id]}:{' '}
+                <span className="text-muted-foreground">{t.enhancementDescriptions[id]}</span>
               </li>
             ))}
           </ul>
@@ -31,9 +34,11 @@ export function DeckView({ game }: { game: GameState }) {
         return (
           <section key={group} aria-labelledby={`deck-${group}`} className="flex flex-col gap-2">
             <h3 id={`deck-${group}`} className="font-semibold">
-              <span className="capitalize">{group}</span>
+              <span className="capitalize">
+                {group === 'wild' ? t.enhancementNames.wild : t.suits[group]}
+              </span>
               <span className="font-normal text-muted-foreground">
-                , {left.length} of {cards.length} left
+                {t.deck.leftSuffix(left.length, cards.length)}
               </span>
             </h3>
             <MiniCards cards={cards} highlightedCardIds={left} />

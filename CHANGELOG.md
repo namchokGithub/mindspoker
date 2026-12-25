@@ -7,6 +7,7 @@ Finished work, latest first. Remaining work is in `docs/game-core/IMPLEMENTATION
 ### Added
 
 - Four challenges: No Discards, Small Hand, No Shop, and Two Suits. Each has its own targets, ends after round 6, and is marked in the menu once completed.
+- Thai and English. The first visit uses the browser's language, and it can be changed in Settings.
 
 ## 0.3.0-beta - 2026-12-25
 

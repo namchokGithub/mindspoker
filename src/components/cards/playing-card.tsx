@@ -3,6 +3,7 @@ import { motion } from 'motion/react'
 import { CardFace } from '@/components/cards/card-face'
 import { getCardName } from '@/components/cards/card-name'
 import type { Card } from '@/engine'
+import { useMessages } from '@/i18n/use-messages'
 import { cn } from '@/lib/utils'
 
 interface PlayingCardProps {
@@ -21,10 +22,12 @@ export function PlayingCard({
   onSelect,
   className,
 }: PlayingCardProps) {
+  const t = useMessages()
+
   return (
     <motion.button
       type="button"
-      aria-label={getCardName(card)}
+      aria-label={getCardName(card, t)}
       aria-pressed={selected}
       aria-disabled={unavailable}
       onClick={() => onSelect?.(card.id)}

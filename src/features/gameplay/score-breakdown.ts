@@ -1,13 +1,14 @@
 import { enhancements } from '@/content/enhancements'
 import { getModifier } from '@/content/modifiers'
 import type { EffectSource, GameState, ScoringResult, ScoringStep } from '@/engine'
+import type { Messages } from '@/i18n/en'
 
 interface Contribution {
   id: string
   text: string
 }
 
-function describe(steps: ScoringStep[]): string {
+function describe(steps: ScoringStep[], t: Messages): string {
   let chips = 0
   let multiplier = 0
   let factor = 1
@@ -20,10 +21,10 @@ function describe(steps: ScoringStep[]): string {
     else factor *= step.amount
   }
   return [
-    chips > 0 && `+${chips} chips`,
-    multiplier > 0 && `+${multiplier} multiplier`,
-    factor !== 1 && `×${Number(factor.toFixed(2))} multiplier`,
-    repeats > 0 && `${repeats} extra ${repeats === 1 ? 'trigger' : 'triggers'}`,
+    chips > 0 && t.effects.addChips(chips),
+    multiplier > 0 && t.effects.addMultiplier(multiplier),
+    factor !== 1 && t.effects.timesMultiplier(Number(factor.toFixed(2))),
+    repeats > 0 && t.effects.extraTriggers(repeats),
   ]
     .filter(Boolean)
     .join(', ')
@@ -36,23 +37,26 @@ function describe(steps: ScoringStep[]): string {
 export function getContributions(
   { steps }: ScoringResult,
   { deck, modifiers }: GameState,
+  t: Messages,
 ): Contribution[] {
   const getSteps = (isSource: (source: EffectSource) => boolean) =>
     steps.filter((step) => 'source' in step && isSource(step.source))
 
   return [
-    ...enhancements.map(({ id, name }) => {
+    ...enhancements.map(({ id }) => {
       const cardIds = deck.filter((card) => card.enhancementId === id).map((card) => card.id)
       const text = describe(
         getSteps((source) => source.type === 'card' && cardIds.includes(source.cardId)),
+        t,
       )
-      return { id, name, text }
+      return { id, name: t.enhancementNames[id], text }
     }),
     ...modifiers.map(({ id, definitionId }) => {
       const text = describe(
         getSteps((source) => source.type === 'modifier' && source.modifierId === id),
+        t,
       )
-      return { id, name: getModifier(definitionId).name, text }
+      return { id, name: t.modifierNames[getModifier(definitionId).id], text }
     }),
   ].flatMap(({ id, name, text }) => (text ? [{ id, text: `${name}: ${text}` }] : []))
 }

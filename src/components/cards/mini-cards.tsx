@@ -1,6 +1,7 @@
 import { CardFace } from '@/components/cards/card-face'
 import { getCardName } from '@/components/cards/card-name'
 import type { Card } from '@/engine'
+import { useMessages } from '@/i18n/use-messages'
 import { cn } from '@/lib/utils'
 
 interface MiniCardsProps {
@@ -11,12 +12,14 @@ interface MiniCardsProps {
 
 /** A small, read-only row of cards. */
 export function MiniCards({ cards, highlightedCardIds }: MiniCardsProps) {
+  const t = useMessages()
+
   return (
     <ul className="flex shrink-0 flex-wrap gap-1">
       {cards.map((card) => (
         <li
           key={card.id}
-          aria-label={getCardName(card)}
+          aria-label={getCardName(card, t)}
           className={cn('w-9', highlightedCardIds?.includes(card.id) === false && 'opacity-40')}
         >
           <CardFace card={card} />

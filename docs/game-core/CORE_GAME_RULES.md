@@ -125,6 +125,25 @@ Base ของมือ = Base ที่ Level 1 + ค่าต่อ Level × (
 - การจั่วทดแทนครั้งถัดไปจะจั่วเฉพาะเมื่อไพ่ในมือน้อยกว่า Hand Size
 - Effect จั่วไพ่ได้ไม่เกิน 20 ครั้งต่อ Action เพื่อป้องกันการวนไม่รู้จบ
 
+### Modifier List
+
+ค่าจริงอยู่ใน `src/content/modifiers.ts` ส่วนชื่อและคำอธิบายของแต่ละภาษาอยู่ใน `src/i18n/` เมื่อแก้ไฟล์เหล่านั้นให้แก้ตารางนี้ด้วย
+
+| Modifier | กลุ่ม | ผล |
+| --- | --- | --- |
+| Heart Boost | Suit | Scoring Card ที่เป็น Hearts ให้ +2 Multiplier ต่อใบ |
+| Heart Echo | Suit | Scoring Card ที่เป็น Hearts คิดซ้ำอีก 1 รอบ |
+| Spade Edge | Suit | Scoring Card ที่เป็น Spades ให้ +15 Chips ต่อใบ |
+| Court Cards | Rank | Scoring Card ที่เป็น J, Q หรือ K ให้ +10 Chips ต่อใบ |
+| Pair Power | Hand Type | Pair ให้ ×2 Multiplier |
+| Double Up | Hand Type | Two Pair และ Three of a Kind ให้ ×2 Multiplier |
+| Four Flush | Rule Change | Flush Size เป็น 4 |
+| Short Straight | Rule Change | Straight Size เป็น 4 |
+| Extra Card | Rule Change | Hand Size +1 |
+| Full Discard | Draw | ทิ้งไพ่ 5 ใบ จั่วเพิ่ม 2 ใบ |
+| Big Draw | Growth | ทุกมือให้ +15 Chips ต่อทุกครั้งที่เคยจั่วไพ่ 5 ใบขึ้นไปพร้อมกัน รวมถึงตอนเริ่ม Round |
+| Round Growth | Growth | ทุกมือให้ +1 Multiplier ต่อทุก Round ที่จบโดยมี Modifier นี้ |
+
 ### Rewards
 
 - หลังชนะ Round ที่ไม่ใช่ Round สุดท้าย ให้สุ่มรางวัลที่ไม่ซ้ำกันมา 3 อย่าง จาก Modifier ที่ยังไม่มีและ Hand Level ของทุกมือ ทุกอย่างมีโอกาสเท่ากัน

@@ -1,8 +1,11 @@
 import { getEnhancement, isAnySuit } from '@/content/enhancements'
 import type { Card } from '@/engine'
+import type { Messages } from '@/i18n/en'
 
-/** For example "K of hearts", "Crystal K of hearts", or "Wild K". */
-export function getCardName({ rank, suit, enhancementId }: Omit<Card, 'id'>): string {
-  const name = isAnySuit({ enhancementId }) ? rank : `${rank} of ${suit}`
-  return enhancementId ? `${getEnhancement(enhancementId).name} ${name}` : name
+export function getCardName({ rank, suit, enhancementId }: Omit<Card, 'id'>, t: Messages): string {
+  return t.cardName(
+    rank,
+    isAnySuit({ enhancementId }) ? undefined : t.suits[suit],
+    enhancementId && t.enhancementNames[getEnhancement(enhancementId).id],
+  )
 }

@@ -28,11 +28,12 @@ src/
     testing.ts          # ตัวช่วยสำหรับเทสต์เท่านั้น
     *.test.ts           # Unit Tests อยู่ข้างไฟล์ที่ทดสอบ
   content/
-    modifiers.ts        # ข้อมูล ชื่อ และคำอธิบายของ Modifier
-    enhancements.ts     # ข้อมูล ชื่อ และคำอธิบายของไพ่พิเศษ
+    modifiers.ts        # ข้อมูลของ Modifier
+    enhancements.ts     # ข้อมูลของไพ่พิเศษ
     game-config.ts      # Configuration ของ Run ปกติ
     challenges.ts       # กติกาและเป้าของ Challenge
     modifiers.test.ts   # ทดสอบ Modifier ทีละใบและทีละคู่
+  i18n/                 # ข้อความทุกภาษา รวมชื่อและคำอธิบายของเนื้อหาเกม
   stores/
     game-store.ts       # เชื่อม Engine กับ React
   features/gameplay/

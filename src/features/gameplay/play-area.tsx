@@ -11,24 +11,12 @@ import {
   type ScoringResult,
   type ScoringStep,
 } from '@/engine'
-import { formatNumber } from '@/features/gameplay/format-number'
-import { handLabels } from '@/features/gameplay/labels'
 import { PokerTable } from '@/features/gameplay/poker-table'
 import { getContributions } from '@/features/gameplay/score-breakdown'
+import type { Messages } from '@/i18n/en'
+import { useMessages } from '@/i18n/use-messages'
+import { formatNumber } from '@/lib/format-number'
 import { cn } from '@/lib/utils'
-
-const outcomeLabels: Record<GameState['status'], string | null> = {
-  playing: null,
-  roundWon: 'Round won',
-  runWon: 'Run victory',
-  runLost: 'Game over',
-}
-
-const operationLabels = {
-  addChips: (amount: number) => `+${amount} chips`,
-  addMultiplier: (amount: number) => `+${amount} multiplier`,
-  timesMultiplier: (amount: number) => `×${amount} multiplier`,
-}
 
 interface ShownHand {
   cardIds: string[]
@@ -49,22 +37,31 @@ interface PlayAreaProps {
   nextAction?: { label: string; onClick: () => void }
 }
 
-function getHandLabel({ handType, handLevel }: ScoringResult): string {
-  return `${handLabels[handType]}, level ${handLevel}`
+function getHandLabel({ handType, handLevel }: ScoringResult, t: Messages): string {
+  return t.handNames[handType] + t.levelSuffix(handLevel)
 }
 
-function getSourceName(source: EffectSource, { deck, modifiers }: GameState): string {
+function getSourceName(source: EffectSource, { deck, modifiers }: GameState, t: Messages): string {
   return source.type === 'card'
-    ? getEnhancement(deck.find(({ id }) => id === source.cardId)!.enhancementId!).name
-    : getModifier(modifiers.find(({ id }) => id === source.modifierId)!.definitionId).name
+    ? t.enhancementNames[
+        getEnhancement(deck.find(({ id }) => id === source.cardId)!.enhancementId!).id
+      ]
+    : t.modifierNames[
+        getModifier(modifiers.find(({ id }) => id === source.modifierId)!.definitionId).id
+      ]
 }
 
-function getStepLabel(step: ScoringStep, result: ScoringResult, game: GameState): string {
-  if (step.type === 'base') return getHandLabel(result)
-  if (step.type === 'card') return `+${step.after.chips - step.before.chips} chips`
+function getStepLabel(
+  step: ScoringStep,
+  result: ScoringResult,
+  game: GameState,
+  t: Messages,
+): string {
+  if (step.type === 'base') return getHandLabel(result, t)
+  if (step.type === 'card') return t.effects.addChips(step.after.chips - step.before.chips)
 
-  const text = step.type === 'retrigger' ? 'again' : operationLabels[step.operation](step.amount)
-  return `${getSourceName(step.source, game)}: ${text}`
+  const text = step.type === 'retrigger' ? t.effects.again : t.effects[step.operation](step.amount)
+  return `${getSourceName(step.source, game, t)}: ${text}`
 }
 
 export function PlayArea({
@@ -76,7 +73,8 @@ export function PlayArea({
   challengeRule,
   nextAction,
 }: PlayAreaProps) {
-  const outcome = step ? null : outcomeLabels[game.status]
+  const t = useMessages()
+  const outcome = step || game.status === 'playing' ? null : t.table[game.status]
   const shown = preview ?? lastPlayed
   const result = shown?.result
   const activeCardId =
@@ -88,7 +86,7 @@ export function PlayArea({
 
   return (
     <section
-      aria-label="Play area"
+      aria-label={t.table.label}
       aria-live={step ? 'off' : 'polite'}
       className="flex flex-1 flex-col items-center justify-center text-center"
     >
@@ -96,8 +94,11 @@ export function PlayArea({
         {outcome && <h2 className="text-2xl font-bold text-primary tall:sm:text-4xl">{outcome}</h2>}
         {outcome && game.status === 'runLost' && (
           <p>
-            You scored {formatNumber(game.score)} of{' '}
-            {formatNumber(getTargetScore(game.config, game.round))} in round {game.round}.
+            {t.table.lostSummary(
+              formatNumber(game.score),
+              formatNumber(getTargetScore(game.config, game.round)),
+              game.round,
+            )}
           </p>
         )}
         {nextAction && (
@@ -108,7 +109,7 @@ export function PlayArea({
 
         {(shown || game.status === 'playing') && (
           <TableCards
-            label={preview ? 'Selected cards' : 'Played cards'}
+            label={preview ? t.table.selectedCards : t.table.playedCards}
             cards={(shown?.cardIds ?? []).map((cardId) =>
               game.deck.find(({ id }) => id === cardId)!,
             )}
@@ -120,12 +121,12 @@ export function PlayArea({
 
         {result && step && (
           <>
-            <p className="font-medium">{getStepLabel(step, result, game)}</p>
+            <p className="font-medium">{getStepLabel(step, result, game, t)}</p>
             <p className="text-2xl font-semibold tabular-nums tall:sm:text-4xl">
               {formatNumber(step.after.chips)} × {formatNumber(step.after.multiplier)}
             </p>
             <Button variant="ghost" className="h-11 px-6" onClick={onSkip}>
-              Skip
+              {t.table.skip}
             </Button>
           </>
         )}
@@ -133,15 +134,17 @@ export function PlayArea({
         {result && !step && (
           <>
             <p className="font-semibold tall:sm:text-xl">
-              <span className="font-normal">{preview ? 'Selected' : 'Last played'}: </span>
-              {getHandLabel(result)}
+              <span className="font-normal">
+                {preview ? t.table.selected : t.table.lastPlayed}:{' '}
+              </span>
+              {getHandLabel(result, t)}
             </p>
             <p className="text-lg tabular-nums tall:sm:text-3xl">
               {formatNumber(result.totalChips)} × {formatNumber(result.multiplier)} ={' '}
               <strong className="text-primary">{formatNumber(result.finalScore)}</strong>
             </p>
             <ul className="text-sm">
-              {getContributions(result, game).map(({ id, text }) => (
+              {getContributions(result, game, t).map(({ id, text }) => (
                 <li key={id}>{text}</li>
               ))}
             </ul>
@@ -150,7 +153,7 @@ export function PlayArea({
 
         {!result && game.status === 'playing' && (
           <>
-            <p>Select cards to see their score.</p>
+            <p>{t.table.empty}</p>
             {challengeRule && <p className="text-sm sm:hidden">{challengeRule}</p>}
           </>
         )}
@@ -169,6 +172,7 @@ interface TableCardsProps {
 }
 
 function TableCards({ label, cards, slotCount, scoringCardIds, activeCardId }: TableCardsProps) {
+  const t = useMessages()
   const slotClass = 'w-10 min-[360px]:w-11 sm:w-14 tall:md:w-20'
 
   return (
@@ -181,7 +185,7 @@ function TableCards({ label, cards, slotCount, scoringCardIds, activeCardId }: T
       {cards.map((card) => (
         <li
           key={card.id}
-          aria-label={getCardName(card)}
+          aria-label={getCardName(card, t)}
           className={cn(
             slotClass,
             'transition-transform duration-150 motion-reduce:transition-none',
