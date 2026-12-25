@@ -40,7 +40,7 @@ Installed (see `package.json` for versions):
 - **Build Tool:** Vite
 - **Linting & Formatting:** ESLint, Prettier
 - **Package Manager:** pnpm
-- **Deployment:** GitHub Pages through `.github/workflows/deploy.yml`. Every push to `main` deploys.
+- **Deployment:** GitHub Pages through `.github/workflows/deploy.yml`. Every push to `release` deploys.
 
 Planned, not installed:
 

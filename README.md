@@ -47,7 +47,7 @@ pnpm dev
 
 The game is a static site on GitHub Pages: <https://namchokgithub.github.io/mindspoker/>
 
-`.github/workflows/deploy.yml` runs linting and tests, then builds and deploys every push to `main`. It can also be started from the **Actions** tab. In the repository settings, **Pages > Source** must be **GitHub Actions**.
+`.github/workflows/deploy.yml` runs linting and tests, then builds and deploys every push to `release`. It can also be started from the **Actions** tab. In the repository settings, **Pages > Source** must be **GitHub Actions**, and the `github-pages` environment must allow the `release` branch.
 
 ## Development Principles
 
