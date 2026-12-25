@@ -79,6 +79,12 @@
 @layer base {
   * {
     @apply border-border outline-ring/50;
+    /* Hides every scrollbar. Scrolling still works. */
+    scrollbar-width: none;
+  }
+  /* Safari before 18.2 does not support scrollbar-width. */
+  *::-webkit-scrollbar {
+    display: none;
   }
   body {
     @apply bg-background text-foreground;
