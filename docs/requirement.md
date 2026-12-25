@@ -33,7 +33,7 @@ React + TypeScript เป็นหลัก และพิจารณา PixiJ
 | Card Animation   | Motion                   |
 | Advanced Effects | PixiJS (Optional)        |
 | Audio            | Howler.js                |
-| Drag &amp; Drop  | dnd-kit (Optional)       |
+| Drag & Drop      | dnd-kit (Optional)       |
 | Local Database   | IndexedDB + Dexie.js     |
 | Data Validation  | Zod                      |
 | Routing          | React Router             |
@@ -41,13 +41,13 @@ React + TypeScript เป็นหลัก และพิจารณา PixiJ
 | Testing          | Vitest                   |
 | E2E Testing      | Playwright               |
 | Package Manager  | pnpm                     |
-| Deployment       | Cloudflare Pages         |
+| Deployment       | GitHub Pages (Demo)      |
 
 # Game Architecture
 
 สิ่งที่สำคัญที่สุดสำหรับ MindsPoker คือการแยก Game Engine ออกจาก UI ตั้งแต่ต้น
 
-# Animation &amp; Visual Effects
+# Animation & Visual Effects
 
 **Motion**
 
@@ -74,9 +74,11 @@ Holographic Cards, Foil Effect, Gradient, Card Border, Background Effects
 | `decimal.js`        | คำนวณตัวเลขขนาดใหญ่     | พิจารณาใช้      |
 | `break_eternity.js` | รองรับคะแนนขนาดมหาศาล | สำหรับ Endless Mode |
 
+ที่เลือกใช้จริงคือ Howler ส่วนการตรวจ Poker Hand และ Seeded Random เขียนเองใน `src/engine`
+
 ผมเอนเอียงไปทางเขียนเอง เพราะ MindsPoker อาจมี Wild Cards, ไพ่พิเศษ, การเปลี่ยน Suit หรือกติกาที่แตกต่างจาก Poker มาตรฐาน
 
-# Backend &amp; Storage
+# Backend & Storage
 
 Local-first โดยยังไม่ต้องมี Backend
 
@@ -107,7 +109,7 @@ Testing
   Vitest + Playwright
 
 Deployment
-  Cloudflare Pages
+  GitHub Pages (Demo)
 
 Future
   Tauri + PWA + Cloud Save

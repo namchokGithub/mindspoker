@@ -1,0 +1,35 @@
+# Changelog
+
+Finished work, latest first. Remaining work is in `docs/game-core/IMPLEMENTATION_PLAN.md`.
+
+## Unreleased
+
+### Added
+
+- Four challenges: No Discards, Small Hand, No Shop, and Two Suits. Each has its own targets, ends after round 6, and is marked in the menu once completed.
+
+## 0.3.0-beta - 2026-12-25
+
+Unfinished runs from 0.2.0-beta cannot be continued. Settings and records are kept.
+
+### Added
+
+- Wild cards, which count as every suit
+- Removing cards from the deck in the shop, down to 40 cards
+
+## 0.2.0-beta - 2026-12-25
+
+The first demo.
+
+### Added
+
+- **Engine:** Six-round runs, 10 poker hands, modifiers and their effects, hand levels, seeded randomness, and exact replays
+- **Rewards:** A choice of one modifier or hand level out of three after each round
+- **Shop:** Money, modifiers, hand levels, new items for a rising price, and four special cards (Bonus, Power, Crystal, and Echo)
+- **Modes:** Easy and Normal difficulties, endless mode, and replaying a run with the same seed
+- **Records:** The most rounds won for each difficulty
+- **Saves:** Runs, settings, and records are kept in the browser
+- **Interface:** Poker table, score animation that can be skipped, hand guide, run history, deck view, and reduced motion
+- **Look and sound:** Theme based on the mascot, animated logo, and sound effects
+- **Version number:** Shown on the main menu and in Settings
+- **Deployment:** GitHub Pages, from the `release` branch

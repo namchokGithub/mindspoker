@@ -31,7 +31,7 @@ MindsPoker combines classic poker mechanics with roguelike progression, strategi
 - Zod
 - Vitest + Playwright
 - pnpm
-- GitHub Pages (deployment)
+- GitHub Pages (demo deployment)
 - PixiJS and dnd-kit (optional, not installed)
 
 ## Getting Started
@@ -45,7 +45,7 @@ pnpm dev
 
 ## Deployment
 
-The game is a static site on GitHub Pages: <https://namchokgithub.github.io/mindspoker/>
+The demo is a static site on GitHub Pages: <https://namchokgithub.github.io/mindspoker/>
 
 `.github/workflows/deploy.yml` runs linting and tests, then builds and deploys every push to `release`. It can also be started from the **Actions** tab. In the repository settings, **Pages > Source** must be **GitHub Actions**, and the `github-pages` environment must allow the `release` branch.
 
@@ -61,6 +61,8 @@ The game is a static site on GitHub Pages: <https://namchokgithub.github.io/mind
 ## Project Status
 
 Early Development, version 0.3.0-beta — a full six-round run is playable in Easy or Normal. After each round, players choose a modifier or a hand level and spend money in the shop, which also sells special cards and removes cards from the deck. A won run can continue in endless mode, where targets keep growing until the player loses. Four challenges change the rules of a run. Any run can be replayed from its seed. Runs, settings, the most rounds won, and completed challenges are saved in the browser. Scoring is animated with sound effects.
+
+Finished work is listed in [`CHANGELOG.md`](CHANGELOG.md), and remaining work in [`docs/game-core/IMPLEMENTATION_PLAN.md`](docs/game-core/IMPLEMENTATION_PLAN.md).
 
 ## License
 

@@ -1,6 +1,6 @@
 # Core Game Rules
 
-กติกาของ v1 Run เริ่มต้นไม่มี Modifier และได้รับ Modifier หรือ Hand Level เป็นรางวัลหลังชนะ Round แล้วซื้อเพิ่มใน Shop ได้ รวมถึงไพ่พิเศษที่เพิ่มเข้า Deck
+กติกาปัจจุบันของเกม Run เริ่มต้นไม่มี Modifier และได้รับ Modifier หรือ Hand Level เป็นรางวัลหลังชนะ Round แล้วซื้อเพิ่มใน Shop ได้ รวมถึงไพ่พิเศษที่เพิ่มเข้า Deck
 
 ## Deck Configuration
 

@@ -1,13 +1,13 @@
 # Engine Architecture
 
-เอกสารนี้กำหนดโครงสร้างโค้ดของ Engine v1 และการเชื่อมต่อกับแอป
+เอกสารนี้กำหนดโครงสร้างโค้ดของ Engine และการเชื่อมต่อกับแอป
 
 | เอกสาร                   | ใช้ตอบคำถาม                                 |
 | ------------------------ | ------------------------------------------ |
 | `CORE_GAME_RULES.md`     | เกมมีกติกาอย่างไร                             |
 | `ENGINE_REQUIREMENTS.md` | Engine ต้องทำอะไร และ Public Types มีรูปแบบใด |
 | `ENGINE_ARCHITECTURE.md` | โค้ดอยู่ที่ไหน ใครเรียกใคร และ State ไหลอย่างไร   |
-| `IMPLEMENTATION_PLAN.md` | ทำอะไรก่อนหลัง และตรวจว่าเสร็จอย่างไร           |
+| `IMPLEMENTATION_PLAN.md` | เหลืองานอะไร และควรทำอะไรก่อน                |
 
 ## Folder Structure
 
@@ -31,15 +31,15 @@ src/
     modifiers.ts        # ข้อมูล ชื่อ และคำอธิบายของ Modifier
     enhancements.ts     # ข้อมูล ชื่อ และคำอธิบายของไพ่พิเศษ
     game-config.ts      # Configuration ของ Run ปกติ
+    challenges.ts       # กติกาและเป้าของ Challenge
     modifiers.test.ts   # ทดสอบ Modifier ทีละใบและทีละคู่
   stores/
     game-store.ts       # เชื่อม Engine กับ React
   features/gameplay/
-    selection-store.ts  # ไพ่ที่เลือก (มีอยู่แล้ว)
+    selection-store.ts  # ไพ่ที่เลือก
 ```
 
 - เทสต์ที่ใช้ `src/content/` ต้องอยู่ใน `src/content/` เพราะ ESLint ห้าม `src/engine/` import จากภายนอก
-- Types ของไพ่ใน `card.ts` ปัจจุบันให้ย้ายไป `types.ts`
 
 ## Module Dependencies
 
@@ -260,7 +260,7 @@ interface ScoreOutcome {
 | ไพ่ที่เลือก และการเรียงไพ่ในมือ | `features/gameplay` | เป็นการแสดงผล ไม่มีผลต่อกติกา        |
 | ความคืบหน้าของ Animation   | Component           | ทิ้งได้ทุกเมื่อ                       |
 | Settings                 | `settings-store`    | ไม่เกี่ยวกับ Run                    |
-| สถิติ Round มากที่สุด       | `records-store`     | อยู่ข้าม Run                       |
+| สถิติ Round มากที่สุด และ Challenge ที่ผ่าน | `records-store`     | อยู่ข้าม Run                       |
 
 ```ts
 interface GameStore {
@@ -268,12 +268,12 @@ interface GameStore {
   actions: GameAction[]
   eventBatch: { id: number; events: GameEvent[] } | null
 
-  startRun: (replay?: { seed: string; config: GameConfig }) => void
+  startRun: (options?: { seed?: string; config: GameConfig }) => void
   dispatch: (action: GameAction) => ActionError | null
 }
 ```
 
-- `startRun` ของ Store สร้าง Run ID และ Seed ด้วย Browser API ใช้ Config ตามระดับความยากใน `settings-store` แล้วล้าง Action Log ถ้าส่ง `replay` มาให้ใช้ Seed และ Config นั้น
+- `startRun` ของ Store สร้าง Run ID และ Seed ด้วย Browser API ใช้ Config ตามระดับความยากใน `settings-store` แล้วล้าง Action Log ถ้าส่ง `options` มาให้ใช้ Config นั้น และใช้ Seed นั้นเมื่อระบุ
 - `dispatch` เรียก `applyAction` แล้วอัปเดต `game`, `actions` และ `eventBatch` พร้อมกันครั้งเดียว
 - เมื่อ Action ไม่สำเร็จ Store ไม่เปลี่ยน และคืน Error ให้ UI แสดงเหตุผล
 - Component อ่านด้วย Selector เฉพาะส่วนที่ใช้ และห้ามคำนวณคะแนนเอง ให้ใช้ `previewHand`

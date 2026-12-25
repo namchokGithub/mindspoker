@@ -58,7 +58,8 @@ Core Game Engine     Pure Functions (src/engine)
 | Run State   | Status, Current Round                                      |
 | Round State | Current Score, Plays Remaining, Discards Remaining         |
 | Card State  | Deck, Draw Pile, Hand, Played Pile, Discard Pile           |
-| Rewards     | Modifier ที่รอให้เลือก                                         |
+| Rewards     | รางวัลที่รอให้เลือก                                            |
+| Shop        | เงิน สินค้าที่ขาย และราคาครั้งถัดไป                               |
 | Modifiers   | รายการ `ModifierInstance` ตามลำดับซ้ายไปขวา                  |
 | RNG State   | State ปัจจุบันของแต่ละ Stream                                  |
 
@@ -328,7 +329,7 @@ interface Retrigger {
 - Effect เปลี่ยน Game State ได้ผ่าน Operation เท่านั้น
 - ห้ามเขียนเงื่อนไขเฉพาะ Modifier ID ใน Engine ถ้าจำเป็นต้องทำ แปลว่ายังขาด Operation
 
-ยังไม่รองรับใน v1 และให้เพิ่มเมื่อมีการ์ดที่ต้องใช้จริง: คัดลอก Modifier อื่น, Effect แบบสุ่ม และไพ่ที่เป็นได้ทุก Rank
+ยังไม่รองรับ และให้เพิ่มเมื่อมีการ์ดที่ต้องใช้จริง: คัดลอก Modifier อื่น, Effect แบบสุ่ม และไพ่ที่เป็นได้ทุก Rank
 
 ### Modifiers
 
