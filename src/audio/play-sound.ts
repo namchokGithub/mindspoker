@@ -12,7 +12,7 @@ export function playSound(name: SoundName, rate = 1) {
 
   let sound = loaded.get(name)
   if (!sound) {
-    sound = new Howl({ src: `/audio/${name}.wav`, volume: 0.5 })
+    sound = new Howl({ src: `${import.meta.env.BASE_URL}audio/${name}.wav`, volume: 0.5 })
     loaded.set(name, sound)
   }
   sound.rate(rate, sound.play())

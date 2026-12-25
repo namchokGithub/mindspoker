@@ -30,7 +30,7 @@ export function MainMenuPage() {
     <main className="flex min-h-dvh flex-col items-center justify-center gap-10 p-6">
       <div className="flex flex-col items-center gap-4">
         <img
-          src="/images/mindspoker-512x512.webp"
+          src={`${import.meta.env.BASE_URL}images/mindspoker-512x512.webp`}
           alt=""
           width={512}
           height={512}

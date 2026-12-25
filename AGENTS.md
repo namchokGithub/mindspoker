@@ -40,10 +40,10 @@ Installed (see `package.json` for versions):
 - **Build Tool:** Vite
 - **Linting & Formatting:** ESLint, Prettier
 - **Package Manager:** pnpm
+- **Deployment:** GitHub Pages through `.github/workflows/deploy.yml`. Every push to `main` deploys.
 
 Planned, not installed:
 
-- **Deployment:** Cloudflare Pages (settings are in `README.md`; not deployed yet)
 - **Optional:** PixiJS for advanced effects, dnd-kit for drag and drop
 
 Candidate game engine libraries are listed in `docs/requirement.md`.
@@ -92,7 +92,7 @@ docs/
   ui-ux-rules.md    # UI/UX rules and preliminary visual direction
 ```
 
-Use the `@/` alias for imports from `src/`.
+Use the `@/` alias for imports from `src/`. The site is served from a subfolder, so start URLs of files in `public/` with `import.meta.env.BASE_URL`.
 
 ## Architecture Rules
 
