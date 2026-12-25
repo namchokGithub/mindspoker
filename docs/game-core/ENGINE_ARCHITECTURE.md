@@ -21,6 +21,7 @@ src/
     rules.ts            # Active Rules และค่า Base ของ Poker Hand
     evaluate-hand.ts    # ตรวจสอบ Poker Hand และ Scoring Cards
     effects.ts          # Conditions, Amounts, Operations และ Retriggers
+    contract.ts         # เงื่อนไขของ Contract
     score.ts            # Scoring Pipeline และ Scoring Steps
     game.ts             # startRun, applyAction, previewHand, previewSacrifice
     replay.ts           # replayRun
@@ -31,6 +32,7 @@ src/
     modifiers.ts        # ข้อมูลของ Modifier
     enhancements.ts     # ข้อมูลของไพ่พิเศษ
     evolutions.ts       # ข้อมูลของเส้นทางวิวัฒนาการ
+    contracts.ts        # ข้อมูลของ Contract
     game-config.ts      # Configuration ของ Run ปกติ
     challenges.ts       # กติกาและเป้าของ Challenge
     modifiers.test.ts   # ทดสอบ Modifier ทีละใบและทีละคู่
@@ -54,7 +56,8 @@ app / features ──> stores/game-store ──> engine/index
 
 engine/index ──> replay, game, config, types
 replay ───────> game, types
-game ─────────> score, effects, rules, rng, card, config, types
+game ─────────> contract, score, effects, rules, rng, card, config, types
+contract ─────> rules, types
 score ────────> evaluate-hand, effects, rules, types
 effects, rules, evaluate-hand, rng, card, config ──> types
 ```
@@ -62,7 +65,7 @@ effects, rules, evaluate-hand, rng, card, config ──> types
 - ห้ามมี Circular Dependency และ `types.ts` ต้องไม่ import ไฟล์อื่น
 - โค้ดนอก Engine ต้อง import จาก `@/engine` เท่านั้น ห้ามเข้าถึงไฟล์ภายในโดยตรง ยกเว้นเทสต์ที่ใช้ `@/engine/testing`
 - Engine ห้าม import จาก `content`, `stores` หรือ UI โดยรับ Modifier ผ่าน `GameConfig`
-- `src/engine/index.ts` ส่งออก `startRun`, `applyAction`, `previewHand`, `previewSacrifice`, `replayRun`, `createDefaultConfig`, `getActiveRules`, `getHandBase`, `getRoundMoney`, `getTargetScore`, `ENGINE_VERSION` และ Types ที่แอปต้องใช้
+- `src/engine/index.ts` ส่งออก `startRun`, `applyAction`, `previewHand`, `previewSacrifice`, `replayRun`, `createDefaultConfig`, `getContractDefinition`, `getActiveRules`, `getHandBase`, `getRoundMoney`, `getTargetScore`, `ENGINE_VERSION` และ Types ที่แอปต้องใช้
 
 ### Internal Functions
 
@@ -91,6 +94,7 @@ Types ทั้งหมดอยู่ใน `types.ts` ส่วนที่�
 | Modifiers     | `ModifierDefinition`, `ModifierInstance`, `Effect`, `Condition`, `Amount`, `Operation`, `EffectSource` | Requirements: Modifier System              |
 | Special Cards | `EnhancementDefinition`, `ScoringOperationType`                                                        | Requirements: Special Cards                |
 | Evolution     | `EvolutionDefinition`, `SacrificePreview`                                                              | Requirements: Sacrifice and Evolution      |
+| Contracts     | `ContractDefinition`, `Contract`                                                                       | Requirements: Contracts                    |
 | Rules         | `GameRules`, `RuleChange`, `Retrigger`                                                                 | Requirements: Modifier System              |
 | Config/Replay | `GameConfig`, `ReplayRecord`                                                                           | Requirements: Configuration System, Replay |
 | Cards         | `Card`, `Rank`, `Suit`                                                                                 | โค้ดปัจจุบันใน `src/engine/`                   |
@@ -167,7 +171,9 @@ interface GameState {
   rewardOptions: Reward[] // รางวัลที่รอให้เลือก ว่างเมื่อไม่มี
   money: number
   shop: Shop | null // เปิดระหว่างเลือกรางวัลกับเริ่ม Round ถัดไป
-  rng: { shuffle: RngState; reward: RngState; shop: RngState }
+  contractOffers: string[] // Definition ID ที่รับได้
+  contract: Contract | null
+  rng: { shuffle: RngState; reward: RngState; shop: RngState; contract: RngState }
 }
 ```
 
@@ -211,6 +217,10 @@ type GameEvent =
   | { type: 'ITEM_BOUGHT'; reward: Reward; price: number }
   | { type: 'SHOP_REROLLED'; items: ShopItem[]; price: number }
   | { type: 'CARD_REMOVED'; card: Card; price: number }
+  | { type: 'CONTRACTS_OFFERED'; definitionIds: string[] }
+  | { type: 'CONTRACT_ACCEPTED'; definitionId: string; stake: number }
+  | { type: 'CONTRACT_COMPLETED'; definitionId: string; payout: number }
+  | { type: 'CONTRACT_FAILED'; definitionId: string; stake: number }
   | { type: 'RUN_WON' }
   | { type: 'RUN_CONTINUED' }
   | { type: 'RUN_LOST'; round: number; score: number }
@@ -228,6 +238,8 @@ type GameEvent =
 | Play แล้วแพ้        | `HAND_PLAYED`, ..., `RUN_LOST`                                                                     |
 | Sacrifice         | `HAND_SACRIFICED`, `CARDS_DRAWN`, ...                                                              |
 | Discard           | `CARDS_DISCARDED`, `CARDS_DRAWN`, ...                                                              |
+
+ผลของ Contract อยู่หลัง `ROUND_WON` และ Effect ของ Round ถ้าผิดเงื่อนไขก่อนจบ Round จะอยู่หลัง Event ของ Action นั้น ส่วน `CONTRACTS_OFFERED` อยู่ก่อน `SHOP_OPENED`
 
 เมื่อ `drawCards` ทำงาน ให้ส่ง `EFFECT_TRIGGERED` ก่อน `CARDS_DRAWN` ที่มี `reason: 'effect'` และถ้าไม่มีไพ่ให้จั่ว ไม่ต้องส่งทั้งสอง Event
 

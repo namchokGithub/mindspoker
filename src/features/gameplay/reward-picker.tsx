@@ -2,7 +2,8 @@ import { useRef, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
-import { getRoundMoney, type GameState } from '@/engine'
+import { getContract } from '@/content/contracts'
+import { getContractDefinition, getRoundMoney, type GameState } from '@/engine'
 import { describeReward } from '@/features/gameplay/describe-reward'
 import { useMessages } from '@/i18n/use-messages'
 import { formatNumber } from '@/lib/format-number'
@@ -21,6 +22,7 @@ interface RewardPickerProps {
 export function RewardPicker({ game, onChoose }: RewardPickerProps) {
   const t = useMessages()
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null)
+  const { config, contract } = game
   const headingRef = useRef<HTMLHeadingElement>(null)
 
   return (
@@ -45,6 +47,19 @@ export function RewardPicker({ game, onChoose }: RewardPickerProps) {
             {t.reward.summary(game.round, formatNumber(game.score))}
             {getRoundMoney(game) > 0 && ` ${t.reward.earned(getRoundMoney(game))}`}
           </DialogDescription>
+          {contract && (
+            <p
+              className={cn(
+                'text-sm font-semibold',
+                contract.status === 'completed' ? 'text-primary' : 'text-muted-foreground',
+              )}
+            >
+              {t.contractNames[getContract(contract.definitionId).id]}:{' '}
+              {contract.status === 'completed'
+                ? t.contract.completed(getContractDefinition(config, contract.definitionId).payout)
+                : t.contract.failed(getContractDefinition(config, contract.definitionId).stake)}
+            </p>
+          )}
         </div>
         <div className="grid w-full gap-2 sm:grid-cols-3">
           {game.rewardOptions.map((reward, index) => {

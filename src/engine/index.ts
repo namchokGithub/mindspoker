@@ -1,4 +1,5 @@
 export { createDefaultConfig } from './config'
+export { getContractDefinition } from './contract'
 export { applyAction, ENGINE_VERSION, previewHand, previewSacrifice, startRun } from './game'
 export { replayRun } from './replay'
 export { getActiveRules, getHandBase, getRoundMoney, getTargetScore } from './rules'

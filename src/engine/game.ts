@@ -1,5 +1,6 @@
 import { createDeck } from './card'
 import { validateConfig } from './config'
+import { getContractDefinition, isBroken, isConditionMet, isOfferable } from './contract'
 import { runEffects, type EffectContext } from './effects'
 import { createRngState, shuffle } from './rng'
 import { getActiveRules, getRoundMoney, getTargetScore } from './rules'
@@ -22,10 +23,10 @@ import type {
 } from './types'
 
 /** Increase when the shape of GameState changes. */
-const SCHEMA_VERSION = 9
+const SCHEMA_VERSION = 10
 
 /** Increase when the same input gives a different result. */
-export const ENGINE_VERSION = 9
+export const ENGINE_VERSION = 10
 
 interface PendingTrigger {
   trigger: EffectTrigger
@@ -101,6 +102,9 @@ function beginRound(turn: Turn, round: number) {
     round,
     score: 0,
     shop: null,
+    contractOffers: [],
+    // An accepted contract starts now. The result of an earlier one is no longer needed.
+    contract: state.contract?.status === 'active' ? state.contract : null,
     playsRemaining: config.playsPerRound,
     discardsRemaining: config.discardsPerRound,
     sacrificesRemaining: config.sacrificesPerRound,
@@ -120,6 +124,7 @@ function winRound(turn: Turn) {
   state.status = isFinalRound ? 'runWon' : 'roundWon'
   events.push({ type: 'ROUND_WON', round: state.round, score: state.score })
   runTriggers(turn, [{ trigger: 'roundEnded', context: {} }])
+  settleContract(turn)
   if (isFinalRound) events.push({ type: 'RUN_WON' })
   else prepareNextRound(turn)
 }
@@ -128,6 +133,58 @@ function prepareNextRound(turn: Turn) {
   earnMoney(turn)
   offerReward(turn)
   if (turn.state.rewardOptions.length === 0) openShop(turn)
+}
+
+function failContract({ state, events }: Turn) {
+  const { definitionId } = state.contract!
+  const { stake } = getContractDefinition(state.config, definitionId)
+  state.contract = { definitionId, status: 'failed' }
+  events.push({ type: 'CONTRACT_FAILED', definitionId, stake })
+}
+
+/** Fails the contract as soon as it cannot be completed, so the player knows at once. */
+function checkContract(turn: Turn) {
+  const { state } = turn
+  if (state.contract?.status !== 'active') return
+  if (isBroken(state, getContractDefinition(state.config, state.contract.definitionId))) {
+    failContract(turn)
+  }
+}
+
+/** Decides the contract when the round is won. */
+function settleContract(turn: Turn) {
+  const { state, events } = turn
+  if (state.contract?.status !== 'active') return
+  const { definitionId } = state.contract
+  const definition = getContractDefinition(state.config, definitionId)
+  if (!isConditionMet(state, definition)) {
+    failContract(turn)
+    return
+  }
+  state.contract = { definitionId, status: 'completed' }
+  state.money += definition.payout
+  events.push({ type: 'CONTRACT_COMPLETED', definitionId, payout: definition.payout })
+}
+
+function offerContracts({ state, events }: Turn) {
+  const { contractDefinitions, contractChoices, rounds } = state.config
+  // Money has no use after the last round.
+  if (contractChoices === 0 || state.round + 1 === rounds.length) return
+  const available = contractDefinitions.filter((item) => isOfferable(state.config, item))
+  const { items, rng } = shuffle(available, state.rng.contract)
+  const definitionIds = items.slice(0, contractChoices).map(({ id }) => id)
+  if (definitionIds.length === 0) return
+  state.contractOffers = definitionIds
+  state.rng = { ...state.rng, contract: rng }
+  events.push({ type: 'CONTRACTS_OFFERED', definitionIds: [...definitionIds] })
+}
+
+function acceptContract({ state, events }: Turn, definitionId: string) {
+  const { stake } = getContractDefinition(state.config, definitionId)
+  state.money -= stake
+  state.contract = { definitionId, status: 'active' }
+  state.contractOffers = []
+  events.push({ type: 'CONTRACT_ACCEPTED', definitionId, stake })
 }
 
 /** The final round now counts as any other won round, so it gives money, a reward, and a shop. */
@@ -185,7 +242,10 @@ function stockShop(state: GameState): ShopItem[] {
   return [...items, ...cardItems]
 }
 
-function openShop({ state, events }: Turn) {
+/** Everything the player can spend money on before the next round. */
+function openShop(turn: Turn) {
+  offerContracts(turn)
+  const { state, events } = turn
   const items = stockShop(state)
   if (items.length === 0) return
   const { rerollPrice, removalPrice } = state.config.shop
@@ -294,8 +354,12 @@ function playHand(turn: Turn, cardIds: string[]) {
     ...scoringEvents,
   )
 
-  if (state.score >= getTargetScore(state.config, state.round)) winRound(turn)
-  else if (state.playsRemaining === 0) loseRun(turn)
+  if (state.score >= getTargetScore(state.config, state.round)) {
+    winRound(turn)
+    return
+  }
+  checkContract(turn)
+  if (state.playsRemaining === 0) loseRun(turn)
   else refillHand(turn, [])
 }
 
@@ -305,6 +369,7 @@ function discardHand(turn: Turn, cardIds: string[]) {
   state.discardPile = [...state.discardPile, ...cardIds]
   state.discardsRemaining--
   events.push({ type: 'CARDS_DISCARDED', cardIds: [...cardIds] })
+  checkContract(turn)
   refillHand(turn, [{ trigger: 'cardsDiscarded', context: { cardCount: cardIds.length } }])
 }
 
@@ -330,6 +395,7 @@ function sacrificeHand(
     evolvedCardIds: [...evolvedCardIds],
     evolutionId,
   })
+  checkContract(turn)
   refillHand(turn, [])
 }
 
@@ -380,6 +446,12 @@ function findActionError(state: GameState, action: GameAction): ActionError | nu
       const item = state.shop.items[action.itemIndex]
       if (!item || item.sold) return 'INVALID_ITEM'
       return item.price > state.money ? 'NOT_ENOUGH_MONEY' : null
+    }
+
+    case 'acceptContract': {
+      if (!state.contractOffers.includes(action.definitionId)) return 'INVALID_CONTRACT'
+      const { stake } = getContractDefinition(state.config, action.definitionId)
+      return stake > state.money ? 'NOT_ENOUGH_MONEY' : null
     }
 
     case 'rerollShop':
@@ -467,10 +539,13 @@ export function startRun(options: { runId: string; seed: string; config: GameCon
       rewardOptions: [],
       money: 0,
       shop: null,
+      contractOffers: [],
+      contract: null,
       rng: {
         shuffle: createRngState(seed, 'shuffle'),
         reward: createRngState(seed, 'reward'),
         shop: createRngState(seed, 'shop'),
+        contract: createRngState(seed, 'contract'),
       },
     },
     events: [{ type: 'RUN_STARTED', runId, seed }],
@@ -509,6 +584,9 @@ export function applyAction(state: GameState, action: GameAction): ActionResult 
       break
     case 'removeCard':
       removeCard(turn, action.cardId)
+      break
+    case 'acceptContract':
+      acceptContract(turn, action.definitionId)
       break
     case 'continueRun':
       continueRun(turn)

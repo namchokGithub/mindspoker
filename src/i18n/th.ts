@@ -1,6 +1,6 @@
 import { en, type Messages } from '@/i18n/en'
 
-/** Names of poker hands, modifiers, special cards, and evolutions stay in English, as Thai players know them. */
+/** Names of poker hands, modifiers, special cards, evolutions, and contracts stay in English, as Thai players know them. */
 export const th: Messages = {
   version: (version) => `เวอร์ชัน ${version}`,
   backToMenu: 'กลับเมนูหลัก',
@@ -132,6 +132,17 @@ export const th: Messages = {
     withReason: (label, reason) => `${label} (${reason})`,
   },
 
+  contract: {
+    title: 'สัญญาเดิมพัน',
+    description: 'ไม่รับก็ได้ รับได้ 1 ใบสำหรับรอบถัดไป ถ้าผิดเงื่อนไขจะเสียเงินเดิมพัน',
+    terms: (stake, payout) => `วาง $${stake} ได้คืน $${payout}`,
+    accept: 'รับ',
+    acceptItem: (name, stake) => `รับ ${name} วาง $${stake}`,
+    wins: (payout) => `ได้คืน $${payout}`,
+    completed: (payout) => `สำเร็จ +$${payout}`,
+    failed: (stake) => `ผิดสัญญา เสีย $${stake}`,
+  },
+
   removeCard: {
     title: 'ลบไพ่',
     open: (price) => `ลบไพ่ 1 ใบ $${price}`,
@@ -162,7 +173,7 @@ export const th: Messages = {
   history: {
     button: 'ประวัติ',
     title: 'ประวัติเกมนี้',
-    description: 'ทุกครั้งที่เล่น สละไพ่ ทิ้งไพ่ รับรางวัล และซื้อของ เรียงจากล่าสุด',
+    description: 'ทุกครั้งที่เล่น สละไพ่ ทิ้งไพ่ รับรางวัล รับสัญญา และซื้อของ เรียงจากล่าสุด',
     round: (round) => `รอบ ${round}`,
     empty: 'ยังไม่ได้เล่น',
     discarded: 'ทิ้งไพ่',
@@ -171,6 +182,7 @@ export const th: Messages = {
     skipped: 'ข้าม',
     levelUp: (hand) => `${hand} เพิ่ม 1 เลเวล`,
     bought: (name, price) => `ซื้อราคา $${price}: ${name}`,
+    contractAccepted: (name, stake) => `รับสัญญา วาง $${stake}: ${name}`,
     newItems: (price) => `เปลี่ยนสินค้าในร้าน $${price}`,
     removed: (card, price) => `ลบไพ่ราคา $${price}: ${card}`,
   },
@@ -234,6 +246,16 @@ export const th: Messages = {
   evolutionDescriptions: {
     power: '+40 ชิปเมื่อได้คะแนน',
     resonance: 'ตัวคูณ ×1.75 เมื่อได้คะแนนพร้อมไพ่แต้มเดียวกันใบอื่น',
+  },
+
+  contractNames: en.contractNames,
+
+  contractRules: {
+    perfectionist: 'ชนะโดยไม่ทิ้งไพ่',
+    swift: 'ชนะโดยเล่นไม่เกิน 2 ครั้ง นับการสละไพ่ด้วย',
+    overkill: 'ชนะด้วยคะแนนอย่างน้อย 150% ของเป้า',
+    martyr: 'ชนะรอบที่สละไพ่',
+    'last-stand': 'ชนะด้วยการเล่นครั้งสุดท้าย',
   },
 
   modifierNames: en.modifierNames,

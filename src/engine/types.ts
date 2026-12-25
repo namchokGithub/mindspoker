@@ -136,6 +136,33 @@ export interface SacrificePreview {
   evolveCount: number
 }
 
+// Contracts
+
+/** Values of the current round. A sacrifice also uses a play. */
+export type ContractStat =
+  | 'playsUsed'
+  | 'playsLeft'
+  | 'discardsUsed'
+  | 'sacrificesUsed'
+  /** The score as a percentage of the target. */
+  | 'scorePercent'
+
+export interface ContractDefinition {
+  id: string
+  /** Paid when the contract is accepted. */
+  stake: number
+  /** Received when the contract is completed, including the stake. */
+  payout: number
+  /** Must be true when the round is won. */
+  condition: { stat: ContractStat; comparison: 'atLeast' | 'atMost'; value: number }
+}
+
+export interface Contract {
+  definitionId: string
+  /** An active contract belongs to the current round, or to the next one after a round is won. */
+  status: 'active' | 'completed' | 'failed'
+}
+
 // Rewards
 
 export type Reward =
@@ -216,6 +243,9 @@ export interface GameConfig {
   /** Number of cards that evolve when each hand is sacrificed. Zero means it cannot be sacrificed. */
   sacrificeEvolutions: Record<PokerHandType, number>
   evolutionDefinitions: EvolutionDefinition[]
+  contractDefinitions: ContractDefinition[]
+  /** Number of contracts offered before a round, except the first and the last. */
+  contractChoices: number
   maxEffectDrawsPerAction: number
 }
 
@@ -297,7 +327,11 @@ export interface GameState {
   money: number
   /** Open between the reward choice and the next round. */
   shop: Shop | null
-  rng: { shuffle: RngState; reward: RngState; shop: RngState }
+  /** Definition IDs that can be accepted for the next round. */
+  contractOffers: string[]
+  /** The accepted contract. It keeps its result until the next round starts. */
+  contract: Contract | null
+  rng: { shuffle: RngState; reward: RngState; shop: RngState; contract: RngState }
 }
 
 // Actions
@@ -320,6 +354,8 @@ export type GameAction =
   | { type: 'rerollShop' }
   /** Removes a card from the deck for the rest of the run. */
   | { type: 'removeCard'; cardId: string }
+  /** Pays the stake. Only one contract can be accepted for a round. */
+  | { type: 'acceptContract'; definitionId: string }
   | { type: 'nextRound' }
   /** Keeps playing after the run is won, until a round is lost. */
   | { type: 'continueRun' }
@@ -341,6 +377,7 @@ export type ActionError =
   | 'INVALID_REWARD'
   | 'REWARD_PENDING'
   | 'INVALID_ITEM'
+  | 'INVALID_CONTRACT'
   | 'NOT_ENOUGH_MONEY'
   | 'CARD_NOT_IN_DECK'
   | 'DECK_TOO_SMALL'
@@ -381,6 +418,10 @@ export type GameEvent =
   | { type: 'ITEM_BOUGHT'; reward: Reward; price: number }
   | { type: 'SHOP_REROLLED'; items: ShopItem[]; price: number }
   | { type: 'CARD_REMOVED'; card: Card; price: number }
+  | { type: 'CONTRACTS_OFFERED'; definitionIds: string[] }
+  | { type: 'CONTRACT_ACCEPTED'; definitionId: string; stake: number }
+  | { type: 'CONTRACT_COMPLETED'; definitionId: string; payout: number }
+  | { type: 'CONTRACT_FAILED'; definitionId: string; stake: number }
   | { type: 'RUN_WON' }
   | { type: 'RUN_CONTINUED' }
   | { type: 'RUN_LOST'; round: number; score: number }

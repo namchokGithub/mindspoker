@@ -116,6 +116,8 @@ export function createDefaultConfig(): GameConfig {
       royalStraightFlush: 3,
     },
     evolutionDefinitions: [],
+    contractDefinitions: [],
+    contractChoices: 0,
     maxEffectDrawsPerAction: 20,
   }
 }
@@ -185,6 +187,7 @@ export function validateConfig(config: GameConfig): void {
   assertInteger('playsPerRound', config.playsPerRound, 1)
   assertInteger('discardsPerRound', config.discardsPerRound, 0)
   assertInteger('sacrificesPerRound', config.sacrificesPerRound, 0)
+  assertInteger('contractChoices', config.contractChoices, 0)
   assertInteger('maxEffectDrawsPerAction', config.maxEffectDrawsPerAction, 0)
   assertInteger('rewardChoices', config.rewardChoices, 0)
   assertInteger('roundMoney', config.roundMoney, 0)
@@ -242,6 +245,16 @@ export function validateConfig(config: GameConfig): void {
       assertSupported(id, type, CARD_OPERATIONS)
       assertNonNegative(`${id}.${type}`, amount)
     }
+  }
+
+  const contractIds = config.contractDefinitions.map(({ id }) => id)
+  if (new Set(contractIds).size !== contractIds.length) {
+    throw new Error('Invalid config: contractDefinitions must not repeat an ID')
+  }
+  for (const { id, stake, payout, condition } of config.contractDefinitions) {
+    assertInteger(`${id}.stake`, stake, 1)
+    assertInteger(`${id}.payout`, payout, stake + 1)
+    assertInteger(`${id}.condition`, condition.value, 0)
   }
 
   const rewardModifierIds = config.rewardPool.flatMap((reward) =>

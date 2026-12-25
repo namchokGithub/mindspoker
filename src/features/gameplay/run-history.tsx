@@ -2,6 +2,7 @@ import { useMemo, type ReactNode } from 'react'
 
 import { getCardName } from '@/components/cards/card-name'
 import { MiniCards } from '@/components/cards/mini-cards'
+import { getContract } from '@/content/contracts'
 import { getEvolution } from '@/content/evolutions'
 import { getModifier } from '@/content/modifiers'
 import {
@@ -46,7 +47,10 @@ function getHistory({ runId, seed, config }: GameState, actions: GameAction[]): 
       event.type === 'REWARD_CHOSEN' ||
       event.type === 'ITEM_BOUGHT' ||
       event.type === 'SHOP_REROLLED' ||
-      event.type === 'CARD_REMOVED'
+      event.type === 'CARD_REMOVED' ||
+      event.type === 'CONTRACT_ACCEPTED' ||
+      event.type === 'CONTRACT_COMPLETED' ||
+      event.type === 'CONTRACT_FAILED'
     ) {
       current?.entries.push({ event, evolvedCardIds })
     }
@@ -64,6 +68,10 @@ function getRewardLabel(reward: Reward | null, t: Messages): string {
     case 'card':
       return getCardName(reward, t)
   }
+}
+
+function getContractName(definitionId: string, t: Messages): string {
+  return t.contractNames[getContract(definitionId).id]
 }
 
 interface RunHistoryProps {
@@ -139,6 +147,23 @@ export function RunHistory({ game, actions }: RunHistoryProps) {
         return <p className="text-muted-foreground">{t.history.newItems(event.price)}</p>
       case 'CARD_REMOVED':
         return <p>{t.history.removed(getCardName(event.card, t), event.price)}</p>
+      case 'CONTRACT_ACCEPTED':
+        return (
+          <p>{t.history.contractAccepted(getContractName(event.definitionId, t), event.stake)}</p>
+        )
+      case 'CONTRACT_COMPLETED':
+        return (
+          <p>
+            {getContractName(event.definitionId, t)}:{' '}
+            <span className="font-semibold text-primary">{t.contract.completed(event.payout)}</span>
+          </p>
+        )
+      case 'CONTRACT_FAILED':
+        return (
+          <p className="text-muted-foreground">
+            {getContractName(event.definitionId, t)}: {t.contract.failed(event.stake)}
+          </p>
+        )
       default:
         return null
     }

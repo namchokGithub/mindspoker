@@ -16,6 +16,7 @@ import {
   type GameEvent,
   type GameState,
 } from '@/engine'
+import { ContractPanel, ContractStatus } from '@/features/gameplay/contract-panel'
 import { DeckView } from '@/features/gameplay/deck-view'
 import { HandGuide } from '@/features/gameplay/hand-guide'
 import { InfoDialog } from '@/features/gameplay/info-dialog'
@@ -35,7 +36,12 @@ import { useGameStore } from '@/stores/game-store'
 
 const slideEvents: GameEvent['type'][] = ['CARDS_DRAWN', 'SHOP_REROLLED', 'CARD_REMOVED']
 
-const rewardEvents: GameEvent['type'][] = ['REWARD_CHOSEN', 'ITEM_BOUGHT', 'HAND_SACRIFICED']
+const rewardEvents: GameEvent['type'][] = [
+  'REWARD_CHOSEN',
+  'ITEM_BOUGHT',
+  'HAND_SACRIFICED',
+  'CONTRACT_ACCEPTED',
+]
 
 /** Long enough to ignore the second tap of a double tap. */
 const DOUBLE_TAP_MS = 400
@@ -166,6 +172,14 @@ function Game({ game }: { game: GameState }) {
 
   const preview = previewHand(game, selectedIds)
   const targetScore = getTargetScore(config, game.round)
+  // The result of a contract also waits for the animation. The line stays, so the hand never moves.
+  const isContractDecided = eventBatch?.events.some(
+    ({ type }) => type === 'CONTRACT_COMPLETED' || type === 'CONTRACT_FAILED',
+  )
+  const shownContract =
+    game.contract && isAnimating && isContractDecided
+      ? { ...game.contract, status: 'active' as const }
+      : game.contract
   // The score rises when the animation ends, although the game state is already final.
   const shownScore = isAnimating && played ? game.score - played.result.finalScore : game.score
   const stats = [
@@ -217,6 +231,8 @@ function Game({ game }: { game: GameState }) {
           <span className="font-semibold text-foreground tabular-nums">${game.money}</span>
         </span>
       </p>
+
+      {shownContract && <ContractStatus game={game} contract={shownContract} />}
 
       <PlayArea
         game={game}
@@ -322,7 +338,10 @@ function Game({ game }: { game: GameState }) {
           </div>
         </div>
       ) : status === 'roundWon' ? (
-        game.shop && <ShopPanel game={game} shop={game.shop} onAction={dispatchAfterReward} />
+        <>
+          <ContractPanel game={game} onAction={dispatchAfterReward} />
+          {game.shop && <ShopPanel game={game} shop={game.shop} onAction={dispatchAfterReward} />}
+        </>
       ) : (
         <div className="flex flex-wrap justify-center gap-2">
           <Button

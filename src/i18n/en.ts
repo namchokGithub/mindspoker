@@ -1,4 +1,5 @@
 import type { ChallengeId } from '@/content/challenges'
+import type { ContractId } from '@/content/contracts'
 import type { EnhancementId } from '@/content/enhancements'
 import type { EvolutionId } from '@/content/evolutions'
 import type { Difficulty } from '@/content/game-config'
@@ -153,6 +154,18 @@ export const en = {
       `${label} (${reason.charAt(0).toLowerCase()}${reason.slice(1)})`,
   },
 
+  contract: {
+    title: 'Contracts',
+    description: 'Optional. Accept 1 for the next round. Break the rule, and you lose the stake.',
+    terms: (stake: number, payout: number) => `Stake $${stake}, get back $${payout}`,
+    accept: 'Accept',
+    acceptItem: (name: string, stake: number) => `Accept ${name} for $${stake}`,
+    /** These three follow the name of a contract. */
+    wins: (payout: number) => `Pays $${payout}`,
+    completed: (payout: number) => `Completed, +$${payout}`,
+    failed: (stake: number) => `Broken, $${stake} lost`,
+  },
+
   removeCard: {
     title: 'Remove a card',
     open: (price: number) => `Remove a card for $${price}`,
@@ -185,7 +198,8 @@ export const en = {
   history: {
     button: 'History',
     title: 'Run history',
-    description: 'Every hand, sacrifice, discard, reward, and purchase in this run. Latest first.',
+    description:
+      'Every hand, sacrifice, discard, reward, contract, and purchase in this run. Latest first.',
     round: (round: number) => `Round ${round}`,
     empty: 'Nothing played yet.',
     discarded: 'Discarded',
@@ -194,6 +208,7 @@ export const en = {
     skipped: 'Skipped',
     levelUp: (hand: string) => `${hand}, 1 level up`,
     bought: (name: string, price: number) => `Bought for $${price}: ${name}`,
+    contractAccepted: (name: string, stake: number) => `Contract for $${stake}: ${name}`,
     newItems: (price: number) => `New shop items for $${price}`,
     removed: (card: string, price: number) => `Removed for $${price}: ${card}`,
   },
@@ -283,6 +298,23 @@ export const en = {
     power: '+40 chips when scored.',
     resonance: '×1.75 multiplier when scored with another card of the same rank.',
   } satisfies Record<EvolutionId, string>,
+
+  contractNames: {
+    perfectionist: 'The Perfectionist',
+    swift: 'The Swift',
+    overkill: 'Overkill',
+    martyr: 'The Martyr',
+    'last-stand': 'Last Stand',
+  } satisfies Record<ContractId, string>,
+
+  /** What the player must do while winning the round. */
+  contractRules: {
+    perfectionist: 'Win without discarding.',
+    swift: 'Win with 2 plays or fewer. A sacrifice counts.',
+    overkill: 'Win with at least 150% of the target.',
+    martyr: 'Win a round with a sacrifice.',
+    'last-stand': 'Win with your last play.',
+  } satisfies Record<ContractId, string>,
 
   modifierNames: {
     'heart-boost': 'Heart Boost',

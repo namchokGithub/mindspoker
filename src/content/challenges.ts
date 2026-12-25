@@ -26,7 +26,7 @@ export const challenges: Record<ChallengeId, Challenge> = {
   'no-shop': {
     targetScores: [250, 400, 650, 1150, 1950, 2850],
     // The default shop sells nothing, so it never opens.
-    changes: { roundMoney: 0, moneyPerPlayLeft: 0, shop },
+    changes: { roundMoney: 0, moneyPerPlayLeft: 0, contractChoices: 0, shop },
   },
   'two-suits': {
     targetScores: [550, 1000, 1650, 2750, 4400, 6600],

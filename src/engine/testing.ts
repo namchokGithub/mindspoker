@@ -67,6 +67,7 @@ export function expectInvariants(state: GameState) {
   expect(state.sacrificesRemaining).toBeGreaterThanOrEqual(0)
   expect(state.deck.every((card) => !(card.enhancementId && card.evolutionId))).toBe(true)
   expect(Number.isSafeInteger(state.money) && state.money >= 0).toBe(true)
+  expect(state.contractOffers.length === 0 || state.status === 'roundWon').toBe(true)
   expect(state.shop === null || state.status === 'roundWon').toBe(true)
   expect(Number.isSafeInteger(state.score) && state.score >= 0).toBe(true)
   expect(JSON.parse(JSON.stringify(state))).toEqual(state)
@@ -98,6 +99,12 @@ export function playCheckedRun(seed: string, config: GameConfig) {
         type: 'chooseReward',
         optionIndex: index < state.rewardOptions.length ? index : null,
       }
+    } else if (
+      state.contractOffers.length > 0 &&
+      choose(2) === 0 &&
+      applyAction(state, { type: 'acceptContract', definitionId: state.contractOffers[0] }).ok
+    ) {
+      action = { type: 'acceptContract', definitionId: state.contractOffers[0] }
     } else if (state.shop && choose(3) > 0) {
       const affordable: GameAction[] = state.shop.items.flatMap(({ price, sold }, itemIndex) =>
         sold || price > state.money ? [] : [{ type: 'buyItem', itemIndex }],

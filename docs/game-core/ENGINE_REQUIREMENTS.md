@@ -25,6 +25,7 @@
 | `rules.ts`         | คำนวณกฎที่มีผลจาก Configuration และ Modifiers           |
 | `evaluate-hand.ts` | ตรวจสอบ Poker Hand และ Scoring Cards                 |
 | `score.ts`         | คำนวณคะแนนและ Scoring Steps                          |
+| `contract.ts`      | ตรวจเงื่อนไขของ Contract                                |
 | `effects.ts`       | การทำงานของ Condition, Operation และ Retrigger       |
 | `replay.ts`        | เล่น Run ซ้ำจาก Replay Record                          |
 | `game.ts`          | Validation, Action, Events และความคืบหน้าของ Round/Run |
@@ -82,6 +83,7 @@ playing  --แพ้ Round--> runLost
 
 roundWon --chooseReward--> roundWon   [เมื่อมีรางวัลให้เลือก]
 roundWon --buyItem / rerollShop / removeCard--> roundWon   [เมื่อ Shop เปิดและเงินพอ]
+roundWon --acceptContract--> roundWon   [เมื่อมี Contract เสนอและเงินพอ]
 roundWon --nextRound--> playing       [เมื่อเลือกหรือข้ามรางวัลแล้ว]
 
 runWon   --continueRun--> roundWon    [เมื่อเปิด Endless]
@@ -108,6 +110,7 @@ type GameAction =
   | { type: 'buyItem'; itemIndex: number } // ลำดับใน shop.items
   | { type: 'rerollShop' }
   | { type: 'removeCard'; cardId: string }
+  | { type: 'acceptContract'; definitionId: string }
   | { type: 'nextRound' }
   | { type: 'continueRun' }
 
@@ -130,6 +133,7 @@ type ActionError =
   | 'INVALID_REWARD'
   | 'REWARD_PENDING'
   | 'INVALID_ITEM'
+  | 'INVALID_CONTRACT'
   | 'NOT_ENOUGH_MONEY'
   | 'CARD_NOT_IN_DECK'
   | 'DECK_TOO_SMALL'
@@ -289,6 +293,31 @@ interface SacrificePreview {
 - ไพ่ที่วิวัฒนาการไม่ออกจาก Hand ส่วนไพ่ที่เหลือไป Played Pile
 - `previewSacrifice` คืน `ActionError` เมื่อทำไม่ได้ และ Validation ของ `sacrificeHand` ใช้การตรวจเดียวกัน
 
+### Contracts
+
+```ts
+interface ContractDefinition {
+  id: string
+  stake: number
+  payout: number // รวมเงินเดิมพัน ต้องมากกว่า stake
+  condition: {
+    stat: 'playsUsed' | 'playsLeft' | 'discardsUsed' | 'sacrificesUsed' | 'scorePercent'
+    comparison: 'atLeast' | 'atMost'
+    value: number
+  }
+}
+
+interface Contract {
+  definitionId: string
+  status: 'active' | 'completed' | 'failed'
+}
+```
+
+- ข้อมูลของแต่ละ Contract อยู่ใน `src/content/contracts.ts` ลำดับในไฟล์มีผลต่อการสุ่ม จึงให้เพิ่มแบบใหม่ต่อท้าย
+- เงื่อนไขคำนวณจาก Game State จึงไม่เก็บตัวนับเพิ่ม
+- ตัดสินเมื่อชนะ Round และ `failed` ทันทีเมื่อเงื่อนไขกลับมาเป็นจริงไม่ได้แล้ว
+- ผลอยู่ใน State จนเริ่ม Round ถัดไปหรือรับ Contract ใหม่
+
 ### Rule Changes
 
 ```ts
@@ -387,6 +416,10 @@ Modifier 12 ใบอยู่ใน `src/content/modifiers.ts` ซึ่งเ�
 | `ITEM_BOUGHT`          | ซื้อของ พร้อมราคาที่จ่าย                                                  |
 | `SHOP_REROLLED`        | เปลี่ยนสินค้า พร้อมราคาที่จ่าย                                              |
 | `CARD_REMOVED`         | ลบไพ่ออกจาก Deck พร้อมข้อมูลไพ่และราคาที่จ่าย                              |
+| `CONTRACTS_OFFERED`    | เสนอ Contract สำหรับ Round ถัดไป                                       |
+| `CONTRACT_ACCEPTED`    | รับ Contract พร้อมเงินเดิมพัน                                           |
+| `CONTRACT_COMPLETED`   | ทำสำเร็จ พร้อมเงินที่ได้                                                 |
+| `CONTRACT_FAILED`      | ผิดเงื่อนไข พร้อมเงินที่เสีย                                               |
 | `RUN_WON`              | ชนะ Run ส่งต่อจาก `ROUND_WON`                                        |
 | `RUN_CONTINUED`        | เล่นต่อใน Endless หลังชนะ Run                                         |
 | `RUN_LOST`             | แพ้ Round ซึ่งทำให้จบ Run                                              |
@@ -401,7 +434,7 @@ Modifier 12 ใบอยู่ใน `src/content/modifiers.ts` ซึ่งเ�
 - ใช้อัลกอริทึม `sfc32` ที่เขียนไว้ใน Engine และแปลง Seed ด้วย `cyrb128` เพื่อให้ผลไม่เปลี่ยนตามเวอร์ชันของ Library
 - Shuffle ด้วย Fisher–Yates โดยเริ่มจากลำดับไพ่ใน Deck เสมอ
 - แยก Stream ตามการใช้งาน เช่น `shuffle` โดยสร้างจาก Seed กับชื่อ Stream เพื่อไม่ให้ Random Events ใหม่เปลี่ยนลำดับไพ่
-- มี Stream `shuffle` สำหรับไพ่, `reward` สำหรับรางวัล และ `shop` สำหรับสินค้า การซื้อของจึงไม่เปลี่ยนไพ่หรือรางวัลที่สุ่มได้
+- มี Stream `shuffle` สำหรับไพ่, `reward` สำหรับรางวัล, `shop` สำหรับสินค้า และ `contract` สำหรับ Contract การซื้อของจึงไม่เปลี่ยนไพ่หรือรางวัลที่สุ่มได้
 
 ## Replay
 
@@ -463,6 +496,8 @@ interface GameConfig {
   sacrificesPerRound: number // 0 คือปิด
   sacrificeEvolutions: Record<PokerHandType, number> // จำนวนไพ่ที่วิวัฒนาการของแต่ละมือ
   evolutionDefinitions: EvolutionDefinition[]
+  contractDefinitions: ContractDefinition[]
+  contractChoices: number // จำนวนที่เสนอ, 0 คือปิด
   maxEffectDrawsPerAction: number
 }
 ```

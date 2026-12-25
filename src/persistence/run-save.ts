@@ -1,5 +1,6 @@
 import * as z from 'zod/mini'
 
+import { contracts } from '@/content/contracts'
 import { enhancements } from '@/content/enhancements'
 import { evolutions } from '@/content/evolutions'
 import { modifiers } from '@/content/modifiers'
@@ -25,6 +26,7 @@ const actionSchema: z.ZodMiniType<GameAction> = z.discriminatedUnion('type', [
   z.object({ type: z.literal('buyItem'), itemIndex: z.number() }),
   z.object({ type: z.literal('rerollShop') }),
   z.object({ type: z.literal('removeCard'), cardId: z.string() }),
+  z.object({ type: z.literal('acceptContract'), definitionId: z.string() }),
   z.object({ type: z.literal('nextRound') }),
   z.object({ type: z.literal('continueRun') }),
 ])
@@ -53,11 +55,17 @@ export function restoreRun(value: unknown): { game: GameState; actions: GameActi
 
   try {
     const { state } = replayRun(save.data)
-    const { modifierDefinitions, enhancementDefinitions, evolutionDefinitions } = state.config
+    const {
+      modifierDefinitions,
+      enhancementDefinitions,
+      evolutionDefinitions,
+      contractDefinitions,
+    } = state.config
     const hasUnknownContent =
       modifierDefinitions.some(({ id }) => !modifiers.some((item) => item.id === id)) ||
       enhancementDefinitions.some(({ id }) => !enhancements.some((item) => item.id === id)) ||
-      evolutionDefinitions.some(({ id }) => !evolutions.some((item) => item.id === id))
+      evolutionDefinitions.some(({ id }) => !evolutions.some((item) => item.id === id)) ||
+      contractDefinitions.some(({ id }) => !contracts.some((item) => item.id === id))
     return hasUnknownContent ? null : { game: state, actions: save.data.actions }
   } catch {
     return null

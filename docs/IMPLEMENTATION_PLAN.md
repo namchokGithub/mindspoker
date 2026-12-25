@@ -4,12 +4,10 @@
 
 ## Unique Mechanic
 
-แนวคิดอยู่ใน `docs/unique-mechanic.md` แกนของเกมคือ Sacrifice + Card Evolution และเน้นความลุ้น เรียงตามสิ่งที่ต้องมีก่อน
+แนวคิดอยู่ใน `docs/unique-mechanic.md` แกนของเกมคือ Sacrifice + Card Evolution และเน้นความลุ้น เรียงตามสิ่งที่ต้องมีก่อน งานที่ 1 (Sacrifice + Evolution) และ 2 (Poker Contracts) เสร็จแล้ว ดู `CHANGELOG.md`
 
 | #   | งาน                          | ต้องมีก่อน     | รายละเอียด                                                          |
 | --- | ---------------------------- | ---------- | ----------------------------------------------------------------- |
-| 1   | Sacrifice + Evolution 2 เส้นทาง | -          | รอลองเล่นจริง ดูด้านล่าง                                                 |
-| 2   | Poker Contracts              | 1          | วางเงินเดิมพันก่อนเริ่ม Round เช่น วาง $3 ชนะโดยไม่ Discard ได้คืน $7       |
 | 3   | Evolution เพิ่มเส้นทาง          | 1          | เพิ่ม Effect ต่อไพ่ตอน Discard และตอนถือจนจบ Round                      |
 | 4   | Profile                      | -          | เก็บของข้อ 5–8 และย้ายสถิติเดิมเข้า Profile แรก                          |
 | 5   | Class                        | 1, 2, 4    | เริ่มจาก Wanderer, Gambler (Contracts) และ Alchemist (Evolution)     |
@@ -17,19 +15,13 @@
 | 7   | Relics 3 Slots               | 1, 4, 5, 6 | แตะทุกระบบและกระทบสมดุลมากที่สุด                                       |
 | 8   | Main Quest และ Story         | 6          | เนื้อหา คิดธีมคู่ขนานได้                                                |
 
-- หลังข้อ 1 และ 2 ให้ลองเล่นจริงก่อน ถ้าไม่ลุ้น ให้แก้แกนก่อนทำข้อ 3
+- Sacrifice ลองเล่นจริงแล้ว ลุ้นดี
 - ยังไม่ทำ Opponent โดยใช้ Target Score เป็นคู่ต่อสู้เดียว จึงยังไม่มี Quest ที่ต้องเอาชนะ Opponent
 - ยังไม่ทำ Race เพราะยังไม่มีผลต่อการเล่น
 
-### งานที่ 1: Sacrifice + Evolution
+### Poker Contracts
 
-กติกาและผลจำลองอยู่ใน `CORE_GAME_RULES.md`
-
-- [x] Engine และ unit test
-- [x] จำลองด้วยบอท และจูน Resonance จาก ×1.5 เป็น ×1.75
-- [x] UI, ประวัติ และข้อความทุกภาษา
-- [x] ปรับ Target Score ของ Normal และ Challenge
-- [ ] ลองเล่นจริง
+ทำเสร็จแล้ว กติกาและผลจำลองอยู่ใน `CORE_GAME_RULES.md` เหลือลองเล่นจริงก่อนทำข้อ 3
 
 ## Next
 

@@ -1,3 +1,4 @@
+import { contracts } from '@/content/contracts'
 import { enhancements } from '@/content/enhancements'
 import { evolutions } from '@/content/evolutions'
 import { modifiers } from '@/content/modifiers'
@@ -70,6 +71,13 @@ export function createGameConfig(difficulty: Difficulty = 'easy'): GameConfig {
       anySuit,
     })),
     sacrificesPerRound: 1,
+    contractDefinitions: contracts.map(({ id, stake, payout, condition }) => ({
+      id,
+      stake,
+      payout,
+      condition,
+    })),
+    contractChoices: 2,
     evolutionDefinitions: evolutions.map(({ id, operations, needsMatchingRank }) => ({
       id,
       operations,
