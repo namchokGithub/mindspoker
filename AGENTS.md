@@ -17,8 +17,11 @@ Shared instructions for AI coding agents working in this repository, regardless 
 - **Planned Core Features:** Poker-based scoring, strategic deckbuilding, special cards and modifiers, card synergies and combinations, roguelike progression, seeded random generation, local saves, and interactive card animations.
 - **Overview:** `README.md`
 - **Requirements:** `docs/requirement.md`
+- **Game Rules:** `docs/game-core/CORE_GAME_RULES.md`
+- **Engine Requirements:** `docs/game-core/ENGINE_REQUIREMENTS.md`
+- **Engine Architecture:** `docs/game-core/ENGINE_ARCHITECTURE.md`
 - **UI/UX Rules:** `docs/ui-ux-rules.md`
-- **Plan:** Not yet written.
+- **Plan:** `docs/game-core/IMPLEMENTATION_PLAN.md`
 
 ## Tech Stack
 
@@ -78,6 +81,7 @@ src/
   lib/              # Shared utilities
 public/images/      # Mascot artwork and favicon, served from /images/
 docs/
+  game-core/        # Game rules, engine requirements, architecture, and implementation plan
   requirement.md    # Product requirements and technology notes
   ui-ux-rules.md    # UI/UX rules and preliminary visual direction
 ```

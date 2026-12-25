@@ -1,0 +1,179 @@
+# Core Game Rules
+
+กติกาของ v1 รองรับ Modifier ในระดับกติกา แต่ Run เริ่มต้นยังไม่มี Modifier และยังไม่มี Shop หรือ Card Upgrade
+
+## Deck Configuration
+
+- Standard Deck จำนวน 52 ใบ
+- 4 Suits: Spades, Hearts, Diamonds, Clubs
+- 13 Ranks: 2–10, J, Q, K, A
+- ไพ่แต่ละใบมี Unique Instance ID
+- Deck มีไพ่ Rank และ Suit เดียวกันได้หลายใบ โดยแยกแต่ละใบด้วย Instance ID
+
+## Starting Configuration
+
+| Parameter              | Default |
+| ---------------------- | ------- |
+| Deck Size              | 52      |
+| Hand Size              | 8       |
+| Minimum Selected Cards | 1       |
+| Maximum Selected Cards | 5       |
+| Plays per Round        | 4       |
+| Discards per Round     | 4       |
+
+## Card Value
+
+| Rank    | Chips    |
+| ------- | -------- |
+| 2–10    | ตาม Rank |
+| J, Q, K | 10       |
+| A       | 11       |
+
+## Poker Hand Rules
+
+เรียงจากอันดับต่ำไปสูง
+
+| Poker Hand           | Chips | Multiplier | Scoring Cards       |
+| -------------------- | ----- | ---------- | ------------------- |
+| High Card            | 5     | 1          | ไพ่ Rank สูงสุด 1 ใบ   |
+| Pair                 | 10    | 2          | ไพ่คู่ 2 ใบ            |
+| Two Pair             | 20    | 2          | ไพ่ทั้งสองคู่ 4 ใบ       |
+| Three of a Kind      | 30    | 3          | ไพ่ตอง 3 ใบ          |
+| Straight             | 30    | 4          | ทั้ง 5 ใบ             |
+| Flush                | 35    | 4          | ทั้ง 5 ใบ             |
+| Full House           | 40    | 4          | ทั้ง 5 ใบ             |
+| Four of a Kind       | 60    | 7          | ไพ่ Rank เดียวกัน 4 ใบ |
+| Straight Flush       | 100   | 8          | ทั้ง 5 ใบ             |
+| Royal Straight Flush | 120   | 8          | ทั้ง 5 ใบ             |
+
+### Evaluation Rules
+
+- ใช้ Poker Hand อันดับสูงสุดที่ตรงกับไพ่ที่เลือกเสมอ
+- ตามค่าเริ่มต้น Straight, Flush และ Straight Flush ต้องใช้ไพ่ 5 ใบ แต่ Rule Changes ลดจำนวนนี้ได้
+- Full House และ Royal Straight Flush ต้องใช้ไพ่ครบ 5 ใบเสมอ
+- A ใช้เป็นไพ่ต่ำสุดใน A-2-3-4-5 หรือสูงสุดใน 10-J-Q-K-A ได้ โดยมีค่า 11 Chips ทั้งสองกรณี
+- Straight ต่อวนไม่ได้ เช่น Q-K-A-2-3 ไม่นับเป็น Straight
+- Straight ต้องมี Rank ต่อเนื่องที่ไม่ซ้ำกันครบตามจำนวนที่กำหนด และ Full House ต้องมี 2 Rank ที่ต่างกัน
+- ไพ่ Rank เดียวกัน 5 ใบนับเป็น Four of a Kind โดย 4 ใบแรกตามลำดับที่เลือกเป็น Scoring Cards
+- Royal Straight Flush คือ 10-J-Q-K-A ที่มี Suit เดียวกัน
+- ไพ่ที่เลือกแต่ไม่ได้เป็น Scoring Card จะไม่ให้คะแนน แต่ถือว่าเล่นไปแล้ว
+
+## Scoring Rules
+
+- เมื่อไม่มี Modifier: Final Score = (Base Chips + Card Chips) × Multiplier
+- Card Chips คือผลรวม Chips ของ Scoring Cards เท่านั้น
+- เมื่อมี Modifier ให้คำนวณตาม Scoring Order
+- คะแนนสะสมภายใน Round
+- Reset คะแนนเมื่อเริ่ม Round ใหม่ คะแนนส่วนเกินไม่ยกไป Round ถัดไป
+
+ตัวอย่าง: เล่น K, K, 7 ได้ Pair = (10 + 10 + 10) × 2 = 60
+
+### Retrigger
+
+- Retrigger ทำให้ Scoring Card หนึ่งใบถูกคิดซ้ำ โดยเพิ่ม Chips ของไพ่และใช้ Effect `cardScored` ทั้งหมดอีกครั้ง
+- ก่อนคิดไพ่แต่ละใบ ให้รวมจำนวน Retrigger จาก Modifier ทุกใบ แล้วคิดไพ่นั้น 1 + จำนวน Retrigger รอบ
+- รอบที่คิดซ้ำสร้าง Retrigger เพิ่มไม่ได้
+- คิดไพ่ใบเดิมครบทุกรอบก่อน จึงไปไพ่ใบถัดไป
+
+### Scoring Order
+
+1. เริ่มจาก Base Chips และ Multiplier ของ Poker Hand
+2. คิด Scoring Cards ทีละใบตามลำดับที่เลือก และคิดซ้ำตาม Retrigger แต่ละรอบเพิ่ม Chips ของไพ่ก่อน แล้วใช้ Effect `cardScored` ของ Modifier จากซ้ายไปขวา
+3. ใช้ Effect `handScored` ของ Modifier จากซ้ายไปขวา
+4. Final Score = Chips × Multiplier แล้วปัดเศษลง
+
+ลำดับมีผลต่อคะแนน เช่น เริ่มจาก Multiplier 4: `+4` แล้ว `×2` ได้ 16 แต่ `×2` แล้ว `+4` ได้ 12
+
+## Modifier Rules
+
+- Modifier มีผลจนจบ Run และทำงานจากซ้ายไปขวาเสมอ
+- ผู้เล่นเรียงลำดับ Modifier ได้ระหว่างเล่น Round และหลังชนะ Round
+- มี Modifier ชนิดเดียวกันได้หลายใบ แต่ละใบทำงานและเก็บ Counter แยกกัน
+
+| Trigger          | ทำงานเมื่อ                                             |
+| ---------------- | ---------------------------------------------------- |
+| `cardsDrawn`     | จั่วไพ่อย่างน้อย 1 ใบ รวมถึงไพ่เริ่ม Round และไพ่ที่จั่วจาก Effect |
+| `cardScored`     | คิดคะแนน Scoring Card แต่ละใบ                          |
+| `handScored`     | คิด Scoring Cards ครบทุกใบแล้ว                          |
+| `cardsDiscarded` | ทิ้งไพ่และจั่วไพ่ทดแทนแล้ว                                  |
+| `roundEnded`     | รู้ผล Round แล้ว ทั้งชนะและแพ้ โดยเปลี่ยนผลแพ้ชนะไม่ได้         |
+
+- ไพ่ที่จั่วจาก Effect ทำให้ไพ่ในมือเกิน Hand Size ได้ และไม่ต้องทิ้งส่วนเกิน
+- การจั่วทดแทนครั้งถัดไปจะจั่วเฉพาะเมื่อไพ่ในมือน้อยกว่า Hand Size
+- Effect จั่วไพ่ได้ไม่เกิน 20 ครั้งต่อ Action เพื่อป้องกันการวนไม่รู้จบ
+
+### Rule Changes
+
+Modifier เปลี่ยนกฎต่อไปนี้ได้ตลอดเวลาที่อยู่ใน Run
+
+| Rule                   | Default | การเปลี่ยน                   |
+| ---------------------- | ------- | -------------------------- |
+| Hand Size              | 8       | เพิ่มจำนวน                   |
+| Flush Size             | 5       | กำหนดค่าใหม่ 3–5 ใบ          |
+| Straight Size          | 5       | กำหนดค่าใหม่ 3–5 ใบ          |
+| All Played Cards Score | ไม่ใช่    | ไพ่ที่เล่นทุกใบเป็น Scoring Card |
+
+- เริ่มจากค่าเริ่มต้น แล้วใช้ Rule Changes ของ Modifier จากซ้ายไปขวา ถ้ากำหนดค่ากฎเดียวกันหลายครั้ง ค่าทางขวาสุดมีผล
+- Hand Size ที่เพิ่มขึ้นมีผลเมื่อจั่วไพ่ครั้งถัดไป
+
+เมื่อ Flush Size หรือ Straight Size น้อยกว่า 5
+
+- Scoring Cards ของ Flush คือไพ่ทุกใบใน Suit นั้น
+- Scoring Cards ของ Straight คือไพ่ต่อเนื่องชุดที่ยาวที่สุด ถ้ายาวเท่ากันให้ใช้ชุดที่ Rank สูงกว่า และถ้ามี Rank ซ้ำให้ใช้ใบที่เลือกก่อน
+- Straight Flush ต้องเป็นไพ่ชุดเดียวที่ต่อเนื่องและ Suit เดียวกัน โดยมีจำนวนถึงทั้ง Flush Size และ Straight Size
+
+## Play & Discard Rules
+
+- เลือกไพ่ได้ 1–5 ใบ
+- Play ใช้จำนวน Plays 1 ครั้ง
+- Discard ใช้จำนวน Discards 1 ครั้ง และไม่ได้คะแนน
+- หลัง Play หรือ Discard ถ้า Round ยังไม่จบ ให้จั่วไพ่จนเต็ม Hand Size หรือจน Draw Pile หมด
+- ไม่จั่วไพ่เพิ่มเมื่อ Round จบแล้ว
+- ไพ่ที่เล่นหรือทิ้งแล้วจะไม่ถูกจั่วซ้ำภายใน Round เดียวกัน
+
+## Card Lifecycle
+
+```text
+Deck --(Shuffle)--> Draw Pile --(Draw)--> Hand
+Hand --(Play)-----> Played Pile
+Hand --(Discard)--> Discard Pile
+```
+
+เมื่อเริ่ม Round ใหม่ ให้นำไพ่ทั้งหมดใน Deck ปัจจุบันกลับมาสับใหม่
+
+## Round Rules
+
+- แต่ละ Round มี Target Score
+- Reset Plays และ Discards เมื่อเริ่ม Round ใหม่
+
+ตรวจผลหลังทุก Play ตามลำดับนี้
+
+1. ชนะเมื่อคะแนนสะสมมากกว่าหรือเท่ากับ Target Score รวมถึงกรณีที่เป็น Play สุดท้าย
+2. แพ้เมื่อ Plays หมด
+3. ถ้ายังไม่จบ ให้จั่วไพ่และใช้ Effect ที่เกี่ยวข้องจนครบ แล้วแพ้หากไม่มีไพ่เหลือในมือ
+
+หลัง Discard ให้จั่วไพ่และใช้ Effect ที่เกี่ยวข้องจนครบ แล้วแพ้หากไม่มีไพ่เหลือในมือ กรณีไพ่หมดไม่เกิดกับค่าเริ่มต้นที่ไม่มี Modifier เพราะใช้ไพ่ไม่เกิน 48 ใบต่อ Round แต่ต้องรองรับ Effect ที่จั่วไพ่เพิ่มและ Deck ที่เล็กลง
+
+## Run Progression
+
+| Round | Target Score | อัตราชนะโดยประมาณ |
+| ----- | ------------ | ---------------- |
+| 1     | 300          | 99.9%            |
+| 2     | 400          | 99%              |
+| 3     | 500          | 97%              |
+| 4     | 600          | 93%              |
+| 5     | 700          | 86%              |
+| 6     | 800          | 75%              |
+
+- ชนะทุก Round = Run Victory
+- แพ้หนึ่ง Round = Game Over
+
+อัตราชนะมาจากการจำลอง Round ละ 3,000 ครั้งด้วยบอทแบบ Heuristic คิดเป็นโอกาสชนะทั้ง Run ประมาณ 58% ใช้เป็นจุดเริ่มต้นเท่านั้น และต้องปรับจากการเล่นจริง
+
+เป้าหมายชุดนี้คำนวณจาก Run ที่ไม่มี Modifier เมื่อให้ผู้เล่นได้รับ Modifier ให้ปรับเป้าหมายใหม่ โดยชุดเดิม 300, 500, 800, 1,200, 1,800, 2,500 เป็นจุดเริ่มต้นได้ ชุดนี้แทบชนะไม่ได้เมื่อไม่มี Modifier
+
+## Randomization Rules
+
+- ใช้ Seeded Random Number Generator
+- ใช้ Seed สำหรับการ Shuffle และ Random Events
+- Engine Version, Config, Seed และลำดับ Action เดียวกันต้องให้ผลลัพธ์เหมือนกัน
