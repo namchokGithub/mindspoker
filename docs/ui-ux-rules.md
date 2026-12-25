@@ -19,7 +19,7 @@ Rules for all MindsPoker screens and components. The visual direction describes 
 ## Layout
 
 - Support widths from 320px without horizontal page scrolling.
-- Keep Score, Target, Hands, and Discards visible throughout gameplay.
+- Keep Score, Target, Hands, and Discards visible throughout gameplay, except behind an open dialog.
 - On mobile, place the hand and primary actions in the lower half of the screen.
 
 ## Animation

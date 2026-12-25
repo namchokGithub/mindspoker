@@ -59,7 +59,7 @@ effects, rules, evaluate-hand, rng, card, config ──> types
 - ห้ามมี Circular Dependency และ `types.ts` ต้องไม่ import ไฟล์อื่น
 - โค้ดนอก Engine ต้อง import จาก `@/engine` เท่านั้น ห้ามเข้าถึงไฟล์ภายในโดยตรง ยกเว้นเทสต์ที่ใช้ `@/engine/testing`
 - Engine ห้าม import จาก `content`, `stores` หรือ UI โดยรับ Modifier ผ่าน `GameConfig`
-- `src/engine/index.ts` ส่งออก `startRun`, `applyAction`, `previewHand`, `replayRun`, `createDefaultConfig`, `getHandBase`, `ENGINE_VERSION` และ Types ที่แอปต้องใช้
+- `src/engine/index.ts` ส่งออก `startRun`, `applyAction`, `previewHand`, `replayRun`, `createDefaultConfig`, `getActiveRules`, `getHandBase`, `ENGINE_VERSION` และ Types ที่แอปต้องใช้
 
 ### Internal Functions
 
@@ -229,7 +229,7 @@ interface ScoreOutcome {
 | State                    | เจ้าของ              | เหตุผล                           |
 | ------------------------ | ------------------- | ------------------------------- |
 | Game State               | `game-store`        | มาจาก Engine และใช้หลายหน้าจอ     |
-| Action Log               | `game-store`        | ใช้สร้าง `ReplayRecord`           |
+| Action Log               | `game-store`        | ใช้สร้าง `ReplayRecord` และประวัติการเล่นด้วย `replayRun` |
 | Event Batch ล่าสุด         | `game-store`        | ให้ Animation และ Audio ใช้แสดงผล |
 | ไพ่ที่เลือก และการเรียงไพ่ในมือ | `features/gameplay` | เป็นการแสดงผล ไม่มีผลต่อกติกา        |
 | ความคืบหน้าของ Animation   | Component           | ทิ้งได้ทุกเมื่อ                       |

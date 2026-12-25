@@ -6,10 +6,12 @@ import type { Card } from '@/engine'
 interface CardHandProps {
   cards: Card[]
   selectedIds: string[]
+  /** The number of cards that can be selected. */
+  limit: number
   onSelect: (id: string) => void
 }
 
-export function CardHand({ cards, selectedIds, onSelect }: CardHandProps) {
+export function CardHand({ cards, selectedIds, limit, onSelect }: CardHandProps) {
   return (
     // The narrow width gives rows of four on mobile, so cards never overlap.
     <div
@@ -27,7 +29,12 @@ export function CardHand({ cards, selectedIds, onSelect }: CardHandProps) {
             exit={{ opacity: 0, y: -48, pointerEvents: 'none' }}
             transition={{ duration: 0.25, ease: 'easeOut' }}
           >
-            <PlayingCard card={card} selected={selectedIds.includes(card.id)} onSelect={onSelect} />
+            <PlayingCard
+              card={card}
+              selected={selectedIds.includes(card.id)}
+              unavailable={selectedIds.length >= limit && !selectedIds.includes(card.id)}
+              onSelect={onSelect}
+            />
           </motion.div>
         ))}
       </AnimatePresence>

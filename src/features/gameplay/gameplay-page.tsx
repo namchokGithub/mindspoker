@@ -1,3 +1,4 @@
+import { BookOpen, History } from 'lucide-react'
 import { useReducedMotionConfig } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 
@@ -6,10 +7,13 @@ import { playSound } from '@/audio/play-sound'
 import { CardHand } from '@/components/cards/card-hand'
 import { Button } from '@/components/ui/button'
 import { applyAction, previewHand, type Card, type GameConfig, type GameState } from '@/engine'
+import { HandGuide } from '@/features/gameplay/hand-guide'
+import { InfoDialog } from '@/features/gameplay/info-dialog'
 import { getErrorMessage } from '@/features/gameplay/labels'
 import { ModifierBar } from '@/features/gameplay/modifier-bar'
 import { PlayArea } from '@/features/gameplay/play-area'
 import { RewardPicker } from '@/features/gameplay/reward-picker'
+import { RunHistory } from '@/features/gameplay/run-history'
 import { useSelectionStore } from '@/features/gameplay/selection-store'
 import { useScoreSequence } from '@/features/gameplay/use-score-sequence'
 import { useGameStore } from '@/stores/game-store'
@@ -45,6 +49,7 @@ function Game({ game }: { game: GameState }) {
   const [sortKey, setSortKey] = useState<SortKey>('rank')
   const { selectedIds, toggle, clear } = useSelectionStore()
   const eventBatch = useGameStore((state) => state.eventBatch)
+  const actions = useGameStore((state) => state.actions)
   const dispatch = useGameStore((state) => state.dispatch)
   const startRun = useGameStore((state) => state.startRun)
 
@@ -85,8 +90,9 @@ function Game({ game }: { game: GameState }) {
   }
   const select = (id: string) => {
     skip()
-    playSound('select')
-    toggle(id)
+    const before = useSelectionStore.getState().selectedIds
+    toggle(id, config.maxSelectedCards)
+    if (useSelectionStore.getState().selectedIds !== before) playSound('select')
   }
   const restart = (replay?: { seed: string; config: GameConfig }) => {
     clear()
@@ -114,6 +120,33 @@ function Game({ game }: { game: GameState }) {
         ))}
       </dl>
 
+      <div className="-my-2 flex items-center justify-between gap-2">
+        <p className="text-sm text-muted-foreground">
+          Cards drawn{' '}
+          <span className="font-semibold text-foreground tabular-nums">
+            {game.deck.length - game.drawPile.length}/{game.deck.length}
+          </span>
+        </p>
+        <div className="flex gap-2">
+          <InfoDialog
+            label="Guide"
+            icon={BookOpen}
+            title="Poker hands"
+            description="Strongest first. The base score is chips × multiplier. Scoring cards add their chips."
+          >
+            <HandGuide game={game} />
+          </InfoDialog>
+          <InfoDialog
+            label="History"
+            icon={History}
+            title="Run history"
+            description="Every hand, discard, and reward in this run. Latest first."
+          >
+            <RunHistory game={game} actions={actions} />
+          </InfoDialog>
+        </div>
+      </div>
+
       <PlayArea
         game={game}
         preview={previewHand(game, selectedIds)}
@@ -132,6 +165,7 @@ function Game({ game }: { game: GameState }) {
         <CardHand
           cards={getSortedHand(game, sortKey)}
           selectedIds={selectedIds}
+          limit={config.maxSelectedCards}
           onSelect={select}
         />
       )}
@@ -144,7 +178,8 @@ function Game({ game }: { game: GameState }) {
       ) : isPlaying ? (
         <div className="flex flex-col items-center gap-2">
           <p aria-live="polite" className="min-h-5 text-center text-sm text-muted-foreground">
-            {selectedIds.length} selected.{' '}
+            {selectedIds.length} selected
+            {selectedIds.length === config.maxSelectedCards && ', the maximum'}.{' '}
             {error && <span id="action-hint">{getErrorMessage(error, config)}</span>}
           </p>
           <div className="grid w-full max-w-md grid-cols-2 gap-2 sm:grid-cols-4">
