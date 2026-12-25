@@ -21,6 +21,7 @@
     "cn": "^0.5.2",
     "dexie": "^4.4.7",
     "howler": "^2.2.4",
+    "lottie-web": "5.13.0",
     "lucide-react": "^1.96.0",
     "motion": "^15.0.3",
     "radix-ui": "^1.9.1",

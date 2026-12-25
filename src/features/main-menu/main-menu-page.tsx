@@ -5,6 +5,7 @@ import { Link, useNavigate } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { difficulties, type Difficulty } from '@/content/game-config'
 import { applyAction } from '@/engine'
+import { AnimatedLogo } from '@/features/main-menu/animated-logo'
 import { useGameStore } from '@/stores/game-store'
 import { useRecordsStore } from '@/stores/records-store'
 import { useSettingsStore } from '@/stores/settings-store'
@@ -38,13 +39,7 @@ export function MainMenuPage() {
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center gap-10 p-6">
       <div className="flex flex-col items-center gap-4">
-        <img
-          src={`${import.meta.env.BASE_URL}images/mindspoker-512x512.webp`}
-          alt=""
-          width={512}
-          height={512}
-          className="size-40 sm:size-56"
-        />
+        <AnimatedLogo className="size-40 sm:size-56" />
         <h1 className="text-4xl font-bold text-primary sm:text-6xl">MindsPoker</h1>
       </div>
 
