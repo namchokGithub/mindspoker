@@ -13,10 +13,18 @@ const handTypes: LeveledHandType[] = [
   'straightFlush',
 ]
 
-/** The configuration of a normal run. */
-export function createGameConfig(): GameConfig {
+export type Difficulty = 'easy' | 'normal'
+
+export const difficulties: Record<Difficulty, { name: string; targetScores: number[] }> = {
+  easy: { name: 'Easy', targetScores: [200, 300, 400, 550, 750, 1000] },
+  normal: { name: 'Normal', targetScores: [300, 400, 500, 800, 1100, 1500] },
+}
+
+/** The configuration of a run started from the menu. */
+export function createGameConfig(difficulty: Difficulty = 'easy'): GameConfig {
   return {
     ...createDefaultConfig(),
+    rounds: difficulties[difficulty].targetScores.map((targetScore) => ({ targetScore })),
     modifierDefinitions: modifiers.map(({ id, ruleChanges, retriggers, effects }) => ({
       id,
       ruleChanges,

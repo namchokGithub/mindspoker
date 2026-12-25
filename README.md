@@ -64,7 +64,7 @@ The game is a static site for Cloudflare Pages. It is not deployed yet. Connect 
 
 ## Project Status
 
-Early Development — a full six-round run is playable. Players choose a modifier or a hand level after each round, and any run can be replayed from its seed. Runs and settings are saved in the browser. Scoring is animated with sound effects. The shop is a placeholder, and special cards are not implemented.
+Early Development — a full six-round run is playable in Easy or Normal. Players choose a modifier or a hand level after each round, and any run can be replayed from its seed. Runs and settings are saved in the browser. Scoring is animated with sound effects. The shop is a placeholder, and special cards are not implemented.
 
 ## License
 

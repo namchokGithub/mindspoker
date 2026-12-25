@@ -241,12 +241,12 @@ interface GameStore {
   actions: GameAction[]
   eventBatch: { id: number; events: GameEvent[] } | null
 
-  startRun: (seed?: string) => void
+  startRun: (replay?: { seed: string; config: GameConfig }) => void
   dispatch: (action: GameAction) => ActionError | null
 }
 ```
 
-- `startRun` ของ Store สร้าง Run ID และ Seed (เมื่อไม่ได้ส่งมา) ด้วย Browser API แล้วล้าง Action Log
+- `startRun` ของ Store สร้าง Run ID และ Seed ด้วย Browser API ใช้ Config ตามระดับความยากใน `settings-store` แล้วล้าง Action Log ถ้าส่ง `replay` มาให้ใช้ Seed และ Config นั้น
 - `dispatch` เรียก `applyAction` แล้วอัปเดต `game`, `actions` และ `eventBatch` พร้อมกันครั้งเดียว
 - เมื่อ Action ไม่สำเร็จ Store ไม่เปลี่ยน และคืน Error ให้ UI แสดงเหตุผล
 - Component อ่านด้วย Selector เฉพาะส่วนที่ใช้ และห้ามคำนวณคะแนนเอง ให้ใช้ `previewHand`

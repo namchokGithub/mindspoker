@@ -6,9 +6,11 @@ import {
   startRun,
   type ActionError,
   type GameAction,
+  type GameConfig,
   type GameEvent,
   type GameState,
 } from '@/engine'
+import { useSettingsStore } from '@/stores/settings-store'
 
 interface GameStore {
   game: GameState | null
@@ -16,7 +18,8 @@ interface GameStore {
   actions: GameAction[]
   /** Events of the latest change, for display only. */
   eventBatch: { id: number; events: GameEvent[] } | null
-  startRun: (seed?: string) => void
+  /** Starts a new random run, or the given seed and configuration again. */
+  startRun: (replay?: { seed: string; config: GameConfig }) => void
   dispatch: (action: GameAction) => ActionError | null
 }
 
@@ -34,11 +37,11 @@ export const useGameStore = create<GameStore>()((set, get) => {
     actions: [],
     eventBatch: null,
 
-    startRun: (seed = createRandomId()) => {
+    startRun: (replay) => {
       const { state, events } = startRun({
         runId: createRandomId(),
-        seed,
-        config: createGameConfig(),
+        seed: replay?.seed ?? createRandomId(),
+        config: replay?.config ?? createGameConfig(useSettingsStore.getState().difficulty),
       })
       set({ game: state, actions: [], eventBatch: nextBatch(events) })
     },

@@ -3,16 +3,19 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 
 import { Button } from '@/components/ui/button'
+import { difficulties, type Difficulty } from '@/content/game-config'
 import { useGameStore } from '@/stores/game-store'
+import { useSettingsStore } from '@/stores/settings-store'
 
 export function MainMenuPage() {
   const navigate = useNavigate()
   const game = useGameStore((state) => state.game)
   const startRun = useGameStore((state) => state.startRun)
-  const [isConfirming, setIsConfirming] = useState(false)
+  const [isChoosing, setIsChoosing] = useState(false)
 
   const canContinue = game?.status === 'playing' || game?.status === 'roundWon'
-  const startNewRun = () => {
+  const startNewRun = (difficulty: Difficulty) => {
+    useSettingsStore.getState().update({ difficulty })
     startRun()
     void navigate('/play')
   }
@@ -30,26 +33,32 @@ export function MainMenuPage() {
         <h1 className="text-4xl font-bold text-primary sm:text-6xl">MindsPoker</h1>
       </div>
 
-      {isConfirming ? (
+      {isChoosing ? (
         <div
           role="group"
-          aria-labelledby="confirm-text"
+          aria-labelledby="difficulty-text"
           className="flex w-full max-w-xs flex-col gap-3"
         >
-          <p id="confirm-text" className="text-center">
-            Start a new run? Your current run will be lost.
+          <p id="difficulty-text" className="text-center">
+            Choose a difficulty.{canContinue && ' Your current run will be lost.'}
           </p>
-          <Button
-            autoFocus
-            variant="outline"
-            className="h-12"
-            onClick={() => setIsConfirming(false)}
-          >
-            Keep current run
+          {/* First, so a double tap on New run cannot replace the current run. */}
+          <Button autoFocus variant="outline" className="h-12" onClick={() => setIsChoosing(false)}>
+            {canContinue ? 'Keep current run' : 'Back'}
           </Button>
-          <Button variant="secondary" className="h-12" onClick={startNewRun}>
-            Start new run
-          </Button>
+          {Object.entries(difficulties).map(([id, { name, targetScores }]) => (
+            <Button
+              key={id}
+              variant="secondary"
+              className="h-14 flex-col gap-0"
+              onClick={() => startNewRun(id as Difficulty)}
+            >
+              <span className="text-base">{name}</span>
+              <span className="text-xs">
+                Targets {targetScores[0]} to {targetScores.at(-1)!.toLocaleString()}
+              </span>
+            </Button>
+          ))}
         </div>
       ) : (
         <nav aria-label="Main menu" className="flex w-full max-w-xs flex-col gap-3">
@@ -64,7 +73,7 @@ export function MainMenuPage() {
           <Button
             variant={canContinue ? 'outline' : 'default'}
             className="h-12 text-base"
-            onClick={() => (canContinue ? setIsConfirming(true) : startNewRun())}
+            onClick={() => setIsChoosing(true)}
           >
             {canContinue ? <RotateCcw /> : <Play />}
             New run

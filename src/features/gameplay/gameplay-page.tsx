@@ -5,7 +5,7 @@ import { PageLayout } from '@/app/page-layout'
 import { playSound } from '@/audio/play-sound'
 import { CardHand } from '@/components/cards/card-hand'
 import { Button } from '@/components/ui/button'
-import { applyAction, previewHand, type Card, type GameState } from '@/engine'
+import { applyAction, previewHand, type Card, type GameConfig, type GameState } from '@/engine'
 import { getErrorMessage } from '@/features/gameplay/labels'
 import { ModifierBar } from '@/features/gameplay/modifier-bar'
 import { PlayArea } from '@/features/gameplay/play-area'
@@ -88,9 +88,9 @@ function Game({ game }: { game: GameState }) {
     playSound('select')
     toggle(id)
   }
-  const restart = (seed?: string) => {
+  const restart = (replay?: { seed: string; config: GameConfig }) => {
     clear()
-    startRun(seed)
+    startRun(replay)
   }
 
   // The score rises when the animation ends, although the game state is already final.
@@ -193,7 +193,7 @@ function Game({ game }: { game: GameState }) {
               <Button autoFocus className="h-11 px-6" onClick={() => restart()}>
                 New run
               </Button>
-              <Button variant="outline" className="h-11 px-6" onClick={() => restart(game.seed)}>
+              <Button variant="outline" className="h-11 px-6" onClick={() => restart(game)}>
                 Replay same seed
               </Button>
             </>
