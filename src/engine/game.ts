@@ -3,7 +3,7 @@ import { validateConfig } from './config'
 import { runEffects, type EffectContext } from './effects'
 import { createRngState, shuffle } from './rng'
 import { getActiveRules, getRoundMoney, getTargetScore } from './rules'
-import { scoreHand } from './score'
+import { evaluateSacrifice, scoreHand } from './score'
 import type {
   ActionError,
   ActionResult,
@@ -16,15 +16,16 @@ import type {
   ModifierInstance,
   Reward,
   RngState,
+  SacrificePreview,
   ScoringResult,
   ShopItem,
 } from './types'
 
 /** Increase when the shape of GameState changes. */
-const SCHEMA_VERSION = 8
+const SCHEMA_VERSION = 9
 
 /** Increase when the same input gives a different result. */
-export const ENGINE_VERSION = 8
+export const ENGINE_VERSION = 9
 
 interface PendingTrigger {
   trigger: EffectTrigger
@@ -102,6 +103,7 @@ function beginRound(turn: Turn, round: number) {
     shop: null,
     playsRemaining: config.playsPerRound,
     discardsRemaining: config.discardsPerRound,
+    sacrificesRemaining: config.sacrificesPerRound,
     drawPile: items,
     hand: [],
     playedPile: [],
@@ -306,9 +308,53 @@ function discardHand(turn: Turn, cardIds: string[]) {
   refillHand(turn, [{ trigger: 'cardsDiscarded', context: { cardCount: cardIds.length } }])
 }
 
+function sacrificeHand(
+  turn: Turn,
+  { cardIds, evolvedCardIds, evolutionId }: Extract<GameAction, { type: 'sacrificeHand' }>,
+) {
+  const { state, events } = turn
+  const { handType } = evaluateSacrifice(state, cardIds)
+  const spentCardIds = cardIds.filter((id) => !evolvedCardIds.includes(id))
+
+  state.deck = state.deck.map((card) =>
+    evolvedCardIds.includes(card.id) ? { ...card, evolutionId } : card,
+  )
+  state.hand = state.hand.filter((id) => !spentCardIds.includes(id))
+  state.playedPile = [...state.playedPile, ...spentCardIds]
+  state.playsRemaining--
+  state.sacrificesRemaining--
+  events.push({
+    type: 'HAND_SACRIFICED',
+    cardIds: [...cardIds],
+    handType,
+    evolvedCardIds: [...evolvedCardIds],
+    evolutionId,
+  })
+  refillHand(turn, [])
+}
+
 function reorderModifiers({ state, events }: Turn, modifierIds: string[]) {
   state.modifiers = modifierIds.map((id) => state.modifiers.find((item) => item.id === id)!)
   events.push({ type: 'MODIFIERS_REORDERED', modifierIds: [...modifierIds] })
+}
+
+function findSelectionError(state: GameState, cardIds: string[]): ActionError | null {
+  const { minSelectedCards, maxSelectedCards } = state.config
+  if (cardIds.length < minSelectedCards || cardIds.length > maxSelectedCards) {
+    return 'INVALID_CARD_COUNT'
+  }
+  if (new Set(cardIds).size !== cardIds.length) return 'DUPLICATE_CARD'
+  return cardIds.every((id) => state.hand.includes(id)) ? null : 'CARD_NOT_IN_HAND'
+}
+
+/** Checks everything except the choice of cards and evolution. */
+function findSacrificeError(state: GameState, cardIds: string[]): ActionError | null {
+  if (state.status !== 'playing') return 'INVALID_STATUS'
+  if (state.sacrificesRemaining <= 0) return 'NO_SACRIFICES_REMAINING'
+  if (state.playsRemaining <= 1) return 'LAST_PLAY'
+  const error = findSelectionError(state, cardIds)
+  if (error) return error
+  return evaluateSacrifice(state, cardIds).evolveCount > 0 ? null : 'HAND_CANNOT_EVOLVE'
 }
 
 function findActionError(state: GameState, action: GameAction): ActionError | null {
@@ -358,17 +404,25 @@ function findActionError(state: GameState, action: GameAction): ActionError | nu
     case 'playHand':
     case 'discardHand': {
       const { cardIds } = action
-      const { minSelectedCards, maxSelectedCards } = state.config
       if (state.status !== 'playing') return 'INVALID_STATUS'
       if (action.type === 'playHand' && state.playsRemaining <= 0) return 'NO_PLAYS_REMAINING'
       if (action.type === 'discardHand' && state.discardsRemaining <= 0) {
         return 'NO_DISCARDS_REMAINING'
       }
-      if (cardIds.length < minSelectedCards || cardIds.length > maxSelectedCards) {
-        return 'INVALID_CARD_COUNT'
-      }
-      if (new Set(cardIds).size !== cardIds.length) return 'DUPLICATE_CARD'
-      return cardIds.every((id) => state.hand.includes(id)) ? null : 'CARD_NOT_IN_HAND'
+      return findSelectionError(state, cardIds)
+    }
+
+    case 'sacrificeHand': {
+      const { cardIds, evolvedCardIds, evolutionId } = action
+      const error = findSacrificeError(state, cardIds)
+      if (error) return error
+      const { eligibleCardIds, evolveCount } = evaluateSacrifice(state, cardIds)
+      const isValid =
+        state.config.evolutionDefinitions.some(({ id }) => id === evolutionId) &&
+        evolvedCardIds.length === evolveCount &&
+        new Set(evolvedCardIds).size === evolveCount &&
+        evolvedCardIds.every((id) => eligibleCardIds.includes(id))
+      return isValid ? null : 'INVALID_EVOLUTION'
     }
   }
 }
@@ -391,6 +445,7 @@ export function startRun(options: { runId: string; seed: string; config: GameCon
       score: 0,
       playsRemaining: 0,
       discardsRemaining: 0,
+      sacrificesRemaining: 0,
       deck: createDeck(config),
       nextCardIndex: config.deck.length,
       drawPile: [],
@@ -437,6 +492,9 @@ export function applyAction(state: GameState, action: GameAction): ActionResult 
     case 'discardHand':
       discardHand(turn, action.cardIds)
       break
+    case 'sacrificeHand':
+      sacrificeHand(turn, action)
+      break
     case 'reorderModifiers':
       reorderModifiers(turn, action.modifierIds)
       break
@@ -465,4 +523,12 @@ export function applyAction(state: GameState, action: GameAction): ActionResult 
 export function previewHand(state: GameState, cardIds: string[]): ScoringResult | null {
   if (findActionError(state, { type: 'playHand', cardIds })) return null
   return scoreHand(state, cardIds).result
+}
+
+/** Returns what a sacrifice of these cards allows, or the reason it is not possible. */
+export function previewSacrifice(
+  state: GameState,
+  cardIds: string[],
+): SacrificePreview | ActionError {
+  return findSacrificeError(state, cardIds) ?? evaluateSacrifice(state, cardIds)
 }

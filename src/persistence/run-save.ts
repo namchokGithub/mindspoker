@@ -1,6 +1,7 @@
 import * as z from 'zod/mini'
 
 import { enhancements } from '@/content/enhancements'
+import { evolutions } from '@/content/evolutions'
 import { modifiers } from '@/content/modifiers'
 import {
   ENGINE_VERSION,
@@ -13,6 +14,12 @@ import {
 const actionSchema: z.ZodMiniType<GameAction> = z.discriminatedUnion('type', [
   z.object({ type: z.literal('playHand'), cardIds: z.array(z.string()) }),
   z.object({ type: z.literal('discardHand'), cardIds: z.array(z.string()) }),
+  z.object({
+    type: z.literal('sacrificeHand'),
+    cardIds: z.array(z.string()),
+    evolvedCardIds: z.array(z.string()),
+    evolutionId: z.string(),
+  }),
   z.object({ type: z.literal('reorderModifiers'), modifierIds: z.array(z.string()) }),
   z.object({ type: z.literal('chooseReward'), optionIndex: z.nullable(z.number()) }),
   z.object({ type: z.literal('buyItem'), itemIndex: z.number() }),
@@ -46,10 +53,11 @@ export function restoreRun(value: unknown): { game: GameState; actions: GameActi
 
   try {
     const { state } = replayRun(save.data)
-    const { modifierDefinitions, enhancementDefinitions } = state.config
+    const { modifierDefinitions, enhancementDefinitions, evolutionDefinitions } = state.config
     const hasUnknownContent =
       modifierDefinitions.some(({ id }) => !modifiers.some((item) => item.id === id)) ||
-      enhancementDefinitions.some(({ id }) => !enhancements.some((item) => item.id === id))
+      enhancementDefinitions.some(({ id }) => !enhancements.some((item) => item.id === id)) ||
+      evolutionDefinitions.some(({ id }) => !evolutions.some((item) => item.id === id))
     return hasUnknownContent ? null : { game: state, actions: save.data.actions }
   } catch {
     return null

@@ -11,6 +11,8 @@ export interface Card {
   suit: Suit
   /** Only present on special cards. */
   enhancementId?: string
+  /** Only present on evolved cards. A card never has both this and an enhancement. */
+  evolutionId?: string
 }
 
 // Poker hands
@@ -100,7 +102,7 @@ export interface ModifierInstance {
 
 export type EffectSource =
   | { type: 'modifier'; modifierId: string }
-  /** A special card that affects its own score. */
+  /** A special or evolved card that affects its own score. */
   | { type: 'card'; cardId: string }
 
 // Special cards
@@ -113,6 +115,25 @@ export interface EnhancementDefinition {
   retriggers: number
   /** Counts as every suit at once, for hands and for the conditions of modifiers. */
   anySuit: boolean
+}
+
+// Sacrifice and evolution
+
+export interface EvolutionDefinition {
+  id: string
+  /** Run each time the card scores, before the effects of modifiers. */
+  operations: { type: ScoringOperationType; amount: number }[]
+  /** Only works when another scoring card has the same rank. */
+  needsMatchingRank: boolean
+}
+
+/** What a sacrifice of the selected cards would do. */
+export interface SacrificePreview {
+  handType: PokerHandType
+  /** Scoring cards that are not special and have not evolved, in selection order. */
+  eligibleCardIds: string[]
+  /** The exact number of eligible cards that must evolve. */
+  evolveCount: number
 }
 
 // Rewards
@@ -190,6 +211,11 @@ export interface GameConfig {
     /** Cards can only be removed while the deck has more cards than this. */
     minDeckSize: number
   }
+  /** Zero turns sacrifices off. */
+  sacrificesPerRound: number
+  /** Number of cards that evolve when each hand is sacrificed. Zero means it cannot be sacrificed. */
+  sacrificeEvolutions: Record<PokerHandType, number>
+  evolutionDefinitions: EvolutionDefinition[]
   maxEffectDrawsPerAction: number
 }
 
@@ -252,6 +278,7 @@ export interface GameState {
   score: number
   playsRemaining: number
   discardsRemaining: number
+  sacrificesRemaining: number
 
   deck: Card[]
   /** Gives the ID of the next new card, so the ID of a removed card is never used again. */
@@ -278,6 +305,13 @@ export interface GameState {
 export type GameAction =
   | { type: 'playHand'; cardIds: string[] }
   | { type: 'discardHand'; cardIds: string[] }
+  /** Uses a play to evolve cards instead of scoring. The evolved cards stay in the hand. */
+  | {
+      type: 'sacrificeHand'
+      cardIds: string[]
+      evolvedCardIds: string[]
+      evolutionId: string
+    }
   | { type: 'reorderModifiers'; modifierIds: string[] }
   /** An index in rewardOptions. Null skips the reward. */
   | { type: 'chooseReward'; optionIndex: number | null }
@@ -297,6 +331,12 @@ export type ActionError =
   | 'CARD_NOT_IN_HAND'
   | 'NO_PLAYS_REMAINING'
   | 'NO_DISCARDS_REMAINING'
+  | 'NO_SACRIFICES_REMAINING'
+  /** The last play of a round must score. */
+  | 'LAST_PLAY'
+  /** The hand type gives no evolution, or every scoring card is special or evolved. */
+  | 'HAND_CANNOT_EVOLVE'
+  | 'INVALID_EVOLUTION'
   | 'INVALID_MODIFIER_ORDER'
   | 'INVALID_REWARD'
   | 'REWARD_PENDING'
@@ -316,6 +356,13 @@ export type GameEvent =
   | { type: 'CARDS_DRAWN'; cardIds: string[]; reason: 'roundStart' | 'refill' | 'effect' }
   | { type: 'HAND_PLAYED'; cardIds: string[]; result: ScoringResult; roundScore: number }
   | { type: 'CARDS_DISCARDED'; cardIds: string[] }
+  | {
+      type: 'HAND_SACRIFICED'
+      cardIds: string[]
+      handType: PokerHandType
+      evolvedCardIds: string[]
+      evolutionId: string
+    }
   | { type: 'MODIFIERS_REORDERED'; modifierIds: string[] }
   | {
       type: 'EFFECT_TRIGGERED'

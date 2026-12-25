@@ -2,7 +2,7 @@
 import { expect } from 'vitest'
 
 import { createDefaultConfig } from './config'
-import { applyAction, ENGINE_VERSION, previewHand, startRun } from './game'
+import { applyAction, ENGINE_VERSION, previewHand, previewSacrifice, startRun } from './game'
 import { replayRun } from './replay'
 import type { Card, GameAction, GameConfig, GameEvent, GameState, Rank, Suit } from './types'
 
@@ -64,6 +64,8 @@ export function expectInvariants(state: GameState) {
   expect(new Set(state.modifiers.map(({ id }) => id)).size).toBe(state.modifiers.length)
   expect(state.playsRemaining).toBeGreaterThanOrEqual(0)
   expect(state.discardsRemaining).toBeGreaterThanOrEqual(0)
+  expect(state.sacrificesRemaining).toBeGreaterThanOrEqual(0)
+  expect(state.deck.every((card) => !(card.enhancementId && card.evolutionId))).toBe(true)
   expect(Number.isSafeInteger(state.money) && state.money >= 0).toBe(true)
   expect(state.shop === null || state.status === 'roundWon').toBe(true)
   expect(Number.isSafeInteger(state.score) && state.score >= 0).toBe(true)
@@ -112,6 +114,16 @@ export function playCheckedRun(seed: string, config: GameConfig) {
       const cardIds = Array.from({ length: count }, () => pool.splice(choose(pool.length), 1)[0])
       const isDiscard = state.discardsRemaining > 0 && choose(2) === 0
       action = { type: isDiscard ? 'discardHand' : 'playHand', cardIds }
+      const sacrifice = previewSacrifice(state, cardIds)
+      if (typeof sacrifice === 'object') {
+        const evolutions = config.evolutionDefinitions
+        action = {
+          type: 'sacrificeHand',
+          cardIds,
+          evolvedCardIds: sacrifice.eligibleCardIds.slice(0, sacrifice.evolveCount),
+          evolutionId: evolutions[choose(evolutions.length)].id,
+        }
+      }
     }
 
     const preview = action.type === 'playHand' ? previewHand(state, action.cardIds) : null

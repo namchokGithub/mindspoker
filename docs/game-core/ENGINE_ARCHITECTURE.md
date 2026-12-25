@@ -7,7 +7,7 @@
 | `CORE_GAME_RULES.md`     | เกมมีกติกาอย่างไร                             |
 | `ENGINE_REQUIREMENTS.md` | Engine ต้องทำอะไร และ Public Types มีรูปแบบใด |
 | `ENGINE_ARCHITECTURE.md` | โค้ดอยู่ที่ไหน ใครเรียกใคร และ State ไหลอย่างไร   |
-| `IMPLEMENTATION_PLAN.md` | เหลืองานอะไร และควรทำอะไรก่อน                |
+| `../IMPLEMENTATION_PLAN.md` | เหลืองานอะไร และควรทำอะไรก่อน                |
 
 ## Folder Structure
 
@@ -22,7 +22,7 @@ src/
     evaluate-hand.ts    # ตรวจสอบ Poker Hand และ Scoring Cards
     effects.ts          # Conditions, Amounts, Operations และ Retriggers
     score.ts            # Scoring Pipeline และ Scoring Steps
-    game.ts             # startRun, applyAction, previewHand
+    game.ts             # startRun, applyAction, previewHand, previewSacrifice
     replay.ts           # replayRun
     index.ts            # Public API
     testing.ts          # ตัวช่วยสำหรับเทสต์เท่านั้น
@@ -30,6 +30,7 @@ src/
   content/
     modifiers.ts        # ข้อมูลของ Modifier
     enhancements.ts     # ข้อมูลของไพ่พิเศษ
+    evolutions.ts       # ข้อมูลของเส้นทางวิวัฒนาการ
     game-config.ts      # Configuration ของ Run ปกติ
     challenges.ts       # กติกาและเป้าของ Challenge
     modifiers.test.ts   # ทดสอบ Modifier ทีละใบและทีละคู่
@@ -61,7 +62,7 @@ effects, rules, evaluate-hand, rng, card, config ──> types
 - ห้ามมี Circular Dependency และ `types.ts` ต้องไม่ import ไฟล์อื่น
 - โค้ดนอก Engine ต้อง import จาก `@/engine` เท่านั้น ห้ามเข้าถึงไฟล์ภายในโดยตรง ยกเว้นเทสต์ที่ใช้ `@/engine/testing`
 - Engine ห้าม import จาก `content`, `stores` หรือ UI โดยรับ Modifier ผ่าน `GameConfig`
-- `src/engine/index.ts` ส่งออก `startRun`, `applyAction`, `previewHand`, `replayRun`, `createDefaultConfig`, `getActiveRules`, `getHandBase`, `getRoundMoney`, `getTargetScore`, `ENGINE_VERSION` และ Types ที่แอปต้องใช้
+- `src/engine/index.ts` ส่งออก `startRun`, `applyAction`, `previewHand`, `previewSacrifice`, `replayRun`, `createDefaultConfig`, `getActiveRules`, `getHandBase`, `getRoundMoney`, `getTargetScore`, `ENGINE_VERSION` และ Types ที่แอปต้องใช้
 
 ### Internal Functions
 
@@ -75,6 +76,7 @@ effects, rules, evaluate-hand, rng, card, config ──> types
 | `evaluate-hand.ts` | `evaluateHand(cards, rules, hasSuit)`                          | คืนประเภทมือและ Scoring Cards                            |
 | `effects.ts`       | ฟังก์ชันตรวจ Condition, หา Amount, Retrigger และ Operation | ไม่เปลี่ยน Game State เอง คืนผลให้ `score.ts` หรือ `game.ts` |
 | `score.ts`         | `scoreHand(state, cardIds)`                             | คืน `ScoreOutcome` ใช้ร่วมกันทั้ง Play และ Preview           |
+| `score.ts`         | `evaluateSacrifice(state, cardIds)`                     | คืนประเภทมือ ไพ่ที่วิวัฒนาการได้ และจำนวนที่ต้องเลือก          |
 
 `playHand` และ `previewHand` ต้องเรียก `scoreHand` ตัวเดียวกัน เพื่อให้คะแนนตรงกันเสมอ
 
@@ -88,6 +90,7 @@ Types ทั้งหมดอยู่ใน `types.ts` ส่วนที่�
 | Scoring       | `ScoreValue`, `ScoringStep`, `ScoringResult`                                                           | Requirements: Scoring Pipeline             |
 | Modifiers     | `ModifierDefinition`, `ModifierInstance`, `Effect`, `Condition`, `Amount`, `Operation`, `EffectSource` | Requirements: Modifier System              |
 | Special Cards | `EnhancementDefinition`, `ScoringOperationType`                                                        | Requirements: Special Cards                |
+| Evolution     | `EvolutionDefinition`, `SacrificePreview`                                                              | Requirements: Sacrifice and Evolution      |
 | Rules         | `GameRules`, `RuleChange`, `Retrigger`                                                                 | Requirements: Modifier System              |
 | Config/Replay | `GameConfig`, `ReplayRecord`                                                                           | Requirements: Configuration System, Replay |
 | Cards         | `Card`, `Rank`, `Suit`                                                                                 | โค้ดปัจจุบันใน `src/engine/`                   |
@@ -150,6 +153,7 @@ interface GameState {
   score: number
   playsRemaining: number
   discardsRemaining: number
+  sacrificesRemaining: number // เริ่มใหม่ทุก Round
 
   deck: Card[]
   nextCardIndex: number // ใช้ตั้ง ID ของไพ่ใบใหม่
@@ -182,6 +186,13 @@ type GameEvent =
   | { type: 'CARDS_DRAWN'; cardIds: string[]; reason: 'roundStart' | 'refill' | 'effect' }
   | { type: 'HAND_PLAYED'; cardIds: string[]; result: ScoringResult; roundScore: number }
   | { type: 'CARDS_DISCARDED'; cardIds: string[] }
+  | {
+      type: 'HAND_SACRIFICED'
+      cardIds: string[]
+      handType: PokerHandType
+      evolvedCardIds: string[]
+      evolutionId: string
+    }
   | { type: 'MODIFIERS_REORDERED'; modifierIds: string[] }
   | {
       type: 'EFFECT_TRIGGERED'
@@ -215,6 +226,7 @@ type GameEvent =
 | Play แล้วชนะ Round | `HAND_PLAYED`, ..., `ROUND_WON`, ... และ `RUN_WON` ถ้าเป็น Round สุดท้าย หรือ `REWARD_OFFERED` ถ้ามีรางวัล หรือ `SHOP_OPENED` ถ้าไม่มีรางวัล |
 | เล่นต่อใน Endless | `RUN_CONTINUED`, `MONEY_EARNED`, `REWARD_OFFERED` หรือ `SHOP_OPENED` ถ้าไม่มีรางวัล |
 | Play แล้วแพ้        | `HAND_PLAYED`, ..., `RUN_LOST`                                                                     |
+| Sacrifice         | `HAND_SACRIFICED`, `CARDS_DRAWN`, ...                                                              |
 | Discard           | `CARDS_DISCARDED`, `CARDS_DRAWN`, ...                                                              |
 
 เมื่อ `drawCards` ทำงาน ให้ส่ง `EFFECT_TRIGGERED` ก่อน `CARDS_DRAWN` ที่มี `reason: 'effect'` และถ้าไม่มีไพ่ให้จั่ว ไม่ต้องส่งทั้งสอง Event

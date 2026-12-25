@@ -1,4 +1,5 @@
 import { enhancements } from '@/content/enhancements'
+import { evolutions } from '@/content/evolutions'
 import { modifiers } from '@/content/modifiers'
 import { createDefaultConfig, type GameConfig, type LeveledHandType } from '@/engine'
 
@@ -67,6 +68,12 @@ export function createGameConfig(difficulty: Difficulty = 'easy'): GameConfig {
       operations,
       retriggers,
       anySuit,
+    })),
+    sacrificesPerRound: 1,
+    evolutionDefinitions: evolutions.map(({ id, operations, needsMatchingRank }) => ({
+      id,
+      operations,
+      needsMatchingRank,
     })),
     cardPool: enhancements.map(({ id }) => id),
     rewardPool: [

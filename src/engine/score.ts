@@ -3,9 +3,11 @@ import { getRetriggerSources, runEffects, type EffectContext } from './effects'
 import { evaluateHand } from './evaluate-hand'
 import { getActiveRules, getHandBase } from './rules'
 import type {
+  Card,
   EffectSource,
   GameEvent,
   GameState,
+  SacrificePreview,
   ScoreOutcome,
   ScoreValue,
   ScoringOperationType,
@@ -18,14 +20,30 @@ type StepDetails = ScoringStep extends infer Step
     : never
   : never
 
+function evaluateCards(state: GameState, cards: Card[]) {
+  return evaluateHand(cards, getActiveRules(state), (card, suit) =>
+    hasSuit(card, suit, state.config),
+  )
+}
+
+/** Expects valid card IDs. */
+export function evaluateSacrifice(state: GameState, cardIds: string[]): SacrificePreview {
+  const cards = cardIds.map((id) => state.deck.find((card) => card.id === id)!)
+  const { handType, scoringCardIds } = evaluateCards(state, cards)
+  const eligibleCardIds = cards
+    .filter(({ enhancementId, evolutionId }) => !enhancementId && !evolutionId)
+    .map(({ id }) => id)
+    .filter((id) => scoringCardIds.includes(id))
+  const evolveCount = Math.min(state.config.sacrificeEvolutions[handType], eligibleCardIds.length)
+  return { handType, eligibleCardIds, evolveCount }
+}
+
 /** Used by both play and preview, so their scores always match. Expects valid card IDs. */
 export function scoreHand(state: GameState, cardIds: string[]): ScoreOutcome {
   const { config } = state
   const cardsById = new Map(state.deck.map((card) => [card.id, card]))
   const cards = cardIds.map((id) => cardsById.get(id)!)
-  const { handType, scoringCardIds } = evaluateHand(cards, getActiveRules(state), (card, suit) =>
-    hasSuit(card, suit, config),
-  )
+  const { handType, scoringCardIds } = evaluateCards(state, cards)
 
   const steps: ScoringStep[] = []
   const events: GameEvent[] = []
@@ -79,6 +97,14 @@ export function scoreHand(state: GameState, cardIds: string[]): ScoreOutcome {
     const card = cardsById.get(cardId)!
     const context = { card, handType }
     const enhancement = config.enhancementDefinitions.find(({ id }) => id === card.enhancementId)
+    const evolution = config.evolutionDefinitions.find(({ id }) => id === card.evolutionId)
+    const isEvolutionActive =
+      !evolution?.needsMatchingRank ||
+      scoringCardIds.some((id) => id !== cardId && cardsById.get(id)!.rank === card.rank)
+    const cardOperations = [
+      ...(enhancement?.operations ?? []),
+      ...(isEvolutionActive ? (evolution?.operations ?? []) : []),
+    ]
     const cardSource: EffectSource = { type: 'card', cardId }
     const retriggers = [
       ...Array.from({ length: enhancement?.retriggers ?? 0 }, () => cardSource),
@@ -92,7 +118,7 @@ export function scoreHand(state: GameState, cardIds: string[]): ScoreOutcome {
       }
       const chips = value.chips + config.rankChips[card.rank]
       addStep({ type: 'card', cardId, pass }, chips, value.multiplier)
-      for (const { type, amount } of enhancement?.operations ?? []) {
+      for (const { type, amount } of cardOperations) {
         applyOperation(type, amount, cardSource, { cardId, pass })
       }
       runScoringEffects('cardScored', context, { cardId, pass })

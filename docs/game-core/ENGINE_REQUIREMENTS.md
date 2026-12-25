@@ -75,7 +75,7 @@ Core Game Engine     Pure Functions (src/engine)
 ```text
 (ไม่มี Run) --startRun--> playing
 
-playing  --playHand / discardHand--> playing
+playing  --playHand / discardHand / sacrificeHand--> playing
 playing  --ถึงเป้าหมาย และยังมี Round ถัดไป--> roundWon
 playing  --ถึงเป้าหมายใน Round สุดท้าย--> runWon
 playing  --แพ้ Round--> runLost
@@ -102,6 +102,7 @@ type GameStatus = 'playing' | 'roundWon' | 'runWon' | 'runLost'
 type GameAction =
   | { type: 'playHand'; cardIds: string[] }
   | { type: 'discardHand'; cardIds: string[] }
+  | { type: 'sacrificeHand'; cardIds: string[]; evolvedCardIds: string[]; evolutionId: string }
   | { type: 'reorderModifiers'; modifierIds: string[] }
   | { type: 'chooseReward'; optionIndex: number | null } // ลำดับใน rewardOptions, null คือข้าม
   | { type: 'buyItem'; itemIndex: number } // ลำดับใน shop.items
@@ -121,6 +122,10 @@ type ActionError =
   | 'CARD_NOT_IN_HAND'
   | 'NO_PLAYS_REMAINING'
   | 'NO_DISCARDS_REMAINING'
+  | 'NO_SACRIFICES_REMAINING'
+  | 'LAST_PLAY'
+  | 'HAND_CANNOT_EVOLVE'
+  | 'INVALID_EVOLUTION'
   | 'INVALID_MODIFIER_ORDER'
   | 'INVALID_REWARD'
   | 'REWARD_PENDING'
@@ -135,6 +140,7 @@ startRun(options: { runId: string; seed: string; config: GameConfig }): {
 }
 applyAction(state: GameState, action: GameAction): ActionResult
 previewHand(state: GameState, cardIds: string[]): ScoringResult | null
+previewSacrifice(state: GameState, cardIds: string[]): SacrificePreview | ActionError
 ```
 
 - ทุก Action ต้องผ่าน Validation ก่อน และ Action ที่ไม่ถูกต้องต้องคืน Error โดยไม่เปลี่ยน State
@@ -240,7 +246,7 @@ type Operation =
 ```ts
 type EffectSource =
   | { type: 'modifier'; modifierId: string } // Instance ID
-  | { type: 'card'; cardId: string } // ไพ่พิเศษที่มีผลกับคะแนนของตัวเอง
+  | { type: 'card'; cardId: string } // ไพ่พิเศษหรือไพ่ที่วิวัฒนาการแล้ว ซึ่งมีผลกับคะแนนของตัวเอง
 ```
 
 ### Special Cards
@@ -259,6 +265,29 @@ interface EnhancementDefinition {
 - ทุกส่วนของ Engine ที่ตรวจ Suit ต้องใช้ `hasSuit` จาก `card.ts` เพื่อรองรับ `anySuit`
 - Retrigger ของไพ่มาก่อน Retrigger ของ Modifier
 - ไพ่ที่ซื้อได้ ID ถัดจากไพ่ใบสุดท้ายใน Deck และเข้า Draw Pile ทันที Round ถัดไปจะสับใหม่ทั้ง Deck
+
+### Sacrifice and Evolution
+
+```ts
+interface EvolutionDefinition {
+  id: string
+  operations: { type: 'addChips' | 'addMultiplier' | 'timesMultiplier'; amount: number }[]
+  needsMatchingRank: boolean // มีผลเมื่อมี Scoring Card อื่นที่ Rank เดียวกัน
+}
+
+interface SacrificePreview {
+  handType: PokerHandType
+  eligibleCardIds: string[] // Scoring Cards ที่ไม่ใช่ไพ่พิเศษและยังไม่วิวัฒนาการ
+  evolveCount: number // ต้องเลือกครบจำนวนนี้พอดี
+}
+```
+
+- ไพ่ที่วิวัฒนาการแล้วมี `evolutionId` ข้อมูลของแต่ละเส้นทางอยู่ใน `src/content/evolutions.ts`
+- ไพ่ใบเดียวมีทั้ง `enhancementId` และ `evolutionId` ไม่ได้
+- ผลของไพ่ทำงานหลังเพิ่ม Chips ของไพ่ และก่อน `cardScored` ของ Modifier รวมถึงรอบที่คิดซ้ำ
+- Sacrifice ไม่คิดคะแนน จึงไม่เกิด `cardScored` และ `handScored` แต่การจั่วทดแทนยังเกิด `cardsDrawn`
+- ไพ่ที่วิวัฒนาการไม่ออกจาก Hand ส่วนไพ่ที่เหลือไป Played Pile
+- `previewSacrifice` คืน `ActionError` เมื่อทำไม่ได้ และ Validation ของ `sacrificeHand` ใช้การตรวจเดียวกัน
 
 ### Rule Changes
 
@@ -346,6 +375,7 @@ Modifier 12 ใบอยู่ใน `src/content/modifiers.ts` ซึ่งเ�
 | `CARDS_DRAWN`          | จั่วไพ่อย่างน้อย 1 ใบ                                                   |
 | `HAND_PLAYED`          | เล่นไพ่ พร้อม `ScoringResult`                                         |
 | `CARDS_DISCARDED`      | ทิ้งไพ่                                                               |
+| `HAND_SACRIFICED`      | Sacrifice พร้อมประเภทมือ ไพ่ที่วิวัฒนาการ และเส้นทาง                     |
 | `MODIFIERS_REORDERED`  | เรียงลำดับ Modifier                                                  |
 | `EFFECT_TRIGGERED`     | Operation นอกการคิดคะแนนทำงาน พร้อม `EffectSource`, Trigger และผลลัพธ์ |
 | `EFFECT_LIMIT_REACHED` | `drawCards` ถูกข้ามเพราะครบขีดจำกัด                                    |
@@ -430,12 +460,15 @@ interface GameConfig {
     removalPriceIncrease: number
     minDeckSize: number // ลบไพ่ได้เมื่อ Deck มีมากกว่านี้
   }
+  sacrificesPerRound: number // 0 คือปิด
+  sacrificeEvolutions: Record<PokerHandType, number> // จำนวนไพ่ที่วิวัฒนาการของแต่ละมือ
+  evolutionDefinitions: EvolutionDefinition[]
   maxEffectDrawsPerAction: number
 }
 ```
 
 - `maxSelectedCards` ต้องไม่เกิน 5 เพราะกติกา Poker Hand กำหนดไว้สำหรับไพ่ไม่เกิน 5 ใบ
-- ค่าเริ่มต้นใช้ Deck มาตรฐาน 52 ใบ โดย `startingModifierIds`, `rewardPool` และ `cardPool` ว่าง และปิดระบบเงินกับ Shop แอปกำหนดค่าเหล่านี้ใน `src/content/game-config.ts`
+- ค่าเริ่มต้นใช้ Deck มาตรฐาน 52 ใบ โดย `startingModifierIds`, `rewardPool` และ `cardPool` ว่าง และปิดระบบเงิน, Shop กับ Sacrifice แอปกำหนดค่าเหล่านี้ใน `src/content/game-config.ts`
 - `deck` มีไพ่ซ้ำได้ Engine สร้าง Instance ID ของไพ่และ Modifier จากลำดับในรายการ จึงได้ ID เดิมทุกครั้ง ไพ่ที่ได้เพิ่มใช้ `nextCardIndex` เพื่อไม่ให้ซ้ำกับ ID ของไพ่ที่ลบไปแล้ว
 
 ## Engine Invariants
@@ -444,7 +477,7 @@ interface GameConfig {
 
 - Card Instance ID และ Modifier Instance ID ต้องไม่ซ้ำกัน
 - ไพ่ทุกใบใน Deck ต้องอยู่ใน Draw Pile, Hand, Played Pile หรือ Discard Pile เพียงแห่งเดียว
-- จำนวน Plays, Discards และเงินต้องไม่ติดลบ
+- จำนวน Plays, Discards, Sacrifices และเงินต้องไม่ติดลบ
 - Chips และ Multiplier ต้องเป็นจำนวนจำกัดและไม่ติดลบ
 - คะแนนต้องเป็นจำนวนเต็มที่ปลอดภัย (`Number.isSafeInteger`) และไม่ติดลบ
 - ไม่สามารถเล่นหรือทิ้งไพ่หลัง Round สิ้นสุด

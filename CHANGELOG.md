@@ -1,6 +1,6 @@
 # Changelog
 
-Finished work, latest first. Remaining work is in `docs/game-core/IMPLEMENTATION_PLAN.md`.
+Finished work, latest first. Remaining work is in `docs/IMPLEMENTATION_PLAN.md`.
 
 ## Unreleased
 

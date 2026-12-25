@@ -102,6 +102,20 @@ export function createDefaultConfig(): GameConfig {
       removalPriceIncrease: 0,
       minDeckSize: 52,
     },
+    sacrificesPerRound: 0,
+    sacrificeEvolutions: {
+      highCard: 0,
+      pair: 1,
+      twoPair: 2,
+      threeOfAKind: 2,
+      straight: 3,
+      flush: 3,
+      fullHouse: 3,
+      fourOfAKind: 3,
+      straightFlush: 3,
+      royalStraightFlush: 3,
+    },
+    evolutionDefinitions: [],
     maxEffectDrawsPerAction: 20,
   }
 }
@@ -170,6 +184,7 @@ export function validateConfig(config: GameConfig): void {
   assertInteger('minSelectedCards', config.minSelectedCards, 1, config.maxSelectedCards)
   assertInteger('playsPerRound', config.playsPerRound, 1)
   assertInteger('discardsPerRound', config.discardsPerRound, 0)
+  assertInteger('sacrificesPerRound', config.sacrificesPerRound, 0)
   assertInteger('maxEffectDrawsPerAction', config.maxEffectDrawsPerAction, 0)
   assertInteger('rewardChoices', config.rewardChoices, 0)
   assertInteger('roundMoney', config.roundMoney, 0)
@@ -185,6 +200,9 @@ export function validateConfig(config: GameConfig): void {
       assertNonNegative(`${name}.${handType}.chips`, chips)
       assertNonNegative(`${name}.${handType}.multiplier`, multiplier)
     }
+  }
+  for (const [handType, count] of Object.entries(config.sacrificeEvolutions)) {
+    assertInteger(`sacrificeEvolutions.${handType}`, count, 0, config.maxSelectedCards)
   }
   config.rounds.forEach(({ targetScore }, index) => {
     assertInteger(`rounds[${index}].targetScore`, targetScore, 1)
@@ -206,6 +224,20 @@ export function validateConfig(config: GameConfig): void {
   }
   for (const { id, operations, retriggers } of config.enhancementDefinitions) {
     assertInteger(`${id}.retriggers`, retriggers, 0)
+    for (const { type, amount } of operations) {
+      assertSupported(id, type, CARD_OPERATIONS)
+      assertNonNegative(`${id}.${type}`, amount)
+    }
+  }
+
+  const evolutionIds = config.evolutionDefinitions.map(({ id }) => id)
+  if (new Set(evolutionIds).size !== evolutionIds.length) {
+    throw new Error('Invalid config: evolutionDefinitions must not repeat an ID')
+  }
+  if (config.sacrificesPerRound > 0 && evolutionIds.length === 0) {
+    throw new Error('Invalid config: sacrifices need evolutionDefinitions')
+  }
+  for (const { id, operations } of config.evolutionDefinitions) {
     for (const { type, amount } of operations) {
       assertSupported(id, type, CARD_OPERATIONS)
       assertNonNegative(`${id}.${type}`, amount)
