@@ -43,6 +43,8 @@ interface PlayAreaProps {
   /** The scoring step being shown, or undefined when there is no animation. */
   step: ScoringStep | undefined
   onSkip: () => void
+  /** Shown on the empty table, where narrow screens have room for it. */
+  challengeRule?: string
   /** Missing when the player cannot move on yet. */
   nextAction?: { label: string; onClick: () => void }
 }
@@ -65,7 +67,15 @@ function getStepLabel(step: ScoringStep, result: ScoringResult, game: GameState)
   return `${getSourceName(step.source, game)}: ${text}`
 }
 
-export function PlayArea({ game, preview, lastPlayed, step, onSkip, nextAction }: PlayAreaProps) {
+export function PlayArea({
+  game,
+  preview,
+  lastPlayed,
+  step,
+  onSkip,
+  challengeRule,
+  nextAction,
+}: PlayAreaProps) {
   const outcome = step ? null : outcomeLabels[game.status]
   const shown = preview ?? lastPlayed
   const result = shown?.result
@@ -138,7 +148,12 @@ export function PlayArea({ game, preview, lastPlayed, step, onSkip, nextAction }
           </>
         )}
 
-        {!result && game.status === 'playing' && <p>Select cards to see their score.</p>}
+        {!result && game.status === 'playing' && (
+          <>
+            <p>Select cards to see their score.</p>
+            {challengeRule && <p className="text-sm sm:hidden">{challengeRule}</p>}
+          </>
+        )}
       </PokerTable>
     </section>
   )

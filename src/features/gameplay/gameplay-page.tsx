@@ -6,6 +6,7 @@ import { PageLayout } from '@/app/page-layout'
 import { playSound } from '@/audio/play-sound'
 import { CardHand } from '@/components/cards/card-hand'
 import { Button } from '@/components/ui/button'
+import { challenges, getChallenge } from '@/content/challenges'
 import {
   applyAction,
   getTargetScore,
@@ -105,6 +106,8 @@ function Game({ game }: { game: GameState }) {
   const isInstant = useReducedMotionConfig() === true
   const { played, step, skip } = useScoreSequence(eventBatch, isInstant)
   const isAnimating = step !== undefined
+  const challengeId = getChallenge(config)
+  const challenge = challengeId && challenges[challengeId]
   const isEndless = game.round > config.rounds.length
 
   const soundedBatchId = useRef(eventBatch?.id)
@@ -146,9 +149,9 @@ function Game({ game }: { game: GameState }) {
   const dispatchAfterReward = (action: GameAction) => {
     if (performance.now() - rewardClosedAt.current >= DOUBLE_TAP_MS) dispatch(action)
   }
-  const restart = (replay?: { seed: string; config: GameConfig }) => {
+  const restart = (options?: { seed?: string; config: GameConfig }) => {
     clear()
-    startRun(replay)
+    startRun(options)
   }
 
   const canDo = (type: NextAction) => !isAnimating && applyAction(game, { type }).ok
@@ -186,13 +189,19 @@ function Game({ game }: { game: GameState }) {
         </div>
       </div>
 
-      <p className="-my-1 flex justify-between text-sm text-muted-foreground sm:-my-3">
+      <p className="-my-1 flex justify-between gap-2 text-sm text-muted-foreground sm:-my-3">
         <span>
           Cards drawn{' '}
           <span className="font-semibold text-foreground tabular-nums">
             {game.deck.length - game.drawPile.length}/{game.deck.length}
           </span>
         </span>
+        {challenge && (
+          <span className="text-center">
+            <span className="font-semibold text-primary">{challenge.name}</span>
+            <span className="max-sm:hidden">: {challenge.rule}</span>
+          </span>
+        )}
         <span>
           Money <span className="font-semibold text-foreground tabular-nums">${game.money}</span>
         </span>
@@ -201,6 +210,7 @@ function Game({ game }: { game: GameState }) {
       <PlayArea
         game={game}
         preview={preview && { cardIds: selectedIds, result: preview }}
+        challengeRule={challenge?.rule}
         lastPlayed={selectedIds.length === 0 ? played : null}
         step={step}
         onSkip={skip}
@@ -290,7 +300,7 @@ function Game({ game }: { game: GameState }) {
             autoFocus={!nextAction}
             variant={nextAction ? 'outline' : 'default'}
             className="h-11 px-6"
-            onClick={() => restart()}
+            onClick={() => restart(challenge && { config })}
           >
             New run
           </Button>

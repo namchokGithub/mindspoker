@@ -262,6 +262,20 @@ Hand --(Discard)--> Discard Pile
 | บอทเก่ง ใน Normal | 12     | 14       | 17      |
 | บอทอ่อน ใน Easy   | 5      | 13       | 16      |
 
+### Challenges
+
+Run 6 Round ที่มีกติกาพิเศษ ชนะแล้วจบทันทีโดยไม่มี Endless ข้อมูลอยู่ใน `src/content/challenges.ts`
+
+| Challenge   | กติกา                                       | Target Score                  | บอทชนะ |
+| ----------- | ------------------------------------------ | ----------------------------- | ----- |
+| No Discards | ทิ้งไพ่ไม่ได้                                   | 100, 200, 400, 700, 1,200, 1,800 | 73%   |
+| Small Hand  | Hand Size 6                                | เท่ากับ Easy                    | 63%   |
+| No Shop     | ไม่ได้เงินและไม่มี Shop แต่ยังได้รางวัลหลัง Round | เท่ากับ Easy                    | 75%   |
+| Two Suits   | Deck มีเฉพาะ Spades และ Hearts อย่างละ 2 ชุด    | 500, 900, 1,500, 2,500, 4,000, 6,000 | 66%   |
+
+- โอกาสชนะเป็นของบอทที่เห็นทุกตัวเลือก โดยใช้ผลที่ดีกว่าระหว่างบอทที่เน้น Pair กับบอทที่เน้น Flush แบบละ 200–300 Run
+- บันทึกว่าผ่าน Challenge แล้วแยกจากสถิติ Easy และ Normal
+
 ## Randomization Rules
 
 - ใช้ Seeded Random Number Generator

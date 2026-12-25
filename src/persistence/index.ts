@@ -1,5 +1,5 @@
 import { readEntry, writeEntry } from '@/persistence/database'
-import { restoreRecords } from '@/persistence/records-save'
+import { createRecordsSave, restoreRecords } from '@/persistence/records-save'
 import { createRunSave, restoreRun } from '@/persistence/run-save'
 import { restoreSettings } from '@/persistence/settings-save'
 import { useGameStore } from '@/stores/game-store'
@@ -21,8 +21,8 @@ export async function initPersistence(): Promise<void> {
     ])
     const restoredRun = restoreRun(run)
     const restoredSettings = restoreSettings(settings)
-    const bestRounds = restoreRecords(records)
-    if (bestRounds) useRecordsStore.setState({ bestRounds })
+    const restoredRecords = restoreRecords(records)
+    if (restoredRecords) useRecordsStore.setState(restoredRecords)
     if (restoredRun) useGameStore.setState(restoredRun)
     if (restoredSettings) useSettingsStore.setState(restoredSettings)
   } catch (error) {
@@ -32,7 +32,7 @@ export async function initPersistence(): Promise<void> {
   useGameStore.subscribe(({ game, actions }, previous) => {
     if (game && game !== previous.game) save('run', createRunSave(game, actions))
   })
-  useRecordsStore.subscribe(({ bestRounds }) => save('records', bestRounds))
+  useRecordsStore.subscribe((records) => save('records', createRecordsSave(records)))
   useSettingsStore.subscribe(({ sound, reducedMotion, difficulty }) => {
     save('settings', { sound, reducedMotion, difficulty })
   })

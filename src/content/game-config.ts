@@ -23,8 +23,10 @@ export const difficulties: Record<Difficulty, { name: string; targetScores: numb
   normal: { name: 'Normal', targetScores: [300, 500, 800, 1300, 2000, 3000] },
 }
 
-/** Undefined when the targets do not match any difficulty, for example in an old run. */
-export function getDifficulty({ rounds }: GameConfig): Difficulty | undefined {
+/** Undefined for a challenge, or when the targets do not match any difficulty. */
+export function getDifficulty({ rounds, endlessGrowth }: GameConfig): Difficulty | undefined {
+  // A challenge can use the same targets, but it never has endless mode.
+  if (endlessGrowth === null) return undefined
   return (Object.keys(difficulties) as Difficulty[]).find((id) => {
     const { targetScores } = difficulties[id]
     return (

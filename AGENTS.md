@@ -14,7 +14,7 @@ Shared instructions for AI coding agents working in this repository, regardless 
 - **Project:** MindsPoker
 - **Description:** A single-player poker roguelike deckbuilder inspired by Balatro and Silver Palace.
 - **Version:** Set in `package.json`, and shown on the main menu and in Settings through `src/lib/version.ts`.
-- **Status:** Early development. Engine v1 is complete and a six-round run is playable in Easy or Normal (targets are in `src/content/game-config.ts`). Players choose one of three rewards (modifiers or hand levels) after each round except the last, then spend money in the shop, which also sells special cards and removes cards from the deck. A won run can continue in endless mode. Runs, settings, and records are saved locally, and scoring has animation and sound effects. Music is not implemented.
+- **Status:** Early development. Engine v1 is complete and a six-round run is playable in Easy or Normal (targets are in `src/content/game-config.ts`). Players choose one of three rewards (modifiers or hand levels) after each round except the last, then spend money in the shop, which also sells special cards and removes cards from the deck. A won run can continue in endless mode. Four challenges change the rules through the run configuration (`src/content/challenges.ts`). Runs, settings, and records are saved locally, and scoring has animation and sound effects. Music is not implemented.
 - **Planned Core Features:** Poker-based scoring, strategic deckbuilding, special cards and modifiers, card synergies and combinations, roguelike progression, seeded random generation, local saves, and interactive card animations.
 - **Overview:** `README.md`
 - **Requirements:** `docs/requirement.md`
@@ -75,7 +75,7 @@ pnpm test:e2e       # Run end-to-end tests (first run `pnpm exec playwright inst
 src/
   app/              # App root, router, and shared page layout
   engine/           # Pure TypeScript game engine (v1 rules, effects, and replay)
-  content/          # Modifier and special card data, and the run configuration
+  content/          # Modifier, special card, and challenge data, and the run configuration
   features/         # One directory per screen: main-menu, gameplay (includes the shop), settings
   persistence/      # Saves and restores the run, settings, and records (Dexie, Zod)
   audio/            # Sound effect playback

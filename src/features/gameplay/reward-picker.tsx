@@ -39,8 +39,8 @@ export function RewardPicker({ game, onChoose }: RewardPickerProps) {
             Choose a reward
           </DialogTitle>
           <DialogDescription>
-            Round {game.round} won with {game.score.toLocaleString()} points. You earned $
-            {getRoundMoney(game)}.
+            Round {game.round} won with {game.score.toLocaleString()} points.
+            {getRoundMoney(game) > 0 && ` You earned $${getRoundMoney(game)}.`}
           </DialogDescription>
         </div>
         <div className="grid w-full gap-2 sm:grid-cols-3">

@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 
+import { getChallenge } from '@/content/challenges'
 import { createGameConfig, getDifficulty } from '@/content/game-config'
 import {
   applyAction,
@@ -19,8 +20,8 @@ interface GameStore {
   actions: GameAction[]
   /** Events of the latest change, for display only. */
   eventBatch: { id: number; events: GameEvent[] } | null
-  /** Starts a new random run, or the given seed and configuration again. */
-  startRun: (replay?: { seed: string; config: GameConfig }) => void
+  /** Uses a random seed and the chosen difficulty unless they are given. */
+  startRun: (options?: { seed?: string; config: GameConfig }) => void
   dispatch: (action: GameAction) => ActionError | null
 }
 
@@ -38,11 +39,11 @@ export const useGameStore = create<GameStore>()((set, get) => {
     actions: [],
     eventBatch: null,
 
-    startRun: (replay) => {
+    startRun: (options) => {
       const { state, events } = startRun({
         runId: createRandomId(),
-        seed: replay?.seed ?? createRandomId(),
-        config: replay?.config ?? createGameConfig(useSettingsStore.getState().difficulty),
+        seed: options?.seed ?? createRandomId(),
+        config: options?.config ?? createGameConfig(useSettingsStore.getState().difficulty),
       })
       set({ game: state, actions: [], eventBatch: nextBatch(events) })
     },
@@ -63,6 +64,10 @@ export const useGameStore = create<GameStore>()((set, get) => {
       const difficulty = getDifficulty(game.config)
       if (difficulty && result.events.some(({ type }) => type === 'ROUND_WON')) {
         useRecordsStore.getState().recordRound(difficulty, game.round)
+      }
+      const challenge = getChallenge(game.config)
+      if (challenge && result.events.some(({ type }) => type === 'RUN_WON')) {
+        useRecordsStore.getState().completeChallenge(challenge)
       }
       return null
     },
