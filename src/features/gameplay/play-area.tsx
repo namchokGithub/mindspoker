@@ -1,12 +1,15 @@
+import { motion } from 'motion/react'
+
 import { CardFace } from '@/components/cards/card-face'
-import { getCardName } from '@/components/cards/card-name'
+import { getCardEffectName, getCardName } from '@/components/cards/card-name'
 import { Button } from '@/components/ui/button'
-import { getEnhancement } from '@/content/enhancements'
+import { getEvolution } from '@/content/evolutions'
 import { getModifier } from '@/content/modifiers'
 import {
   getTargetScore,
   type Card,
   type EffectSource,
+  type GameEvent,
   type GameState,
   type ScoringResult,
   type ScoringStep,
@@ -23,11 +26,15 @@ interface ShownHand {
   result: ScoringResult
 }
 
+type Sacrifice = Extract<GameEvent, { type: 'HAND_SACRIFICED' }>
+
 interface PlayAreaProps {
   game: GameState
   /** The selected hand before it is played. */
   preview: ShownHand | null
   lastPlayed: ShownHand | null
+  /** Shown until the player selects a card. */
+  lastSacrifice: Sacrifice | null
   /** The scoring step being shown, or undefined when there is no animation. */
   step: ScoringStep | undefined
   onSkip: () => void
@@ -43,9 +50,10 @@ function getHandLabel({ handType, handLevel }: ScoringResult, t: Messages): stri
 
 function getSourceName(source: EffectSource, { deck, modifiers }: GameState, t: Messages): string {
   return source.type === 'card'
-    ? t.enhancementNames[
-        getEnhancement(deck.find(({ id }) => id === source.cardId)!.enhancementId!).id
-      ]
+    ? getCardEffectName(
+        deck.find(({ id }) => id === source.cardId)!,
+        t,
+      )!
     : t.modifierNames[
         getModifier(modifiers.find(({ id }) => id === source.modifierId)!.definitionId).id
       ]
@@ -68,6 +76,7 @@ export function PlayArea({
   game,
   preview,
   lastPlayed,
+  lastSacrifice,
   step,
   onSkip,
   challengeRule,
@@ -110,11 +119,12 @@ export function PlayArea({
         {(shown || game.status === 'playing') && (
           <TableCards
             label={preview ? t.table.selectedCards : t.table.playedCards}
-            cards={(shown?.cardIds ?? []).map((cardId) =>
+            cards={((shown ?? lastSacrifice)?.cardIds ?? []).map((cardId) =>
               game.deck.find(({ id }) => id === cardId)!,
             )}
             slotCount={game.config.maxSelectedCards}
-            scoringCardIds={result?.scoringCardIds ?? []}
+            highlightedCardIds={result?.scoringCardIds ?? lastSacrifice?.evolvedCardIds ?? []}
+            popsIn={!result && lastSacrifice !== null}
             activeCardId={activeCardId}
           />
         )}
@@ -151,7 +161,21 @@ export function PlayArea({
           </>
         )}
 
-        {!result && game.status === 'playing' && (
+        {!result && lastSacrifice && (
+          <>
+            <p className="font-semibold tall:sm:text-xl">
+              {t.sacrifice.done(t.handNames[lastSacrifice.handType])}
+            </p>
+            <p className="text-primary tall:sm:text-lg">
+              {t.sacrifice.evolved(
+                lastSacrifice.evolvedCardIds.length,
+                t.evolutionNames[getEvolution(lastSacrifice.evolutionId).id],
+              )}
+            </p>
+          </>
+        )}
+
+        {!result && !lastSacrifice && game.status === 'playing' && (
           <>
             <p>{t.table.empty}</p>
             {challengeRule && <p className="text-sm sm:hidden">{challengeRule}</p>}
@@ -167,11 +191,21 @@ interface TableCardsProps {
   cards: Card[]
   /** Empty slots show how many cards can be selected. */
   slotCount: number
-  scoringCardIds: string[]
+  /** Other cards are dimmed. */
+  highlightedCardIds: string[]
   activeCardId: string | undefined
+  /** Animates the highlighted cards when they appear. */
+  popsIn: boolean
 }
 
-function TableCards({ label, cards, slotCount, scoringCardIds, activeCardId }: TableCardsProps) {
+function TableCards({
+  label,
+  cards,
+  slotCount,
+  highlightedCardIds,
+  activeCardId,
+  popsIn,
+}: TableCardsProps) {
   const t = useMessages()
   const slotClass = 'w-10 min-[360px]:w-11 sm:w-14 tall:md:w-20'
 
@@ -189,11 +223,23 @@ function TableCards({ label, cards, slotCount, scoringCardIds, activeCardId }: T
           className={cn(
             slotClass,
             'transition-transform duration-150 motion-reduce:transition-none',
-            !scoringCardIds.includes(card.id) && 'brightness-60',
+            !highlightedCardIds.includes(card.id) && 'brightness-60',
             card.id === activeCardId && '-translate-y-2',
           )}
         >
-          <CardFace card={card} className={cn(card.id === activeCardId && 'ring-3 ring-primary')} />
+          <motion.span
+            // A new key plays the animation again.
+            key={String(popsIn)}
+            className="block"
+            initial={popsIn && highlightedCardIds.includes(card.id) ? { scale: 0.6 } : false}
+            animate={{ scale: 1 }}
+            transition={{ type: 'spring', stiffness: 400, damping: 14 }}
+          >
+            <CardFace
+              card={card}
+              className={cn(card.id === activeCardId && 'ring-3 ring-primary')}
+            />
+          </motion.span>
         </li>
       ))}
       {Array.from({ length: Math.max(slotCount - cards.length, 0) }, (_, index) => (

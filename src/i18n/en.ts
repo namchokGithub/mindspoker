@@ -1,5 +1,6 @@
 import type { ChallengeId } from '@/content/challenges'
 import type { EnhancementId } from '@/content/enhancements'
+import type { EvolutionId } from '@/content/evolutions'
 import type { Difficulty } from '@/content/game-config'
 import type { ModifierId } from '@/content/modifiers'
 import type { GameConfig, GameRules, PokerHandType, Suit } from '@/engine'
@@ -59,6 +60,31 @@ export const en = {
     continueInEndless: 'Continue in Endless',
     newRun: 'New run',
     replaySeed: 'Replay same seed',
+  },
+
+  sacrifice: {
+    /** The status below the name must be short, because it is inside the button. */
+    button: 'Sacrifice',
+    left: (count: number) => `${count} left`,
+    evolves: (count: number) => `Evolves ${count}`,
+    used: 'Used',
+    lastPlay: 'Last play',
+    cannotEvolve: "Can't evolve",
+    title: (hand: string) => `Sacrifice ${hand}?`,
+    description:
+      'This uses 1 play and scores nothing. Evolved cards stay in your hand and keep their effect for the rest of the run.',
+    cost: (score: string, needed: string, playsLeft: number) =>
+      `You give up ${score} points. You still need ${needed} with ${playsLeft} ${playsLeft === 1 ? 'play' : 'plays'} left.`,
+    chooseCards: (count: number) => `Choose ${count} ${count === 1 ? 'card' : 'cards'} to evolve`,
+    /** Used when there is no choice. */
+    evolvingCards: (count: number): string =>
+      count === 1 ? 'This card evolves' : 'These cards evolve',
+    chooseEvolution: 'Choose an evolution',
+    confirm: 'Sacrifice',
+    cancel: 'Keep hand',
+    done: (hand: string) => `Sacrificed ${hand}`,
+    evolved: (count: number, evolution: string) =>
+      `${count} ${count === 1 ? 'card' : 'cards'} evolved: ${evolution}`,
   },
 
   errors: {
@@ -143,6 +169,7 @@ export const en = {
     description:
       'Dimmed cards are already drawn in this round. All cards return in the next round.',
     specialCards: 'Special cards',
+    evolvedCards: 'Evolved cards',
     /** Follows the name of a suit. */
     leftSuffix: (left: number, total: number) => `, ${left} of ${total} left`,
   },
@@ -152,12 +179,13 @@ export const en = {
     title: 'Poker hands',
     description:
       'Strongest first. The base score is chips × multiplier. Scoring cards add their chips. A Wild card counts as every suit.',
+    evolves: (count: number) => `A sacrifice evolves ${count} ${count === 1 ? 'card' : 'cards'}.`,
   },
 
   history: {
     button: 'History',
     title: 'Run history',
-    description: 'Every hand, discard, reward, and purchase in this run. Latest first.',
+    description: 'Every hand, sacrifice, discard, reward, and purchase in this run. Latest first.',
     round: (round: number) => `Round ${round}`,
     empty: 'Nothing played yet.',
     discarded: 'Discarded',
@@ -180,9 +208,9 @@ export const en = {
     diamonds: 'diamonds',
   } satisfies Record<Suit, string>,
 
-  /** Wild cards have no suit. For example "K of hearts", "Crystal K of hearts", or "Wild K". */
-  cardName: (rank: string, suit: string | undefined, enhancement: string | undefined) =>
-    [enhancement, suit ? `${rank} of ${suit}` : rank].filter(Boolean).join(' '),
+  /** The effect is a special card or an evolution. Wild cards have no suit. For example "K of hearts", "Crystal K of hearts", or "Wild K". */
+  cardName: (rank: string, suit: string | undefined, effect: string | undefined) =>
+    [effect, suit ? `${rank} of ${suit}` : rank].filter(Boolean).join(' '),
 
   handNames: {
     highCard: 'High Card',
@@ -244,6 +272,17 @@ export const en = {
     echo: 'Scores 1 extra time.',
     wild: 'Counts as every suit.',
   } satisfies Record<EnhancementId, string>,
+
+  evolutionNames: {
+    // Not "Power", which is the name of a special card.
+    power: 'Might',
+    resonance: 'Resonance',
+  } satisfies Record<EvolutionId, string>,
+
+  evolutionDescriptions: {
+    power: '+40 chips when scored.',
+    resonance: '×1.75 multiplier when scored with another card of the same rank.',
+  } satisfies Record<EvolutionId, string>,
 
   modifierNames: {
     'heart-boost': 'Heart Boost',

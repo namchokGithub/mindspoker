@@ -21,7 +21,7 @@ export type Difficulty = 'easy' | 'normal'
 
 export const difficulties: Record<Difficulty, { targetScores: number[] }> = {
   easy: { targetScores: [200, 300, 500, 900, 1500, 2200] },
-  normal: { targetScores: [300, 500, 800, 1300, 2000, 3000] },
+  normal: { targetScores: [350, 600, 950, 1550, 2400, 3600] },
 }
 
 /** Undefined for a challenge, or when the targets do not match any difficulty. */

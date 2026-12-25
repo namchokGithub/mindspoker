@@ -89,6 +89,7 @@ export function HandGuide({ game }: { game: GameState }) {
     <ul className="divide-y">
       {guide.map(({ handType, example, scoringCount }) => {
         const { level, chips, multiplier } = getHandBase(game, handType)
+        const evolveCount = game.config.sacrificeEvolutions[handType]
         const cards = parseExample(example)
         return (
           <li key={handType} className="flex flex-col gap-2 py-3">
@@ -101,7 +102,10 @@ export function HandGuide({ game }: { game: GameState }) {
                 {chips} × {multiplier}
               </p>
             </div>
-            <p className="text-muted-foreground">{t.handDescriptions[handType](rules)}</p>
+            <p className="text-muted-foreground">
+              {t.handDescriptions[handType](rules)}
+              {evolveCount > 0 && ` ${t.guide.evolves(evolveCount)}`}
+            </p>
             <MiniCards
               cards={cards}
               highlightedCardIds={cards.slice(0, scoringCount).map(({ id }) => id)}

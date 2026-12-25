@@ -24,6 +24,7 @@ import { ModifierBar } from '@/features/gameplay/modifier-bar'
 import { PlayArea } from '@/features/gameplay/play-area'
 import { RewardPicker } from '@/features/gameplay/reward-picker'
 import { RunHistory } from '@/features/gameplay/run-history'
+import { SacrificeDialog } from '@/features/gameplay/sacrifice-dialog'
 import { ShopPanel } from '@/features/gameplay/shop-panel'
 import { sortCards, type SortKey } from '@/features/gameplay/sort-cards'
 import { useSelectionStore } from '@/features/gameplay/selection-store'
@@ -34,8 +35,14 @@ import { useGameStore } from '@/stores/game-store'
 
 const slideEvents: GameEvent['type'][] = ['CARDS_DRAWN', 'SHOP_REROLLED', 'CARD_REMOVED']
 
+const rewardEvents: GameEvent['type'][] = ['REWARD_CHOSEN', 'ITEM_BOUGHT', 'HAND_SACRIFICED']
+
 /** Long enough to ignore the second tap of a double tap. */
 const DOUBLE_TAP_MS = 400
+
+// Three buttons above two on narrow screens, and one row on wide screens.
+const topButtonClass = 'col-span-2 h-11 px-1 sm:col-span-1'
+const bottomButtonClass = 'col-span-3 h-11 px-1 sm:col-span-1'
 
 type NextAction = 'nextRound' | 'continueRun'
 
@@ -115,7 +122,7 @@ function Game({ game }: { game: GameState }) {
     const types = eventBatch.events.map(({ type }) => type)
     if (types.includes('RUN_LOST')) playSound('lose')
     else if (types.includes('ROUND_WON')) playSound('win')
-    else if (types.includes('REWARD_CHOSEN') || types.includes('ITEM_BOUGHT')) playSound('reward')
+    else if (types.some((type) => rewardEvents.includes(type))) playSound('reward')
     else if (types.some((type) => slideEvents.includes(type))) playSound('slide')
   }, [eventBatch, isAnimating])
 
@@ -136,6 +143,8 @@ function Game({ game }: { game: GameState }) {
     const { selectedIds: cardIds } = useSelectionStore.getState()
     if (dispatch({ type, cardIds }) === null) clear()
   }
+  const sacrificed = eventBatch?.events.find((event) => event.type === 'HAND_SACRIFICED') ?? null
+  const statusRef = useRef<HTMLParagraphElement>(null)
   const select = (id: string) => {
     skip()
     const before = useSelectionStore.getState().selectedIds
@@ -214,6 +223,7 @@ function Game({ game }: { game: GameState }) {
         preview={preview && { cardIds: selectedIds, result: preview }}
         challengeRule={challengeId && t.challengeRules[challengeId]}
         lastPlayed={selectedIds.length === 0 ? played : null}
+        lastSacrifice={selectedIds.length === 0 ? sacrificed : null}
         step={step}
         onSkip={skip}
         nextAction={
@@ -254,16 +264,21 @@ function Game({ game }: { game: GameState }) {
         />
       ) : isPlaying ? (
         <div className="flex flex-col items-center gap-2">
-          <p aria-live="polite" className="min-h-5 text-center text-sm text-muted-foreground">
+          <p
+            ref={statusRef}
+            tabIndex={-1}
+            aria-live="polite"
+            className="min-h-5 text-center text-sm text-muted-foreground outline-none"
+          >
             {t.game.selectedCount(
               selectedIds.length,
               selectedIds.length === config.maxSelectedCards,
             )}{' '}
             {error && <span id="action-hint">{getErrorMessage(error, config, t)}</span>}
           </p>
-          <div className="grid w-full max-w-md grid-cols-2 gap-2 sm:grid-cols-4">
+          <div className="grid w-full max-w-xl grid-cols-6 gap-2 sm:grid-cols-5">
             <Button
-              className="h-11"
+              className={topButtonClass}
               disabled={playError !== null}
               aria-describedby={playError ? 'action-hint' : undefined}
               onClick={() => submit('playHand')}
@@ -272,16 +287,26 @@ function Game({ game }: { game: GameState }) {
             </Button>
             <Button
               variant="secondary"
-              className="h-11"
+              className={topButtonClass}
               disabled={discardError !== null}
               aria-describedby={discardError ? 'action-hint' : undefined}
               onClick={() => submit('discardHand')}
             >
               {t.game.discard}
             </Button>
+            <SacrificeDialog
+              game={game}
+              cardIds={selectedIds}
+              className={topButtonClass}
+              onSacrifice={(evolvedCardIds, evolutionId) => {
+                const action = { type: 'sacrificeHand', evolvedCardIds, evolutionId } as const
+                if (dispatch({ ...action, cardIds: selectedIds }) === null) clear()
+              }}
+              onDone={() => statusRef.current?.focus()}
+            />
             <Button
               variant="outline"
-              className="h-11"
+              className={bottomButtonClass}
               disabled={selectedIds.length === 0}
               onClick={clear}
             >
@@ -289,7 +314,7 @@ function Game({ game }: { game: GameState }) {
             </Button>
             <Button
               variant="outline"
-              className="h-11"
+              className={bottomButtonClass}
               onClick={() => setSortKey(sortKey === 'rank' ? 'suit' : 'rank')}
             >
               {sortKey === 'rank' ? t.game.sortBySuit : t.game.sortByRank}

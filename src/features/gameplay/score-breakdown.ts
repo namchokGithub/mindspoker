@@ -1,6 +1,7 @@
 import { enhancements } from '@/content/enhancements'
+import { evolutions } from '@/content/evolutions'
 import { getModifier } from '@/content/modifiers'
-import type { EffectSource, GameState, ScoringResult, ScoringStep } from '@/engine'
+import type { Card, EffectSource, GameState, ScoringResult, ScoringStep } from '@/engine'
 import type { Messages } from '@/i18n/en'
 
 interface Contribution {
@@ -31,7 +32,7 @@ function describe(steps: ScoringStep[], t: Messages): string {
 }
 
 /**
- * Summarizes what each kind of special card and each modifier did, using only the steps reported
+ * Summarizes what each kind of special or evolved card and each modifier did, using only the steps reported
  * by the engine.
  */
 export function getContributions(
@@ -41,16 +42,25 @@ export function getContributions(
 ): Contribution[] {
   const getSteps = (isSource: (source: EffectSource) => boolean) =>
     steps.filter((step) => 'source' in step && isSource(step.source))
+  const describeCards = (isIncluded: (card: Card) => boolean) => {
+    const cardIds = deck.filter(isIncluded).map(({ id }) => id)
+    return describe(
+      getSteps((source) => source.type === 'card' && cardIds.includes(source.cardId)),
+      t,
+    )
+  }
 
   return [
-    ...enhancements.map(({ id }) => {
-      const cardIds = deck.filter((card) => card.enhancementId === id).map((card) => card.id)
-      const text = describe(
-        getSteps((source) => source.type === 'card' && cardIds.includes(source.cardId)),
-        t,
-      )
-      return { id, name: t.enhancementNames[id], text }
-    }),
+    ...enhancements.map(({ id }) => ({
+      id: `enhancement-${id}`,
+      name: t.enhancementNames[id],
+      text: describeCards((card) => card.enhancementId === id),
+    })),
+    ...evolutions.map(({ id }) => ({
+      id: `evolution-${id}`,
+      name: t.evolutionNames[id],
+      text: describeCards((card) => card.evolutionId === id),
+    })),
     ...modifiers.map(({ id, definitionId }) => {
       const text = describe(
         getSteps((source) => source.type === 'modifier' && source.modifierId === id),

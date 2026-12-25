@@ -1,4 +1,6 @@
 import {
+  AudioWaveform,
+  ChevronsUp,
   CirclePlus,
   Club,
   Diamond,
@@ -11,7 +13,9 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 
-import { getEnhancement, isAnySuit } from '@/content/enhancements'
+import { getCardEffectName } from '@/components/cards/card-name'
+import { isAnySuit } from '@/content/enhancements'
+import type { EvolutionId } from '@/content/evolutions'
 import type { Card, Suit } from '@/engine'
 import { useMessages } from '@/i18n/use-messages'
 import { cn } from '@/lib/utils'
@@ -31,6 +35,11 @@ const enhancementIcons: Record<string, LucideIcon> = {
   wild: Sparkles,
 }
 
+export const evolutionIcons: Record<EvolutionId, LucideIcon> = {
+  power: ChevronsUp,
+  resonance: AudioWaveform,
+}
+
 const isRedSuit = (suit: Suit) => suit === 'hearts' || suit === 'diamonds'
 
 /** The look of a card. The parent sets its width and accessible name. */
@@ -38,6 +47,9 @@ export function CardFace({ card, className }: { card: Omit<Card, 'id'>; classNam
   const t = useMessages()
   const SuitIcon = suitIcons[card.suit]
   const EnhancementIcon = card.enhancementId && enhancementIcons[card.enhancementId]
+  const EvolutionIcon =
+    card.evolutionId && (evolutionIcons as Record<string, LucideIcon>)[card.evolutionId]
+  const BadgeIcon = EnhancementIcon || EvolutionIcon
   const isWild = isAnySuit(card)
   const isRed = !isWild && isRedSuit(card.suit)
 
@@ -70,14 +82,22 @@ export function CardFace({ card, className }: { card: Omit<Card, 'id'>; classNam
       ) : (
         <SuitIcon className="absolute right-[13%] bottom-[11%] size-[42cqw] fill-current" />
       )}
-      {card.enhancementId && EnhancementIcon && (
+      {BadgeIcon && (
         <>
-          <span className="absolute top-[6%] right-[8%] flex size-[36cqw] items-center justify-center rounded-full bg-secondary text-secondary-foreground">
-            <EnhancementIcon className="size-[24cqw]" />
+          <span
+            className={cn(
+              'absolute top-[6%] right-[8%] flex size-[36cqw] items-center justify-center',
+              // The shape is different too, so color is not the only sign.
+              EvolutionIcon
+                ? 'rounded-[20%] bg-card-ink text-primary'
+                : 'rounded-full bg-secondary text-secondary-foreground',
+            )}
+          >
+            <BadgeIcon className="size-[24cqw]" />
           </span>
           {/* Hidden on small cards, where the text would be too small to read. */}
           <span className="absolute inset-x-0 top-[42%] hidden text-center text-xs leading-none font-semibold text-card-ink @min-[4.5rem]:block">
-            {t.enhancementNames[getEnhancement(card.enhancementId).id]}
+            {getCardEffectName(card, t)}
           </span>
         </>
       )}

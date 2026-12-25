@@ -2,6 +2,7 @@ import { useMemo, type ReactNode } from 'react'
 
 import { getCardName } from '@/components/cards/card-name'
 import { MiniCards } from '@/components/cards/mini-cards'
+import { getEvolution } from '@/content/evolutions'
 import { getModifier } from '@/content/modifiers'
 import {
   ENGINE_VERSION,
@@ -15,25 +16,31 @@ import type { Messages } from '@/i18n/en'
 import { useMessages } from '@/i18n/use-messages'
 import { formatNumber } from '@/lib/format-number'
 
+/** Each entry keeps the cards that had evolved by then, so older entries show the older cards. */
 interface RoundHistory {
   round: number
   targetScore: number
   score: number
-  entries: GameEvent[]
+  entries: { event: GameEvent; evolvedCardIds: string[] }[]
 }
 
 /** Replaying the actions gives the full history, so it also works for a restored run. */
 function getHistory({ runId, seed, config }: GameState, actions: GameAction[]): RoundHistory[] {
   const { events } = replayRun({ engineVersion: ENGINE_VERSION, runId, seed, config, actions })
   const rounds: RoundHistory[] = []
+  let evolvedCardIds: string[] = []
   for (const event of events) {
     const current = rounds.at(-1)
+    if (event.type === 'HAND_SACRIFICED') {
+      evolvedCardIds = [...evolvedCardIds, ...event.evolvedCardIds]
+    }
     if (event.type === 'ROUND_STARTED') {
       rounds.push({ round: event.round, targetScore: event.targetScore, score: 0, entries: [] })
     } else if (current && event.type === 'HAND_PLAYED') {
       current.score = event.roundScore
-      current.entries.push(event)
+      current.entries.push({ event, evolvedCardIds })
     } else if (
+      event.type === 'HAND_SACRIFICED' ||
       event.type === 'CARDS_DISCARDED' ||
       event.type === 'RUN_CONTINUED' ||
       event.type === 'REWARD_CHOSEN' ||
@@ -41,7 +48,7 @@ function getHistory({ runId, seed, config }: GameState, actions: GameAction[]): 
       event.type === 'SHOP_REROLLED' ||
       event.type === 'CARD_REMOVED'
     ) {
-      current?.entries.push(event)
+      current?.entries.push({ event, evolvedCardIds })
     }
   }
   return rounds
@@ -70,13 +77,16 @@ export function RunHistory({ game, actions }: RunHistoryProps) {
   const rounds = useMemo(() => getHistory(game, actions), [game, actions])
   // Removed cards are no longer in the deck, but earlier rounds still show them.
   const removedCards = rounds.flatMap(({ entries }) =>
-    entries.flatMap((event) => (event.type === 'CARD_REMOVED' ? [event.card] : [])),
+    entries.flatMap(({ event }) => (event.type === 'CARD_REMOVED' ? [event.card] : [])),
   )
   const allCards = [...game.deck, ...removedCards]
-  const getCards = (cardIds: string[]) =>
-    cardIds.map((cardId) => allCards.find(({ id }) => id === cardId)!)
 
-  const renderEntry = (event: GameEvent): ReactNode => {
+  const renderEntry = ({ event, evolvedCardIds }: RoundHistory['entries'][number]): ReactNode => {
+    const getCards = (cardIds: string[]) =>
+      cardIds.map((cardId) => {
+        const card = allCards.find(({ id }) => id === cardId)!
+        return evolvedCardIds.includes(cardId) ? card : { ...card, evolutionId: undefined }
+      })
     switch (event.type) {
       case 'HAND_PLAYED': {
         const { handType, handLevel, totalChips, multiplier, finalScore, scoringCardIds } =
@@ -97,6 +107,21 @@ export function RunHistory({ game, actions }: RunHistoryProps) {
           </>
         )
       }
+      case 'HAND_SACRIFICED':
+        return (
+          <>
+            <p>
+              <span className="font-medium">{t.sacrifice.done(t.handNames[event.handType])}</span>
+              <span className="block text-primary">
+                {t.sacrifice.evolved(
+                  event.evolvedCardIds.length,
+                  t.evolutionNames[getEvolution(event.evolutionId).id],
+                )}
+              </span>
+            </p>
+            <MiniCards cards={getCards(event.cardIds)} highlightedCardIds={event.evolvedCardIds} />
+          </>
+        )
       case 'CARDS_DISCARDED':
         return (
           <>
@@ -133,12 +158,12 @@ export function RunHistory({ game, actions }: RunHistoryProps) {
             <p className="py-2 text-muted-foreground">{t.history.empty}</p>
           ) : (
             <ol reversed className="divide-y">
-              {entries.toReversed().map((event, index) => (
+              {entries.toReversed().map((entry, index) => (
                 <li
                   key={entries.length - index}
                   className="flex flex-wrap items-center justify-between gap-2 py-2"
                 >
-                  {renderEntry(event)}
+                  {renderEntry(entry)}
                 </li>
               ))}
             </ol>

@@ -13,23 +13,23 @@ interface Challenge {
 const { rules, deck, shop } = createDefaultConfig()
 const twoSuits = deck.filter(({ suit }) => suit === 'spades' || suit === 'hearts')
 
-/** The targets are tuned by simulation, so a strong bot wins about 60% to 80% of its runs. */
+/** The targets are tuned by simulation, so a strong bot wins about 60% to 75% of its runs. */
 export const challenges: Record<ChallengeId, Challenge> = {
   'no-discards': {
-    targetScores: [100, 200, 400, 700, 1200, 1800],
+    targetScores: [100, 200, 450, 750, 1300, 2000],
     changes: { discardsPerRound: 0 },
   },
   'small-hand': {
-    targetScores: [200, 300, 500, 900, 1500, 2200],
+    targetScores: [200, 350, 550, 1000, 1650, 2400],
     changes: { rules: { ...rules, handSize: 6 } },
   },
   'no-shop': {
-    targetScores: [200, 300, 500, 900, 1500, 2200],
+    targetScores: [250, 400, 650, 1150, 1950, 2850],
     // The default shop sells nothing, so it never opens.
     changes: { roundMoney: 0, moneyPerPlayLeft: 0, shop },
   },
   'two-suits': {
-    targetScores: [500, 900, 1500, 2500, 4000, 6000],
+    targetScores: [550, 1000, 1650, 2750, 4400, 6600],
     changes: { deck: [...twoSuits, ...twoSuits] },
   },
 }

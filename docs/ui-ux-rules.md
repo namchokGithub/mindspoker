@@ -43,7 +43,7 @@ Rules for all MindsPoker screens and components. The visual direction describes 
 ## Languages
 
 - Put every text the player can see or hear in `src/i18n`, including accessible names. Do not write text in components.
-- Keep names of poker hands, modifiers, and special cards in English in the Thai version.
+- Keep names of poker hands, modifiers, special cards, and evolutions in English in the Thai version.
 - Check new screens in every language at 320px. Do not rely on the length or word order of English.
 - Let each language build its own sentences. Do not join translated parts in components, except a label and its value.
 
@@ -56,6 +56,7 @@ Modern Fantasy with elegant card design, based on the mascot. There is one dark 
 - **Secondary:** Magenta, from the mascot's body
 - **Card face:** Ivory with a gold edge
 - **Special cards:** A magenta badge with an icon for each type. Cards at least 72px wide also show the name, and the accessible name always includes it. A Wild card shows all four suits instead of one
+- **Evolved cards:** A dark square badge with a gold icon, with the same name rules as special cards
 - **Table:** Magenta felt with a dark rim, gold lines, and flat SVG chips. Card slots show the selected or played hand
 - **Type:** Cinzel for headings and card ranks, with Noto Serif Thai for Thai letters, and system sans-serif for body text
 - **Avoid:** Casino-style green felt and heavy 3D effects

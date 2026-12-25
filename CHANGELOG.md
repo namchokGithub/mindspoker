@@ -4,10 +4,17 @@ Finished work, latest first. Remaining work is in `docs/IMPLEMENTATION_PLAN.md`.
 
 ## Unreleased
 
+Unfinished runs from 0.3.0-beta cannot be continued. Settings and records are kept.
+
 ### Added
 
 - Four challenges: No Discards, Small Hand, No Shop, and Two Suits. Each has its own targets, ends after round 6, and is marked in the menu once completed.
 - Thai and English. The first visit uses the browser's language, and it can be changed in Settings.
+- Sacrifice. Once per round, a hand can be given up to evolve some of its cards for the rest of the run, with Might or Resonance. Evolved cards stay in the hand.
+
+### Changed
+
+- Targets in Normal and in every challenge are higher, because Sacrifice makes runs easier.
 
 ## 0.3.0-beta - 2026-12-25
 

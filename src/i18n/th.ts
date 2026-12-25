@@ -1,6 +1,6 @@
 import { en, type Messages } from '@/i18n/en'
 
-/** Names of poker hands, modifiers, and special cards stay in English, as Thai players know them. */
+/** Names of poker hands, modifiers, special cards, and evolutions stay in English, as Thai players know them. */
 export const th: Messages = {
   version: (version) => `เวอร์ชัน ${version}`,
   backToMenu: 'กลับเมนูหลัก',
@@ -49,6 +49,26 @@ export const th: Messages = {
     continueInEndless: 'เล่นต่อแบบไม่รู้จบ',
     newRun: 'เริ่มเกมใหม่',
     replaySeed: 'เล่นซ้ำ seed เดิม',
+  },
+
+  sacrifice: {
+    button: 'สละไพ่',
+    left: (count) => `เหลือ ${count} ครั้ง`,
+    evolves: (count) => `วิวัฒน์ ${count} ใบ`,
+    used: 'ใช้ไปแล้ว',
+    lastPlay: 'ครั้งสุดท้าย',
+    cannotEvolve: 'วิวัฒน์ไม่ได้',
+    title: (hand) => `สละ ${hand}?`,
+    description: 'ใช้สิทธิ์เล่น 1 ครั้งและไม่ได้คะแนน ไพ่ที่วิวัฒน์แล้วยังอยู่ในมือ และมีผลไปจนจบเกมนี้',
+    cost: (score, needed, playsLeft) =>
+      `เสีย ${score} คะแนน ยังขาดอีก ${needed} และจะเหลือเล่นได้ ${playsLeft} ครั้ง`,
+    chooseCards: (count) => `เลือกไพ่ที่จะวิวัฒน์ ${count} ใบ`,
+    evolvingCards: (count) => `ไพ่ที่จะวิวัฒน์ ${count} ใบ`,
+    chooseEvolution: 'เลือกเส้นทางวิวัฒน์',
+    confirm: 'สละไพ่',
+    cancel: 'เก็บไว้',
+    done: (hand) => `สละ ${hand}`,
+    evolved: (count, evolution) => `วิวัฒน์ ${count} ใบ: ${evolution}`,
   },
 
   errors: {
@@ -127,6 +147,7 @@ export const th: Messages = {
     title: 'สำรับของคุณ',
     description: 'ไพ่สีจางคือไพ่ที่จั่วไปแล้วในรอบนี้ ไพ่ทุกใบจะกลับมาในรอบถัดไป',
     specialCards: 'ไพ่พิเศษ',
+    evolvedCards: 'ไพ่ที่วิวัฒน์แล้ว',
     leftSuffix: (left, total) => ` เหลือ ${left} จาก ${total} ใบ`,
   },
 
@@ -135,12 +156,13 @@ export const th: Messages = {
     title: 'มือโป๊กเกอร์',
     description:
       'เรียงจากมือที่แรงที่สุด คะแนนพื้นฐานคือ ชิป × ตัวคูณ ไพ่ที่ได้คะแนนจะเพิ่มชิปของตัวเอง ไพ่ Wild นับเป็นทุกดอก',
+    evolves: (count) => `ถ้าสละ จะวิวัฒน์ ${count} ใบ`,
   },
 
   history: {
     button: 'ประวัติ',
     title: 'ประวัติเกมนี้',
-    description: 'ทุกครั้งที่เล่น ทิ้งไพ่ รับรางวัล และซื้อของ เรียงจากล่าสุด',
+    description: 'ทุกครั้งที่เล่น สละไพ่ ทิ้งไพ่ รับรางวัล และซื้อของ เรียงจากล่าสุด',
     round: (round) => `รอบ ${round}`,
     empty: 'ยังไม่ได้เล่น',
     discarded: 'ทิ้งไพ่',
@@ -162,7 +184,7 @@ export const th: Messages = {
     diamonds: 'ข้าวหลามตัด',
   },
 
-  cardName: (rank, suit, enhancement) => [enhancement, rank, suit].filter(Boolean).join(' '),
+  cardName: (rank, suit, effect) => [effect, rank, suit].filter(Boolean).join(' '),
 
   handNames: en.handNames,
 
@@ -205,6 +227,13 @@ export const th: Messages = {
     crystal: 'ตัวคูณ ×1.5 เมื่อได้คะแนน',
     echo: 'คิดคะแนนซ้ำอีก 1 ครั้ง',
     wild: 'นับเป็นทุกดอก',
+  },
+
+  evolutionNames: en.evolutionNames,
+
+  evolutionDescriptions: {
+    power: '+40 ชิปเมื่อได้คะแนน',
+    resonance: 'ตัวคูณ ×1.75 เมื่อได้คะแนนพร้อมไพ่แต้มเดียวกันใบอื่น',
   },
 
   modifierNames: en.modifierNames,
