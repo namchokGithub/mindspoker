@@ -79,7 +79,7 @@ export function createDefaultConfig(): GameConfig {
       fourOfAKind: { chips: 40, multiplier: 4 },
       straightFlush: { chips: 40, multiplier: 5 },
     },
-    rounds: [300, 400, 500, 800, 1100, 1500].map((targetScore) => ({ targetScore })),
+    rounds: [200, 300, 400, 550, 750, 1000].map((targetScore) => ({ targetScore })),
     modifierDefinitions: [],
     startingModifierIds: [],
     rewardPool: [],

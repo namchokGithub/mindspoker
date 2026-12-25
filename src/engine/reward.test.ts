@@ -17,7 +17,7 @@ const getIds = (rewards: Reward[]) =>
 
 /** Wins the current round by playing one king. */
 function win(config: Partial<GameConfig> = pool, state: Partial<GameState> = {}) {
-  const ready = createState('KS KD', { config, state: { score: 299, ...state } })
+  const ready = createState('KS KD', { config, state: { score: 199, ...state } })
   return act(ready, { type: 'playHand', cardIds: ['card-0'] })
 }
 
@@ -61,7 +61,7 @@ describe('rewards', () => {
   it.each([
     ['the pool is empty', { ...pool, rewardPool: [] }, {}],
     ['every modifier is owned', { ...pool, startingModifierIds: poolIds }, {}],
-    ['the run is won', pool, { round: 6, score: 1499 }],
+    ['the run is won', pool, { round: 6, score: 999 }],
     ['the run is lost', pool, { score: 0, playsRemaining: 1 }],
   ])('offers nothing when %s', (_, config, state) => {
     const next = win(config, state)

@@ -28,7 +28,7 @@ describe('startRun', () => {
     const { state } = startRun({ runId: 'r', seed: 's', config })
     config.rounds[0].targetScore = 1
 
-    expect(state.config.rounds[0].targetScore).toBe(300)
+    expect(state.config.rounds[0].targetScore).toBe(200)
   })
 
   it('throws when the config is invalid', () => {
@@ -58,27 +58,27 @@ describe('playHand', () => {
   it('wins on the last play when the score exactly reaches the target', () => {
     const state = createState('KS KD 7C', {
       drawPile: '2S',
-      state: { score: 240, playsRemaining: 1 },
+      state: { score: 140, playsRemaining: 1 },
     })
     const next = act(state, { type: 'playHand', cardIds: ['card-0', 'card-1'] })
 
-    expect(next.state).toMatchObject({ status: 'roundWon', score: 300, drawPile: ['card-3'] })
+    expect(next.state).toMatchObject({ status: 'roundWon', score: 200, drawPile: ['card-3'] })
     expect(eventTypes(next.events)).toEqual(['HAND_PLAYED', 'ROUND_WON'])
   })
 
   it('loses when no plays remain below the target', () => {
     const state = createState('KS KD 7C', {
       drawPile: '2S',
-      state: { score: 239, playsRemaining: 1 },
+      state: { score: 139, playsRemaining: 1 },
     })
     const next = act(state, { type: 'playHand', cardIds: ['card-0', 'card-1'] })
 
-    expect(next.state).toMatchObject({ status: 'runLost', score: 299, drawPile: ['card-3'] })
+    expect(next.state).toMatchObject({ status: 'runLost', score: 199, drawPile: ['card-3'] })
     expect(eventTypes(next.events)).toEqual(['HAND_PLAYED', 'RUN_LOST'])
   })
 
   it('wins the run in the final round', () => {
-    const state = createState('KS KD', { state: { round: 6, score: 1490 } })
+    const state = createState('KS KD', { state: { round: 6, score: 990 } })
     const next = act(state, { type: 'playHand', cardIds: ['card-0', 'card-1'] })
 
     expect(next.state.status).toBe('runWon')
@@ -131,7 +131,7 @@ describe('nextRound', () => {
       discardsRemaining: 4,
     })
     expect([...state.hand, ...state.drawPile]).not.toEqual([...first.hand, ...first.drawPile])
-    expect(events[0]).toEqual({ type: 'ROUND_STARTED', round: 2, targetScore: 400 })
+    expect(events[0]).toEqual({ type: 'ROUND_STARTED', round: 2, targetScore: 300 })
   })
 })
 

@@ -51,7 +51,7 @@ describe('modifiers', () => {
   it('round-growth adds 1 multiplier for each finished round', () => {
     const state = createState('KS KD', {
       config: withModifiers('round-growth'),
-      state: { score: 290 },
+      state: { score: 190 },
     })
     const won = act(state, { type: 'playHand', cardIds: ['card-0'] })
     const { state: next } = act(won.state, { type: 'nextRound' })

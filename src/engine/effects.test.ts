@@ -251,11 +251,11 @@ describe('roundEnded', () => {
   })
 
   it.each([
-    ['roundWon', { score: 290 }, ['HAND_PLAYED', 'ROUND_WON', 'EFFECT_TRIGGERED']],
+    ['roundWon', { score: 190 }, ['HAND_PLAYED', 'ROUND_WON', 'EFFECT_TRIGGERED']],
     ['runLost', { playsRemaining: 1 }, ['HAND_PLAYED', 'EFFECT_TRIGGERED', 'RUN_LOST']],
     [
       'runWon',
-      { round: 6, score: 1490 },
+      { round: 6, score: 990 },
       ['HAND_PLAYED', 'ROUND_WON', 'EFFECT_TRIGGERED', 'RUN_WON'],
     ],
   ])('runs once for %s', (status, changes, types) => {

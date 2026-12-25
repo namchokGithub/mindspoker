@@ -24,7 +24,7 @@ describe('createDefaultConfig', () => {
       rankChips: { A: 11 },
       pokerHands: { pair: { chips: 10, multiplier: 2 } },
     })
-    expect(createDefaultConfig().rounds[0].targetScore).toBe(300)
+    expect(createDefaultConfig().rounds[0].targetScore).toBe(200)
     expect(createDefaultConfig().deck).toHaveLength(52)
   })
 })
