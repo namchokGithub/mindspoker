@@ -5,12 +5,13 @@ import {
   Gem,
   Heart,
   Repeat2,
+  Sparkles,
   Spade,
   Zap,
   type LucideIcon,
 } from 'lucide-react'
 
-import { getEnhancement } from '@/content/enhancements'
+import { getEnhancement, isAnySuit } from '@/content/enhancements'
 import type { Card, Suit } from '@/engine'
 import { cn } from '@/lib/utils'
 
@@ -26,13 +27,17 @@ const enhancementIcons: Record<string, LucideIcon> = {
   power: Zap,
   crystal: Gem,
   echo: Repeat2,
+  wild: Sparkles,
 }
+
+const isRedSuit = (suit: Suit) => suit === 'hearts' || suit === 'diamonds'
 
 /** The look of a card. The parent sets its width and accessible name. */
 export function CardFace({ card, className }: { card: Omit<Card, 'id'>; className?: string }) {
   const SuitIcon = suitIcons[card.suit]
   const EnhancementIcon = card.enhancementId && enhancementIcons[card.enhancementId]
-  const isRed = card.suit === 'hearts' || card.suit === 'diamonds'
+  const isWild = isAnySuit(card)
+  const isRed = !isWild && isRedSuit(card.suit)
 
   return (
     <span
@@ -46,9 +51,23 @@ export function CardFace({ card, className }: { card: Omit<Card, 'id'>; classNam
       <span className="absolute inset-[4%] rounded-md border border-card-edge/60" />
       <span className="absolute top-[7%] left-[10%] flex flex-col items-center font-heading text-[length:26cqw] leading-none font-bold">
         {card.rank}
-        <SuitIcon className="mt-[10%] size-[17cqw] fill-current" />
+        {!isWild && <SuitIcon className="mt-[10%] size-[17cqw] fill-current" />}
       </span>
-      <SuitIcon className="absolute right-[13%] bottom-[11%] size-[42cqw] fill-current" />
+      {isWild ? (
+        <span className="absolute right-[13%] bottom-[11%] grid grid-cols-2 gap-[3cqw]">
+          {(Object.keys(suitIcons) as Suit[]).map((suit) => {
+            const Icon = suitIcons[suit]
+            return (
+              <Icon
+                key={suit}
+                className={cn('size-[24cqw] fill-current', isRedSuit(suit) && 'text-suit-red')}
+              />
+            )
+          })}
+        </span>
+      ) : (
+        <SuitIcon className="absolute right-[13%] bottom-[11%] size-[42cqw] fill-current" />
+      )}
       {card.enhancementId && EnhancementIcon && (
         <>
           <span className="absolute top-[6%] right-[8%] flex size-[36cqw] items-center justify-center rounded-full bg-secondary text-secondary-foreground">

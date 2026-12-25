@@ -73,7 +73,7 @@ function RunInfo({ game }: { game: GameState }) {
         label="Guide"
         icon={BookOpen}
         title="Poker hands"
-        description="Strongest first. The base score is chips × multiplier. Scoring cards add their chips."
+        description="Strongest first. The base score is chips × multiplier. Scoring cards add their chips. A Wild card counts as every suit."
       >
         <HandGuide game={game} />
       </InfoDialog>

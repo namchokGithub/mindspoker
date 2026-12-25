@@ -1,9 +1,9 @@
 import { MiniCards } from '@/components/cards/mini-cards'
-import { enhancements } from '@/content/enhancements'
+import { enhancements, isAnySuit } from '@/content/enhancements'
 import type { Card, GameState } from '@/engine'
 import { sortCards } from '@/features/gameplay/sort-cards'
 
-const suits: Card['suit'][] = ['spades', 'hearts', 'clubs', 'diamonds']
+const groups: (Card['suit'] | 'wild')[] = ['spades', 'hearts', 'clubs', 'diamonds', 'wild']
 
 /** Shows which cards are left, but never the order they will be drawn in. */
 export function DeckView({ game }: { game: GameState }) {
@@ -28,16 +28,17 @@ export function DeckView({ game }: { game: GameState }) {
           </ul>
         </section>
       )}
-      {suits.map((suit) => {
+      {groups.map((group) => {
         const cards = sortCards(
-          game.deck.filter((card) => card.suit === suit),
+          game.deck.filter((card) => (isAnySuit(card) ? 'wild' : card.suit) === group),
           'rank',
         )
+        if (cards.length === 0) return null
         const left = cards.filter(({ id }) => game.drawPile.includes(id)).map(({ id }) => id)
         return (
-          <section key={suit} aria-labelledby={`deck-${suit}`} className="flex flex-col gap-2">
-            <h3 id={`deck-${suit}`} className="font-semibold">
-              <span className="capitalize">{suit}</span>
+          <section key={group} aria-labelledby={`deck-${group}`} className="flex flex-col gap-2">
+            <h3 id={`deck-${group}`} className="font-semibold">
+              <span className="capitalize">{group}</span>
               <span className="font-normal text-muted-foreground">
                 , {left.length} of {cards.length} left
               </span>

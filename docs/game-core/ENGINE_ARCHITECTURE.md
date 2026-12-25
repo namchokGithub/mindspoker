@@ -67,10 +67,11 @@ effects, rules, evaluate-hand, rng, card, config ──> types
 | Module             | Function                                                | หน้าที่                                                   |
 | ------------------ | ------------------------------------------------------- | ------------------------------------------------------ |
 | `card.ts`          | `createDeck(config)`                                    | สร้างไพ่พร้อม ID `card-0`, `card-1` ตามลำดับใน Config      |
+| `card.ts`          | `hasSuit(card, suit, config)`                           | ตรวจ Suit โดยรวมไพ่ที่นับเป็นทุก Suit                     |
 | `config.ts`        | `createDefaultConfig()`, `validateConfig(config)`       | คืนค่าเริ่มต้นชุดใหม่ทุกครั้ง และ throw เมื่อ Config ไม่ถูกต้อง       |
 | `rng.ts`           | `createRngState(seed, stream)`, `shuffle(items, rng)`   | คืนผลลัพธ์พร้อม RNG State ใหม่ โดยไม่แก้ Input                |
 | `rules.ts`         | `getActiveRules(state)`, `getHandBase(state, handType)` | จุดเดียวที่คำนวณกฎและค่า Base ตาม Hand Level     |
-| `evaluate-hand.ts` | `evaluateHand(cards, rules)`                            | คืนประเภทมือและ Scoring Cards                            |
+| `evaluate-hand.ts` | `evaluateHand(cards, rules, hasSuit)`                          | คืนประเภทมือและ Scoring Cards                            |
 | `effects.ts`       | ฟังก์ชันตรวจ Condition, หา Amount, Retrigger และ Operation | ไม่เปลี่ยน Game State เอง คืนผลให้ `score.ts` หรือ `game.ts` |
 | `score.ts`         | `scoreHand(state, cardIds)`                             | คืน `ScoreOutcome` ใช้ร่วมกันทั้ง Play และ Preview           |
 

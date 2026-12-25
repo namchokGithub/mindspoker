@@ -244,11 +244,13 @@ interface EnhancementDefinition {
   id: string
   operations: { type: 'addChips' | 'addMultiplier' | 'timesMultiplier'; amount: number }[]
   retriggers: number
+  anySuit: boolean // นับเป็นทุก Suit
 }
 ```
 
 - ไพ่พิเศษคือ `Card` ที่มี `enhancementId` ข้อมูลของแต่ละแบบอยู่ใน `src/content/enhancements.ts` และลำดับในไฟล์มีผลต่อการสุ่ม จึงให้เพิ่มแบบใหม่ต่อท้าย
 - ในแต่ละรอบ ผลของไพ่ทำงานหลังเพิ่ม Chips ของไพ่ และก่อน `cardScored` ของ Modifier
+- ทุกส่วนของ Engine ที่ตรวจ Suit ต้องใช้ `hasSuit` จาก `card.ts` เพื่อรองรับ `anySuit`
 - Retrigger ของไพ่มาก่อน Retrigger ของ Modifier
 - ไพ่ที่ซื้อได้ ID ถัดจากไพ่ใบสุดท้ายใน Deck และเข้า Draw Pile ทันที Round ถัดไปจะสับใหม่ทั้ง Deck
 
@@ -268,7 +270,7 @@ type RuleChange =
   | { rule: 'allPlayedCardsScore'; operation: 'set'; value: boolean }
 
 getActiveRules(state: GameState): GameRules
-evaluateHand(cards: Card[], rules: GameRules): HandEvaluation
+evaluateHand(cards: Card[], rules: GameRules, hasSuit?: (card: Card, suit: Suit) => boolean): HandEvaluation
 ```
 
 - `getActiveRules` เริ่มจาก `config.rules` แล้วใช้ `ruleChanges` ของ Modifier จากซ้ายไปขวา
@@ -321,7 +323,7 @@ interface Retrigger {
 - Effect เปลี่ยน Game State ได้ผ่าน Operation เท่านั้น
 - ห้ามเขียนเงื่อนไขเฉพาะ Modifier ID ใน Engine ถ้าจำเป็นต้องทำ แปลว่ายังขาด Operation
 
-ยังไม่รองรับใน v1 และให้เพิ่มเมื่อมีการ์ดที่ต้องใช้จริง: คัดลอก Modifier อื่น, Effect แบบสุ่ม, ไพ่พิเศษที่เปลี่ยนการนับมือ และการลบไพ่ออกจาก Deck
+ยังไม่รองรับใน v1 และให้เพิ่มเมื่อมีการ์ดที่ต้องใช้จริง: คัดลอก Modifier อื่น, Effect แบบสุ่ม, ไพ่ที่เป็นได้ทุก Rank และการลบไพ่ออกจาก Deck
 
 ### Modifiers
 

@@ -111,6 +111,8 @@ export interface EnhancementDefinition {
   operations: { type: ScoringOperationType; amount: number }[]
   /** Extra times the card scores. */
   retriggers: number
+  /** Counts as every suit at once, for hands and for the conditions of modifiers. */
+  anySuit: boolean
 }
 
 // Rewards

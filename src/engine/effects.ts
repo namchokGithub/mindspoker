@@ -1,3 +1,4 @@
+import { hasSuit } from './card'
 import type {
   Amount,
   Card,
@@ -23,11 +24,15 @@ export type ResolvedOperation =
   | { type: 'drawCards'; count: number }
   | { type: 'addCounter'; counter: string; value: number }
 
-function matches(conditions: Condition[], { card, handType, cardCount }: EffectContext): boolean {
+function matches(
+  conditions: Condition[],
+  { card, handType, cardCount }: EffectContext,
+  config: GameConfig,
+): boolean {
   return conditions.every((condition) => {
     switch (condition.type) {
       case 'cardSuit':
-        return card !== undefined && condition.suits.includes(card.suit)
+        return card !== undefined && condition.suits.some((suit) => hasSuit(card, suit, config))
       case 'cardRank':
         return card !== undefined && condition.ranks.includes(card.rank)
       case 'handType':
@@ -72,7 +77,7 @@ export function getRetriggerSources(
 ): EffectSource[] {
   return modifiers.flatMap((modifier) =>
     getDefinition(config, modifier)
-      .retriggers.filter(({ conditions }) => matches(conditions, context))
+      .retriggers.filter(({ conditions }) => matches(conditions, context, config))
       .flatMap(({ count }) =>
         Array.from(
           { length: count },
@@ -97,7 +102,7 @@ export function runEffects(
     const source: EffectSource = { type: 'modifier', modifierId: modifier.id }
     let counters = modifier.counters
     for (const effect of getDefinition(config, modifier).effects) {
-      if (effect.trigger !== trigger || !matches(effect.conditions, context)) continue
+      if (effect.trigger !== trigger || !matches(effect.conditions, context, config)) continue
       for (const operation of effect.operations) {
         const resolved = resolveOperation(operation, counters)
         if (resolved.type === 'addCounter') {

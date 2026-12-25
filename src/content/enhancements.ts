@@ -1,4 +1,4 @@
-import type { EnhancementDefinition } from '@/engine'
+import type { Card, EnhancementDefinition } from '@/engine'
 
 export interface Enhancement extends EnhancementDefinition {
   name: string
@@ -13,6 +13,7 @@ export const enhancements: Enhancement[] = [
     description: '+30 chips when scored.',
     operations: [{ type: 'addChips', amount: 30 }],
     retriggers: 0,
+    anySuit: false,
   },
   {
     id: 'power',
@@ -20,6 +21,7 @@ export const enhancements: Enhancement[] = [
     description: '+4 multiplier when scored.',
     operations: [{ type: 'addMultiplier', amount: 4 }],
     retriggers: 0,
+    anySuit: false,
   },
   {
     id: 'crystal',
@@ -27,6 +29,7 @@ export const enhancements: Enhancement[] = [
     description: '×1.5 multiplier when scored.',
     operations: [{ type: 'timesMultiplier', amount: 1.5 }],
     retriggers: 0,
+    anySuit: false,
   },
   {
     id: 'echo',
@@ -34,6 +37,15 @@ export const enhancements: Enhancement[] = [
     description: 'Scores 1 extra time.',
     operations: [],
     retriggers: 1,
+    anySuit: false,
+  },
+  {
+    id: 'wild',
+    name: 'Wild',
+    description: 'Counts as every suit.',
+    operations: [],
+    retriggers: 0,
+    anySuit: true,
   },
 ]
 
@@ -41,4 +53,8 @@ export function getEnhancement(id: string): Enhancement {
   const enhancement = enhancements.find((item) => item.id === id)
   if (!enhancement) throw new Error(`Unknown enhancement: ${id}`)
   return enhancement
+}
+
+export function isAnySuit({ enhancementId }: Pick<Card, 'enhancementId'>): boolean {
+  return enhancementId !== undefined && getEnhancement(enhancementId).anySuit
 }

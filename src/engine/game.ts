@@ -21,10 +21,10 @@ import type {
 } from './types'
 
 /** Increase when the shape of GameState changes. */
-const SCHEMA_VERSION = 6
+const SCHEMA_VERSION = 7
 
 /** Increase when the same input gives a different result. */
-export const ENGINE_VERSION = 6
+export const ENGINE_VERSION = 7
 
 interface PendingTrigger {
   trigger: EffectTrigger

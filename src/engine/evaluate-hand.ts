@@ -1,4 +1,8 @@
-import type { Card, GameRules, HandEvaluation, PokerHandType, Rank } from './types'
+import type { Card, GameRules, HandEvaluation, PokerHandType, Rank, Suit } from './types'
+
+const SUITS: Suit[] = ['spades', 'hearts', 'clubs', 'diamonds']
+
+type HasSuit = (card: Card, suit: Suit) => boolean
 
 const LOW_ACE = 1
 const HIGH_ACE = 14
@@ -47,12 +51,23 @@ function findLongestRun(cards: Card[]): Card[] {
   return longest
 }
 
-function findBestHand(cards: Card[], rules: GameRules): [PokerHandType, Card[]] {
-  const suited = groupBy(cards, ({ suit }) => suit).sort((a, b) => b.length - a.length)[0]
+/** Returns the group with the most cards. Higher ranks win a tie, which needs any-suit cards. */
+function findLargest(groups: Card[][]): Card[] {
+  const getRankTotal = (cards: Card[]) =>
+    cards.reduce((total, { rank }) => total + RANK_ORDER[rank], 0)
+  return groups.reduce((best, group) => {
+    const difference = group.length - best.length || getRankTotal(group) - getRankTotal(best)
+    return difference > 0 ? group : best
+  })
+}
+
+function findBestHand(cards: Card[], rules: GameRules, hasSuit: HasSuit): [PokerHandType, Card[]] {
+  const suitGroups = SUITS.map((suit) => cards.filter((card) => hasSuit(card, suit)))
+  const suited = findLargest(suitGroups)
   const rankGroups = groupBy(cards, ({ rank }) => rank).sort((a, b) => b.length - a.length)
   const [largest, second = []] = rankGroups
 
-  const suitedRun = findLongestRun(suited)
+  const suitedRun = findLargest(suitGroups.map(findLongestRun))
   if (suitedRun.length >= Math.max(rules.flushSize, rules.straightSize)) {
     const isRoyal = suitedRun.length === 5 && suitedRun[0].rank === 'A'
     return [isRoyal ? 'royalStraightFlush' : 'straightFlush', suitedRun]
@@ -72,8 +87,12 @@ function findBestHand(cards: Card[], rules: GameRules): [PokerHandType, Card[]] 
 }
 
 /** Expects one to five cards in selection order. */
-export function evaluateHand(cards: Card[], rules: GameRules): HandEvaluation {
-  const [handType, handCards] = findBestHand(cards, rules)
+export function evaluateHand(
+  cards: Card[],
+  rules: GameRules,
+  hasSuit: HasSuit = (card, suit) => card.suit === suit,
+): HandEvaluation {
+  const [handType, handCards] = findBestHand(cards, rules, hasSuit)
   const scoringCards = rules.allPlayedCardsScore
     ? cards
     : cards.filter((card) => handCards.includes(card))

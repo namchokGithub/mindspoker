@@ -52,12 +52,20 @@ describe('validateConfig', () => {
       'gold.addChips',
       (c) =>
         (c.enhancementDefinitions = [
-          { id: 'gold', operations: [{ type: 'addChips', amount: -1 }], retriggers: 0 },
+          {
+            id: 'gold',
+            operations: [{ type: 'addChips', amount: -1 }],
+            retriggers: 0,
+            anySuit: false,
+          },
         ]),
     ],
     [
       'gold.retriggers',
-      (c) => (c.enhancementDefinitions = [{ id: 'gold', operations: [], retriggers: 0.5 }]),
+      (c) =>
+        (c.enhancementDefinitions = [
+          { id: 'gold', operations: [], retriggers: 0.5, anySuit: false },
+        ]),
     ],
     ['shop.cardSize', (c) => (c.shop.cardSize = -1)],
     ['endlessGrowth', (c) => (c.endlessGrowth = 1)],

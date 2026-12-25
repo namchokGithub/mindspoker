@@ -36,7 +36,7 @@ describe('restoreRun', () => {
           ...config,
           enhancementDefinitions: [
             ...config.enhancementDefinitions,
-            { id: 'removed', operations: [], retriggers: 0 },
+            { id: 'removed', operations: [], retriggers: 0, anySuit: false },
           ],
         },
       },

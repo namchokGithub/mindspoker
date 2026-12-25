@@ -1,3 +1,4 @@
+import { hasSuit } from './card'
 import { getRetriggerSources, runEffects, type EffectContext } from './effects'
 import { evaluateHand } from './evaluate-hand'
 import { getActiveRules, getHandBase } from './rules'
@@ -22,7 +23,9 @@ export function scoreHand(state: GameState, cardIds: string[]): ScoreOutcome {
   const { config } = state
   const cardsById = new Map(state.deck.map((card) => [card.id, card]))
   const cards = cardIds.map((id) => cardsById.get(id)!)
-  const { handType, scoringCardIds } = evaluateHand(cards, getActiveRules(state))
+  const { handType, scoringCardIds } = evaluateHand(cards, getActiveRules(state), (card, suit) =>
+    hasSuit(card, suit, config),
+  )
 
   const steps: ScoringStep[] = []
   const events: GameEvent[] = []

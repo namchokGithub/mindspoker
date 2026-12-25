@@ -68,6 +68,56 @@ describe('special cards', () => {
     ])
   })
 
+  it.each([
+    ['a flush of any suit', 'KS 9S 7S 4S 2H', { 4: 'wild' }, 'flush'],
+    ['a flush in another suit', 'KD 9D 7D 4D 2S', { 4: 'wild' }, 'flush'],
+    [
+      'a flush with several wild cards',
+      'KS 9H 7D 4C 2H',
+      { 0: 'wild', 2: 'wild', 3: 'wild' },
+      'flush',
+    ],
+    [
+      'a flush of wild cards only',
+      'KS 9H 7D 4C 2H',
+      { 0: 'wild', 1: 'wild', 2: 'wild', 3: 'wild', 4: 'wild' },
+      'flush',
+    ],
+    ['a straight flush', '9H 8H 7S 6H 5H', { 2: 'wild' }, 'straightFlush'],
+    ['a royal straight flush', 'AH KH QH JH 10C', { 4: 'wild' }, 'royalStraightFlush'],
+    ['nothing when two suits are missing', 'KS 9S 7S 4D 2H', { 4: 'wild' }, 'highCard'],
+    ['no other rank', 'KS QH', { 1: 'wild' }, 'highCard'],
+  ])('wild makes %s', (_, hand, special, handType) => {
+    expect(preview(hand, special).handType).toBe(handType)
+  })
+
+  it('wild completes a flush of 4 cards, and only its cards score', () => {
+    const { handType, scoringCardIds } = preview('KS 9S 7S 2H 5D', { 3: 'wild' }, ['four-flush'])
+
+    expect(handType).toBe('flush')
+    expect(scoringCardIds).toEqual(['card-0', 'card-1', 'card-2', 'card-3'])
+  })
+
+  it('wild takes the flush with higher cards when two are possible', () => {
+    // The 3 wild cards make a flush of 4 with the 2 or with the ace.
+    const hand = preview('2H KS 9D 7C AS', { 1: 'wild', 2: 'wild', 3: 'wild' }, ['four-flush'])
+
+    expect(hand.handType).toBe('flush')
+    expect(hand.scoringCardIds).toEqual(['card-1', 'card-2', 'card-3', 'card-4'])
+  })
+
+  it('wild counts for every modifier that looks for a suit', () => {
+    // Club ace: Heart Echo scores it twice. Each pass: 11 + 15 chips, and +2 multiplier.
+    const { totalChips, multiplier } = preview('AC', { 0: 'wild' }, [
+      'heart-boost',
+      'heart-echo',
+      'spade-edge',
+    ])
+
+    expect(totalChips).toBe(5 + 2 * (11 + 15))
+    expect(multiplier).toBe(1 + 2 * 2)
+  })
+
   it('rounds the final score down', () => {
     expect(preview('6S', { 0: 'crystal' }).finalScore).toBe(Math.floor(11 * 1.5))
   })
@@ -98,7 +148,7 @@ describe('special cards', () => {
   it('keeps every invariant and replays exactly over random runs', () => {
     let cardsBought = 0
     let cardEffects = 0
-    for (let seed = 0; seed < 20; seed++) {
+    for (let seed = 0; seed < 40; seed++) {
       const { state, events } = playCheckedRun(`cards-${seed}`, {
         ...createGameConfig(),
         roundMoney: 20,

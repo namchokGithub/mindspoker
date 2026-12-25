@@ -57,10 +57,11 @@ export function createGameConfig(difficulty: Difficulty = 'easy'): GameConfig {
       rerollPrice: 2,
       rerollPriceIncrease: 1,
     },
-    enhancementDefinitions: enhancements.map(({ id, operations, retriggers }) => ({
+    enhancementDefinitions: enhancements.map(({ id, operations, retriggers, anySuit }) => ({
       id,
       operations,
       retriggers,
+      anySuit,
     })),
     cardPool: enhancements.map(({ id }) => id),
     rewardPool: [
