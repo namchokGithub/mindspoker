@@ -21,6 +21,11 @@ export function getActiveRules(state: GameState): GameRules {
   return rules
 }
 
+/** The money for winning the current round with the plays that are left. */
+export function getRoundMoney({ config, playsRemaining }: GameState): number {
+  return config.roundMoney + config.moneyPerPlayLeft * playsRemaining
+}
+
 function getLeveledHandType(handType: PokerHandType): LeveledHandType {
   return handType === 'royalStraightFlush' ? 'straightFlush' : handType
 }

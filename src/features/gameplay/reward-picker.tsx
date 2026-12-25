@@ -2,28 +2,14 @@ import { useRef, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
-import { getModifier } from '@/content/modifiers'
-import { getHandBase, type GameState, type Reward } from '@/engine'
-import { handLabels } from '@/features/gameplay/labels'
+import { getRoundMoney, type GameState } from '@/engine'
+import { describeReward } from '@/features/gameplay/describe-reward'
 import { cn } from '@/lib/utils'
 
 interface RewardPickerProps {
   game: GameState
   /** Null skips the reward. */
   onChoose: (optionIndex: number | null) => void
-}
-
-function describeReward(reward: Reward, game: GameState): { name: string; description: string } {
-  if (reward.type === 'modifier') return getModifier(reward.definitionId)
-
-  const { handType } = reward
-  const before = getHandBase(game, handType)
-  const handLevels = { ...game.handLevels, [handType]: before.level + 1 }
-  const after = getHandBase({ ...game, handLevels }, handType)
-  return {
-    name: `${handLabels[handType]}: level ${after.level}`,
-    description: `Base score goes from ${before.chips} × ${before.multiplier} to ${after.chips} × ${after.multiplier}.`,
-  }
 }
 
 /**
@@ -53,12 +39,13 @@ export function RewardPicker({ game, onChoose }: RewardPickerProps) {
             Choose a reward
           </DialogTitle>
           <DialogDescription>
-            Round {game.round} won with {game.score.toLocaleString()} points.
+            Round {game.round} won with {game.score.toLocaleString()} points. You earned $
+            {getRoundMoney(game)}.
           </DialogDescription>
         </div>
         <div className="grid w-full gap-2 sm:grid-cols-3">
           {game.rewardOptions.map((reward, index) => {
-            const { name, description } = describeReward(reward, game)
+            const { kind, name, description } = describeReward(reward, game)
             return (
               <button
                 key={name}
@@ -70,9 +57,7 @@ export function RewardPicker({ game, onChoose }: RewardPickerProps) {
                   index === selectedIndex && 'border-primary ring-2 ring-primary',
                 )}
               >
-                <span className="block text-xs text-primary">
-                  {reward.type === 'modifier' ? 'Modifier' : 'Hand level'}
-                </span>
+                <span className="block text-xs text-primary">{kind}</span>
                 <span className="block font-medium">{name}</span>
                 <span className="block text-sm text-muted-foreground">{description}</span>
               </button>

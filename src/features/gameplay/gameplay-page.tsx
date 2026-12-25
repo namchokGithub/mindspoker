@@ -6,7 +6,14 @@ import { PageLayout } from '@/app/page-layout'
 import { playSound } from '@/audio/play-sound'
 import { CardHand } from '@/components/cards/card-hand'
 import { Button } from '@/components/ui/button'
-import { applyAction, previewHand, type Card, type GameConfig, type GameState } from '@/engine'
+import {
+  applyAction,
+  previewHand,
+  type Card,
+  type GameAction,
+  type GameConfig,
+  type GameState,
+} from '@/engine'
 import { HandGuide } from '@/features/gameplay/hand-guide'
 import { InfoDialog } from '@/features/gameplay/info-dialog'
 import { getErrorMessage } from '@/features/gameplay/labels'
@@ -14,9 +21,13 @@ import { ModifierBar } from '@/features/gameplay/modifier-bar'
 import { PlayArea } from '@/features/gameplay/play-area'
 import { RewardPicker } from '@/features/gameplay/reward-picker'
 import { RunHistory } from '@/features/gameplay/run-history'
+import { ShopPanel } from '@/features/gameplay/shop-panel'
 import { useSelectionStore } from '@/features/gameplay/selection-store'
 import { useScoreSequence } from '@/features/gameplay/use-score-sequence'
 import { useGameStore } from '@/stores/game-store'
+
+/** Long enough to ignore the second tap of a double tap. */
+const DOUBLE_TAP_MS = 400
 
 type SortKey = 'rank' | 'suit'
 
@@ -68,8 +79,8 @@ function Game({ game }: { game: GameState }) {
     const types = eventBatch.events.map(({ type }) => type)
     if (types.includes('RUN_LOST')) playSound('lose')
     else if (types.includes('ROUND_WON')) playSound('win')
-    else if (types.includes('REWARD_CHOSEN')) playSound('reward')
-    else if (types.includes('CARDS_DRAWN')) playSound('slide')
+    else if (types.includes('REWARD_CHOSEN') || types.includes('ITEM_BOUGHT')) playSound('reward')
+    else if (types.includes('CARDS_DRAWN') || types.includes('SHOP_REROLLED')) playSound('slide')
   }, [eventBatch, isAnimating])
 
   // Leaving the page or starting another run removes the old selection.
@@ -94,6 +105,11 @@ function Game({ game }: { game: GameState }) {
     const before = useSelectionStore.getState().selectedIds
     toggle(id, config.maxSelectedCards)
     if (useSelectionStore.getState().selectedIds !== before) playSound('select')
+  }
+  // A double tap on the reward dialog must not buy an item or skip the shop behind it.
+  const rewardClosedAt = useRef(-Infinity)
+  const dispatchAfterReward = (action: GameAction) => {
+    if (performance.now() - rewardClosedAt.current >= DOUBLE_TAP_MS) dispatch(action)
   }
   const restart = (replay?: { seed: string; config: GameConfig }) => {
     clear()
@@ -127,6 +143,9 @@ function Game({ game }: { game: GameState }) {
           <span className="font-semibold text-foreground tabular-nums">
             {game.deck.length - game.drawPile.length}/{game.deck.length}
           </span>
+          <span className="block">
+            Money <span className="font-semibold text-foreground tabular-nums">${game.money}</span>
+          </span>
         </p>
         <div className="flex gap-2">
           <InfoDialog
@@ -141,7 +160,7 @@ function Game({ game }: { game: GameState }) {
             label="History"
             icon={History}
             title="Run history"
-            description="Every hand, discard, and reward in this run. Latest first."
+            description="Every hand, discard, reward, and purchase in this run. Latest first."
           >
             <RunHistory game={game} actions={actions} />
           </InfoDialog>
@@ -154,7 +173,9 @@ function Game({ game }: { game: GameState }) {
         lastPlayed={selectedIds.length === 0 ? played : null}
         step={step}
         onSkip={skip}
-        onNextRound={canStartNextRound ? () => dispatch({ type: 'nextRound' }) : undefined}
+        onNextRound={
+          canStartNextRound ? () => dispatchAfterReward({ type: 'nextRound' }) : undefined
+        }
       />
 
       <ModifierBar
@@ -175,7 +196,10 @@ function Game({ game }: { game: GameState }) {
       {!isPlaying && isAnimating ? null : game.rewardOptions.length > 0 ? (
         <RewardPicker
           game={game}
-          onChoose={(optionIndex) => dispatch({ type: 'chooseReward', optionIndex })}
+          onChoose={(optionIndex) => {
+            rewardClosedAt.current = performance.now()
+            dispatch({ type: 'chooseReward', optionIndex })
+          }}
         />
       ) : isPlaying ? (
         <div className="flex flex-col items-center gap-2">
@@ -219,7 +243,9 @@ function Game({ game }: { game: GameState }) {
             </Button>
           </div>
         </div>
-      ) : status === 'roundWon' ? null : (
+      ) : status === 'roundWon' ? (
+        game.shop && <ShopPanel game={game} shop={game.shop} onAction={dispatchAfterReward} />
+      ) : (
         <div className="flex flex-wrap justify-center gap-2">
           <Button autoFocus className="h-11 px-6" onClick={() => restart()}>
             New run

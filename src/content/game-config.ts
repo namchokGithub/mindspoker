@@ -16,8 +16,8 @@ const handTypes: LeveledHandType[] = [
 export type Difficulty = 'easy' | 'normal'
 
 export const difficulties: Record<Difficulty, { name: string; targetScores: number[] }> = {
-  easy: { name: 'Easy', targetScores: [200, 300, 400, 550, 750, 1000] },
-  normal: { name: 'Normal', targetScores: [300, 400, 500, 800, 1100, 1500] },
+  easy: { name: 'Easy', targetScores: [200, 300, 500, 900, 1500, 2200] },
+  normal: { name: 'Normal', targetScores: [300, 500, 800, 1300, 2000, 3000] },
 }
 
 /** The configuration of a run started from the menu. */
@@ -31,6 +31,15 @@ export function createGameConfig(difficulty: Difficulty = 'easy'): GameConfig {
       retriggers,
       effects,
     })),
+    roundMoney: 4,
+    moneyPerPlayLeft: 1,
+    shop: {
+      size: 3,
+      modifierPrice: 6,
+      handLevelPrice: 4,
+      rerollPrice: 2,
+      rerollPriceIncrease: 1,
+    },
     rewardPool: [
       ...modifiers.map(({ id }): Reward => ({ type: 'modifier', definitionId: id })),
       ...handTypes.map((handType): Reward => ({ type: 'handLevel', handType })),

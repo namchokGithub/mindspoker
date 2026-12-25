@@ -48,9 +48,3 @@ Modern Fantasy with elegant card design, based on the mascot. There is one dark 
 - **Card face:** Ivory with a gold edge
 - **Type:** Cinzel for headings and card ranks, system sans-serif for body text
 - **Avoid:** Casino-style green felt and heavy 3D effects
-
-## Known Gaps
-
-Remove each item once it is fixed.
-
-- Disabled buttons in Shop do not explain why they are unavailable.

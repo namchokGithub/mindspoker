@@ -2,7 +2,7 @@ import { createDeck } from './card'
 import { validateConfig } from './config'
 import { runEffects, type EffectContext } from './effects'
 import { createRngState, shuffle } from './rng'
-import { getActiveRules } from './rules'
+import { getActiveRules, getRoundMoney } from './rules'
 import { scoreHand } from './score'
 import type {
   ActionError,
@@ -14,14 +14,17 @@ import type {
   GameEvent,
   GameState,
   ModifierInstance,
+  Reward,
+  RngState,
   ScoringResult,
+  ShopItem,
 } from './types'
 
 /** Increase when the shape of GameState changes. */
-const SCHEMA_VERSION = 3
+const SCHEMA_VERSION = 4
 
 /** Increase when the same input gives a different result. */
-export const ENGINE_VERSION = 3
+export const ENGINE_VERSION = 4
 
 interface PendingTrigger {
   trigger: EffectTrigger
@@ -96,6 +99,7 @@ function beginRound(turn: Turn, round: number) {
     status: 'playing',
     round,
     score: 0,
+    shop: null,
     playsRemaining: config.playsPerRound,
     discardsRemaining: config.discardsPerRound,
     drawPile: items,
@@ -115,23 +119,77 @@ function winRound(turn: Turn) {
   events.push({ type: 'ROUND_WON', round: state.round, score: state.score })
   runTriggers(turn, [{ trigger: 'roundEnded', context: {} }])
   if (isFinalRound) events.push({ type: 'RUN_WON' })
-  else offerReward(turn)
+  else {
+    earnMoney(turn)
+    offerReward(turn)
+    if (state.rewardOptions.length === 0) openShop(turn)
+  }
 }
 
-function offerReward({ state, events }: Turn) {
-  const { rewardPool, rewardChoices } = state.config
-  const available = rewardPool.filter(
+function earnMoney({ state, events }: Turn) {
+  const amount = getRoundMoney(state)
+  if (amount === 0) return
+  state.money += amount
+  events.push({ type: 'MONEY_EARNED', amount })
+}
+
+/** Picks different rewards at random, without modifiers the player already owns. */
+function pickRewards(state: GameState, count: number, rng: RngState) {
+  const available = state.config.rewardPool.filter(
     (reward) =>
       reward.type !== 'modifier' ||
       !state.modifiers.some(({ definitionId }) => definitionId === reward.definitionId),
   )
-  const { items, rng } = shuffle(available, state.rng.reward)
-  const options = items.slice(0, rewardChoices)
-  if (options.length === 0) return
+  const shuffled = shuffle(available, rng)
+  return { rewards: shuffled.items.slice(0, count), rng: shuffled.rng }
+}
 
-  state.rewardOptions = options
+function offerReward({ state, events }: Turn) {
+  const { rewards, rng } = pickRewards(state, state.config.rewardChoices, state.rng.reward)
+  if (rewards.length === 0) return
+
+  state.rewardOptions = rewards
   state.rng = { ...state.rng, reward: rng }
-  events.push({ type: 'REWARD_OFFERED', options: [...options] })
+  events.push({ type: 'REWARD_OFFERED', options: [...rewards] })
+}
+
+function stockShop(state: GameState): ShopItem[] {
+  const { size, modifierPrice, handLevelPrice } = state.config.shop
+  const { rewards, rng } = pickRewards(state, size, state.rng.shop)
+  state.rng = { ...state.rng, shop: rng }
+  return rewards.map((reward) => ({
+    reward,
+    price: reward.type === 'modifier' ? modifierPrice : handLevelPrice,
+    sold: false,
+  }))
+}
+
+function openShop({ state, events }: Turn) {
+  if (state.config.shop.size === 0) return
+  const items = stockShop(state)
+  if (items.length === 0) return
+  state.shop = { items, rerollPrice: state.config.shop.rerollPrice }
+  events.push({ type: 'SHOP_OPENED', items: [...items] })
+}
+
+function rerollShop({ state, events }: Turn) {
+  const { rerollPrice: price } = state.shop!
+  state.money -= price
+  const items = stockShop(state)
+  state.shop = { items, rerollPrice: price + state.config.shop.rerollPriceIncrease }
+  events.push({ type: 'SHOP_REROLLED', items: [...items], price })
+}
+
+function buyItem({ state, events }: Turn, itemIndex: number) {
+  const shop = state.shop!
+  const { reward, price } = shop.items[itemIndex]
+  state.money -= price
+  state.shop = {
+    ...shop,
+    items: shop.items.map((item, index) => (index === itemIndex ? { ...item, sold: true } : item)),
+  }
+  addReward(state, reward)
+  events.push({ type: 'ITEM_BOUGHT', reward, price })
 }
 
 // Modifiers are never removed, so their count gives an unused ID.
@@ -139,18 +197,23 @@ function createModifier(definitionId: string, index: number): ModifierInstance {
   return { id: `modifier-${index}`, definitionId, counters: {} }
 }
 
-function chooseReward({ state, events }: Turn, optionIndex: number | null) {
-  const reward = optionIndex === null ? null : state.rewardOptions[optionIndex]
-  state.rewardOptions = []
-  if (reward?.type === 'modifier') {
+function addReward(state: GameState, reward: Reward) {
+  if (reward.type === 'modifier') {
     const modifier = createModifier(reward.definitionId, state.modifiers.length)
     state.modifiers = [...state.modifiers, modifier]
-  }
-  if (reward?.type === 'handLevel') {
+  } else {
     const { handType } = reward
     state.handLevels = { ...state.handLevels, [handType]: state.handLevels[handType] + 1 }
   }
+}
+
+function chooseReward(turn: Turn, optionIndex: number | null) {
+  const { state, events } = turn
+  const reward = optionIndex === null ? null : state.rewardOptions[optionIndex]
+  state.rewardOptions = []
+  if (reward) addReward(state, reward)
   events.push({ type: 'REWARD_CHOSEN', reward })
+  openShop(turn)
 }
 
 function loseRun(turn: Turn) {
@@ -212,6 +275,17 @@ function findActionError(state: GameState, action: GameAction): ActionError | nu
       const isOffered = optionIndex === null || state.rewardOptions[optionIndex] !== undefined
       return isOffered ? null : 'INVALID_REWARD'
     }
+
+    case 'buyItem': {
+      if (!state.shop) return 'INVALID_STATUS'
+      const item = state.shop.items[action.itemIndex]
+      if (!item || item.sold) return 'INVALID_ITEM'
+      return item.price > state.money ? 'NOT_ENOUGH_MONEY' : null
+    }
+
+    case 'rerollShop':
+      if (!state.shop) return 'INVALID_STATUS'
+      return state.shop.rerollPrice > state.money ? 'NOT_ENOUGH_MONEY' : null
 
     case 'reorderModifiers': {
       if (state.status !== 'playing' && state.status !== 'roundWon') return 'INVALID_STATUS'
@@ -276,9 +350,12 @@ export function startRun(options: { runId: string; seed: string; config: GameCon
         straightFlush: 1,
       },
       rewardOptions: [],
+      money: 0,
+      shop: null,
       rng: {
         shuffle: createRngState(seed, 'shuffle'),
         reward: createRngState(seed, 'reward'),
+        shop: createRngState(seed, 'shop'),
       },
     },
     events: [{ type: 'RUN_STARTED', runId, seed }],
@@ -305,6 +382,12 @@ export function applyAction(state: GameState, action: GameAction): ActionResult 
       break
     case 'chooseReward':
       chooseReward(turn, action.optionIndex)
+      break
+    case 'buyItem':
+      buyItem(turn, action.itemIndex)
+      break
+    case 'rerollShop':
+      rerollShop(turn)
       break
     case 'nextRound':
       beginRound(turn, state.round + 1)

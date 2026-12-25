@@ -14,6 +14,8 @@ const actionSchema: z.ZodMiniType<GameAction> = z.discriminatedUnion('type', [
   z.object({ type: z.literal('discardHand'), cardIds: z.array(z.string()) }),
   z.object({ type: z.literal('reorderModifiers'), modifierIds: z.array(z.string()) }),
   z.object({ type: z.literal('chooseReward'), optionIndex: z.nullable(z.number()) }),
+  z.object({ type: z.literal('buyItem'), itemIndex: z.number() }),
+  z.object({ type: z.literal('rerollShop') }),
   z.object({ type: z.literal('nextRound') }),
 ])
 

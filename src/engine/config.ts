@@ -84,6 +84,15 @@ export function createDefaultConfig(): GameConfig {
     startingModifierIds: [],
     rewardPool: [],
     rewardChoices: 3,
+    roundMoney: 0,
+    moneyPerPlayLeft: 0,
+    shop: {
+      size: 0,
+      modifierPrice: 0,
+      handLevelPrice: 0,
+      rerollPrice: 0,
+      rerollPriceIncrease: 0,
+    },
     maxEffectDrawsPerAction: 20,
   }
 }
@@ -154,6 +163,9 @@ export function validateConfig(config: GameConfig): void {
   assertInteger('discardsPerRound', config.discardsPerRound, 0)
   assertInteger('maxEffectDrawsPerAction', config.maxEffectDrawsPerAction, 0)
   assertInteger('rewardChoices', config.rewardChoices, 0)
+  assertInteger('roundMoney', config.roundMoney, 0)
+  assertInteger('moneyPerPlayLeft', config.moneyPerPlayLeft, 0)
+  for (const [name, value] of Object.entries(config.shop)) assertInteger(`shop.${name}`, value, 0)
 
   for (const [rank, chips] of Object.entries(config.rankChips)) {
     assertNonNegative(`rankChips.${rank}`, chips)

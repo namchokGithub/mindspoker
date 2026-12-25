@@ -101,6 +101,21 @@ export type EffectSource = { type: 'modifier'; modifierId: string }
 export type Reward =
   { type: 'modifier'; definitionId: string } | { type: 'handLevel'; handType: LeveledHandType }
 
+// Shop
+
+export interface ShopItem {
+  reward: Reward
+  price: number
+  sold: boolean
+}
+
+export interface Shop {
+  /** Sold items keep their place until the next reroll. */
+  items: ShopItem[]
+  /** The cost of the next reroll. */
+  rerollPrice: number
+}
+
 // Configuration
 
 export interface GameConfig {
@@ -120,10 +135,23 @@ export interface GameConfig {
   modifierDefinitions: ModifierDefinition[]
   /** Definition IDs. May contain duplicates. */
   startingModifierIds: string[]
-  /** Rewards that can be offered after a round. Owned modifiers are left out. */
+  /** Used by rewards and the shop. Owned modifiers are left out. */
   rewardPool: Reward[]
   /** Number of rewards offered after each round except the last. */
   rewardChoices: number
+  /** Money earned for winning a round, except the last. */
+  roundMoney: number
+  /** Extra money for each play left. */
+  moneyPerPlayLeft: number
+  /** A size of 0 turns the shop off. */
+  shop: {
+    size: number
+    modifierPrice: number
+    handLevelPrice: number
+    rerollPrice: number
+    /** Added after each reroll in the same shop. */
+    rerollPriceIncrease: number
+  }
   maxEffectDrawsPerAction: number
 }
 
@@ -199,7 +227,10 @@ export interface GameState {
   handLevels: Record<LeveledHandType, number>
   /** Rewards waiting for a choice. Empty when there is nothing to choose. */
   rewardOptions: Reward[]
-  rng: { shuffle: RngState; reward: RngState }
+  money: number
+  /** Open between the reward choice and the next round. */
+  shop: Shop | null
+  rng: { shuffle: RngState; reward: RngState; shop: RngState }
 }
 
 // Actions
@@ -210,6 +241,9 @@ export type GameAction =
   | { type: 'reorderModifiers'; modifierIds: string[] }
   /** An index in rewardOptions. Null skips the reward. */
   | { type: 'chooseReward'; optionIndex: number | null }
+  /** An index in shop.items. */
+  | { type: 'buyItem'; itemIndex: number }
+  | { type: 'rerollShop' }
   | { type: 'nextRound' }
 
 export type ActionError =
@@ -222,6 +256,8 @@ export type ActionError =
   | 'INVALID_MODIFIER_ORDER'
   | 'INVALID_REWARD'
   | 'REWARD_PENDING'
+  | 'INVALID_ITEM'
+  | 'NOT_ENOUGH_MONEY'
 
 export type ActionResult =
   { ok: true; state: GameState; events: GameEvent[] } | { ok: false; error: ActionError }
@@ -247,6 +283,10 @@ export type GameEvent =
   | { type: 'ROUND_WON'; round: number; score: number }
   | { type: 'REWARD_OFFERED'; options: Reward[] }
   | { type: 'REWARD_CHOSEN'; reward: Reward | null }
+  | { type: 'MONEY_EARNED'; amount: number }
+  | { type: 'SHOP_OPENED'; items: ShopItem[] }
+  | { type: 'ITEM_BOUGHT'; reward: Reward; price: number }
+  | { type: 'SHOP_REROLLED'; items: ShopItem[]; price: number }
   | { type: 'RUN_WON' }
   | { type: 'RUN_LOST'; round: number; score: number }
 

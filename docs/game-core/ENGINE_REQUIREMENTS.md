@@ -80,6 +80,7 @@ playing  --ถึงเป้าหมายใน Round สุดท้าย--
 playing  --แพ้ Round--> runLost
 
 roundWon --chooseReward--> roundWon   [เมื่อมีรางวัลให้เลือก]
+roundWon --buyItem / rerollShop--> roundWon   [เมื่อ Shop เปิดและเงินพอ]
 roundWon --nextRound--> playing       [เมื่อเลือกหรือข้ามรางวัลแล้ว]
 ```
 
@@ -99,6 +100,8 @@ type GameAction =
   | { type: 'discardHand'; cardIds: string[] }
   | { type: 'reorderModifiers'; modifierIds: string[] }
   | { type: 'chooseReward'; optionIndex: number | null } // ลำดับใน rewardOptions, null คือข้าม
+  | { type: 'buyItem'; itemIndex: number } // ลำดับใน shop.items
+  | { type: 'rerollShop' }
   | { type: 'nextRound' }
 
 type ActionResult =
@@ -323,6 +326,10 @@ Modifier 12 ใบอยู่ใน `src/content/modifiers.ts` ซึ่งเ�
 | `ROUND_WON`            | ชนะ Round รวมถึง Round สุดท้าย                                        |
 | `REWARD_OFFERED`       | เสนอรางวัลหลัง `ROUND_WON`                                           |
 | `REWARD_CHOSEN`        | เลือกหรือข้ามรางวัล                                                    |
+| `MONEY_EARNED`         | ได้เงินจากการชนะ Round                                                |
+| `SHOP_OPENED`          | เปิด Shop พร้อมรายการสินค้า                                             |
+| `ITEM_BOUGHT`          | ซื้อของ พร้อมราคาที่จ่าย                                                  |
+| `SHOP_REROLLED`        | เปลี่ยนสินค้า พร้อมราคาที่จ่าย                                              |
 | `RUN_WON`              | ชนะ Run ส่งต่อจาก `ROUND_WON`                                        |
 | `RUN_LOST`             | แพ้ Round ซึ่งทำให้จบ Run                                              |
 
@@ -336,7 +343,7 @@ Modifier 12 ใบอยู่ใน `src/content/modifiers.ts` ซึ่งเ�
 - ใช้อัลกอริทึม `sfc32` ที่เขียนไว้ใน Engine และแปลง Seed ด้วย `cyrb128` เพื่อให้ผลไม่เปลี่ยนตามเวอร์ชันของ Library
 - Shuffle ด้วย Fisher–Yates โดยเริ่มจากลำดับไพ่ใน Deck เสมอ
 - แยก Stream ตามการใช้งาน เช่น `shuffle` โดยสร้างจาก Seed กับชื่อ Stream เพื่อไม่ให้ Random Events ใหม่เปลี่ยนลำดับไพ่
-- มี Stream `shuffle` สำหรับไพ่ และ `reward` สำหรับรางวัล
+- มี Stream `shuffle` สำหรับไพ่, `reward` สำหรับรางวัล และ `shop` สำหรับสินค้า การซื้อของจึงไม่เปลี่ยนไพ่หรือรางวัลที่สุ่มได้
 
 ## Replay
 
@@ -376,14 +383,23 @@ interface GameConfig {
   rounds: { targetScore: number }[]
   modifierDefinitions: ModifierDefinition[]
   startingModifierIds: string[] // Definition ID ซ้ำกันได้
-  rewardPool: Reward[] // Modifier หรือ Hand Level ที่สุ่มเป็นรางวัลได้ ห้ามซ้ำ
+  rewardPool: Reward[] // Modifier หรือ Hand Level สำหรับรางวัลและ Shop ห้ามซ้ำ
   rewardChoices: number
+  roundMoney: number
+  moneyPerPlayLeft: number
+  shop: {
+    size: number // 0 คือปิด Shop
+    modifierPrice: number
+    handLevelPrice: number
+    rerollPrice: number
+    rerollPriceIncrease: number
+  }
   maxEffectDrawsPerAction: number
 }
 ```
 
 - `maxSelectedCards` ต้องไม่เกิน 5 เพราะกติกา Poker Hand กำหนดไว้สำหรับไพ่ไม่เกิน 5 ใบ
-- ค่าเริ่มต้นใช้ Deck มาตรฐาน 52 ใบ โดย `startingModifierIds` และ `rewardPool` ว่าง แอปกำหนด `rewardPool` ใน `src/content/game-config.ts`
+- ค่าเริ่มต้นใช้ Deck มาตรฐาน 52 ใบ โดย `startingModifierIds` และ `rewardPool` ว่าง และปิดระบบเงินกับ Shop แอปกำหนดค่าเหล่านี้ใน `src/content/game-config.ts`
 - `deck` มีไพ่ซ้ำได้ Engine สร้าง Instance ID ของไพ่และ Modifier จากลำดับในรายการ จึงได้ ID เดิมทุกครั้ง
 
 ## Engine Invariants
@@ -392,7 +408,7 @@ interface GameConfig {
 
 - Card Instance ID และ Modifier Instance ID ต้องไม่ซ้ำกัน
 - ไพ่ทุกใบใน Deck ต้องอยู่ใน Draw Pile, Hand, Played Pile หรือ Discard Pile เพียงแห่งเดียว
-- จำนวน Plays และ Discards ต้องไม่ติดลบ
+- จำนวน Plays, Discards และเงินต้องไม่ติดลบ
 - Chips และ Multiplier ต้องเป็นจำนวนจำกัดและไม่ติดลบ
 - คะแนนต้องเป็นจำนวนเต็มที่ปลอดภัย (`Number.isSafeInteger`) และไม่ติดลบ
 - ไม่สามารถเล่นหรือทิ้งไพ่หลัง Round สิ้นสุด

@@ -64,6 +64,8 @@ export function expectInvariants(state: GameState) {
   expect(new Set(state.modifiers.map(({ id }) => id)).size).toBe(state.modifiers.length)
   expect(state.playsRemaining).toBeGreaterThanOrEqual(0)
   expect(state.discardsRemaining).toBeGreaterThanOrEqual(0)
+  expect(Number.isSafeInteger(state.money) && state.money >= 0).toBe(true)
+  expect(state.shop === null || state.status === 'roundWon').toBe(true)
   expect(Number.isSafeInteger(state.score) && state.score >= 0).toBe(true)
   expect(JSON.parse(JSON.stringify(state))).toEqual(state)
 }
@@ -92,6 +94,12 @@ export function playCheckedRun(seed: string, config: GameConfig) {
         type: 'chooseReward',
         optionIndex: index < state.rewardOptions.length ? index : null,
       }
+    } else if (state.shop && choose(3) > 0) {
+      const affordable: GameAction[] = state.shop.items.flatMap(({ price, sold }, itemIndex) =>
+        sold || price > state.money ? [] : [{ type: 'buyItem', itemIndex }],
+      )
+      if (state.shop.rerollPrice <= state.money) affordable.push({ type: 'rerollShop' })
+      if (affordable.length > 0) action = affordable[choose(affordable.length)]
     } else if (state.status === 'playing') {
       const pool = [...state.hand]
       const count = Math.min(1 + choose(5), pool.length)

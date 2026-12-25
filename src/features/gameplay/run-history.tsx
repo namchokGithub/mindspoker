@@ -30,7 +30,12 @@ function getHistory({ runId, seed, config }: GameState, actions: GameAction[]): 
     } else if (current && event.type === 'HAND_PLAYED') {
       current.score = event.roundScore
       current.entries.push(event)
-    } else if (event.type === 'CARDS_DISCARDED' || event.type === 'REWARD_CHOSEN') {
+    } else if (
+      event.type === 'CARDS_DISCARDED' ||
+      event.type === 'REWARD_CHOSEN' ||
+      event.type === 'ITEM_BOUGHT' ||
+      event.type === 'SHOP_REROLLED'
+    ) {
       current?.entries.push(event)
     }
   }
@@ -84,6 +89,14 @@ export function RunHistory({ game, actions }: RunHistoryProps) {
         )
       case 'REWARD_CHOSEN':
         return <p>Reward: {getRewardLabel(event.reward)}</p>
+      case 'ITEM_BOUGHT':
+        return (
+          <p>
+            Bought for ${event.price}: {getRewardLabel(event.reward)}
+          </p>
+        )
+      case 'SHOP_REROLLED':
+        return <p className="text-muted-foreground">New shop items for ${event.price}</p>
       default:
         return null
     }

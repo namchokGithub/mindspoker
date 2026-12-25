@@ -60,7 +60,7 @@ The game is a static site on GitHub Pages: <https://namchokgithub.github.io/mind
 
 ## Project Status
 
-Early Development — a full six-round run is playable in Easy or Normal. Players choose a modifier or a hand level after each round, and any run can be replayed from its seed. Runs and settings are saved in the browser. Scoring is animated with sound effects. The shop is a placeholder, and special cards are not implemented.
+Early Development — a full six-round run is playable in Easy or Normal. After each round, players choose a modifier or a hand level and spend money in the shop. Any run can be replayed from its seed. Runs and settings are saved in the browser. Scoring is animated with sound effects. Special cards are not implemented.
 
 ## License
 

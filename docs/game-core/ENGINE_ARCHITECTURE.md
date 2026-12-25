@@ -59,7 +59,7 @@ effects, rules, evaluate-hand, rng, card, config ──> types
 - ห้ามมี Circular Dependency และ `types.ts` ต้องไม่ import ไฟล์อื่น
 - โค้ดนอก Engine ต้อง import จาก `@/engine` เท่านั้น ห้ามเข้าถึงไฟล์ภายในโดยตรง ยกเว้นเทสต์ที่ใช้ `@/engine/testing`
 - Engine ห้าม import จาก `content`, `stores` หรือ UI โดยรับ Modifier ผ่าน `GameConfig`
-- `src/engine/index.ts` ส่งออก `startRun`, `applyAction`, `previewHand`, `replayRun`, `createDefaultConfig`, `getActiveRules`, `getHandBase`, `ENGINE_VERSION` และ Types ที่แอปต้องใช้
+- `src/engine/index.ts` ส่งออก `startRun`, `applyAction`, `previewHand`, `replayRun`, `createDefaultConfig`, `getActiveRules`, `getHandBase`, `getRoundMoney`, `ENGINE_VERSION` และ Types ที่แอปต้องใช้
 
 ### Internal Functions
 
@@ -87,7 +87,7 @@ Types ทั้งหมดอยู่ใน `types.ts` ส่วนที่�
 | Rules         | `GameRules`, `RuleChange`, `Retrigger`                                                                 | Requirements: Modifier System              |
 | Config/Replay | `GameConfig`, `ReplayRecord`                                                                           | Requirements: Configuration System, Replay |
 | Cards         | `Card`, `Rank`, `Suit`                                                                                 | โค้ดปัจจุบันใน `src/engine/`                   |
-| ที่เหลือ         | `PokerHandType`, `LeveledHandType`, `Reward`, `HandEvaluation`, `RngState`, `GameState`, `GameEvent`, `ScoreOutcome`                | ด้านล่าง                                     |
+| ที่เหลือ         | `PokerHandType`, `LeveledHandType`, `Reward`, `Shop`, `ShopItem`, `HandEvaluation`, `RngState`, `GameState`, `GameEvent`, `ScoreOutcome`                | ด้านล่าง                                     |
 
 ### Hands and RNG
 
@@ -109,6 +109,17 @@ type LeveledHandType = Exclude<PokerHandType, 'royalStraightFlush'>
 type Reward =
   | { type: 'modifier'; definitionId: string }
   | { type: 'handLevel'; handType: LeveledHandType }
+
+interface ShopItem {
+  reward: Reward
+  price: number
+  sold: boolean
+}
+
+interface Shop {
+  items: ShopItem[]
+  rerollPrice: number
+}
 
 interface HandEvaluation {
   handType: PokerHandType
@@ -143,7 +154,9 @@ interface GameState {
   modifiers: ModifierInstance[]
   handLevels: Record<LeveledHandType, number> // เริ่มที่ 1 ทุกมือ
   rewardOptions: Reward[] // รางวัลที่รอให้เลือก ว่างเมื่อไม่มี
-  rng: { shuffle: RngState; reward: RngState }
+  money: number
+  shop: Shop | null // เปิดระหว่างเลือกรางวัลกับเริ่ม Round ถัดไป
+  rng: { shuffle: RngState; reward: RngState; shop: RngState }
 }
 ```
 
@@ -175,6 +188,10 @@ type GameEvent =
   | { type: 'ROUND_WON'; round: number; score: number }
   | { type: 'REWARD_OFFERED'; options: Reward[] }
   | { type: 'REWARD_CHOSEN'; reward: Reward | null }
+  | { type: 'MONEY_EARNED'; amount: number }
+  | { type: 'SHOP_OPENED'; items: ShopItem[] }
+  | { type: 'ITEM_BOUGHT'; reward: Reward; price: number }
+  | { type: 'SHOP_REROLLED'; items: ShopItem[]; price: number }
   | { type: 'RUN_WON' }
   | { type: 'RUN_LOST'; round: number; score: number }
 ```
@@ -186,7 +203,7 @@ type GameEvent =
 | เริ่ม Run           | `RUN_STARTED`, `ROUND_STARTED`, `CARDS_DRAWN`, ...                                                 |
 | เริ่ม Round ถัดไป    | `ROUND_STARTED`, `CARDS_DRAWN`, ...                                                                |
 | Play แล้วเล่นต่อ     | `HAND_PLAYED`, ..., `CARDS_DRAWN`, ...                                                             |
-| Play แล้วชนะ Round | `HAND_PLAYED`, ..., `ROUND_WON`, ... และ `RUN_WON` ถ้าเป็น Round สุดท้าย หรือ `REWARD_OFFERED` ถ้ามีรางวัล |
+| Play แล้วชนะ Round | `HAND_PLAYED`, ..., `ROUND_WON`, ... และ `RUN_WON` ถ้าเป็น Round สุดท้าย หรือ `REWARD_OFFERED` ถ้ามีรางวัล หรือ `SHOP_OPENED` ถ้าไม่มีรางวัล |
 | Play แล้วแพ้        | `HAND_PLAYED`, ..., `RUN_LOST`                                                                     |
 | Discard           | `CARDS_DISCARDED`, `CARDS_DRAWN`, ...                                                              |
 

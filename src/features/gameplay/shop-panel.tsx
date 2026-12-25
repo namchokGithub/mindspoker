@@ -1,0 +1,81 @@
+import { RefreshCw } from 'lucide-react'
+
+import { Button } from '@/components/ui/button'
+import { applyAction, type GameAction, type GameState, type Shop } from '@/engine'
+import { describeReward } from '@/features/gameplay/describe-reward'
+
+interface ShopPanelProps {
+  game: GameState
+  shop: Shop
+  onAction: (action: GameAction) => void
+}
+
+export function ShopPanel({ game, shop, onAction }: ShopPanelProps) {
+  // The engine decides whether an action is allowed, so the rules stay in one place.
+  const canDo = (action: GameAction) => applyAction(game, action).ok
+  const getLabel = (action: GameAction, label: string, price: number) =>
+    canDo(action) ? label : `Need $${price - game.money} more`
+
+  const reroll: GameAction = { type: 'rerollShop' }
+
+  return (
+    <section aria-labelledby="shop-heading" className="flex flex-col gap-3">
+      <div className="flex items-center justify-between gap-2">
+        <h2 id="shop-heading" className="text-lg font-semibold">
+          Shop
+        </h2>
+        <p aria-live="polite" className="font-semibold text-primary tabular-nums">
+          Money: ${game.money}
+        </p>
+      </div>
+
+      <ul className="grid gap-2 sm:grid-cols-3">
+        {shop.items.map(({ reward, price, sold }, itemIndex) => {
+          const { kind, name, description } = describeReward(reward, game)
+          const buy: GameAction = { type: 'buyItem', itemIndex }
+          return (
+            <li
+              key={itemIndex}
+              className="flex min-h-28 flex-col justify-between gap-3 rounded-lg border bg-card p-3"
+            >
+              {sold ? (
+                <p className="m-auto text-muted-foreground">Sold</p>
+              ) : (
+                <>
+                  <div>
+                    <p className="flex justify-between text-xs text-primary">
+                      {kind}
+                      <span className="text-sm font-semibold tabular-nums">${price}</span>
+                    </p>
+                    <h3 className="font-medium">{name}</h3>
+                    <p className="text-sm text-muted-foreground">{description}</p>
+                  </div>
+                  <Button
+                    variant="secondary"
+                    className="h-11"
+                    aria-label={canDo(buy) ? `Buy ${name} for $${price}` : undefined}
+                    disabled={!canDo(buy)}
+                    onClick={() => onAction(buy)}
+                  >
+                    {getLabel(buy, 'Buy', price)}
+                  </Button>
+                </>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+
+      <Button
+        variant="outline"
+        className="h-11 self-center px-6"
+        disabled={!canDo(reroll)}
+        onClick={() => onAction(reroll)}
+      >
+        <RefreshCw />
+        New items for ${shop.rerollPrice}
+        {!canDo(reroll) && ` (${getLabel(reroll, '', shop.rerollPrice).toLowerCase()})`}
+      </Button>
+    </section>
+  )
+}
