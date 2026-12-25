@@ -25,6 +25,7 @@ src/
     game.ts             # startRun, applyAction, previewHand
     replay.ts           # replayRun
     index.ts            # Public API
+    testing.ts          # ตัวช่วยสำหรับเทสต์เท่านั้น
     *.test.ts           # Unit Tests อยู่ข้างไฟล์ที่ทดสอบ
   content/
     modifiers.ts        # ข้อมูล Modifier Definitions
@@ -55,7 +56,7 @@ effects, rules, evaluate-hand, rng, card, config ──> types
 ```
 
 - ห้ามมี Circular Dependency และ `types.ts` ต้องไม่ import ไฟล์อื่น
-- โค้ดนอก Engine ต้อง import จาก `@/engine` เท่านั้น ห้ามเข้าถึงไฟล์ภายในโดยตรง
+- โค้ดนอก Engine ต้อง import จาก `@/engine` เท่านั้น ห้ามเข้าถึงไฟล์ภายในโดยตรง ยกเว้นเทสต์ที่ใช้ `@/engine/testing`
 - Engine ห้าม import จาก `content`, `stores` หรือ UI โดยรับ Modifier ผ่าน `GameConfig`
 - `src/engine/index.ts` ส่งออก `startRun`, `applyAction`, `previewHand`, `replayRun`, `createDefaultConfig`, `ENGINE_VERSION` และ Types ที่แอปต้องใช้
 

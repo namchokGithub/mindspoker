@@ -1,51 +1,162 @@
+import { useEffect, useState } from 'react'
+
 import { PageLayout } from '@/app/page-layout'
 import { CardHand } from '@/components/cards/card-hand'
 import { Button } from '@/components/ui/button'
+import { applyAction, previewHand, type Card, type GameState } from '@/engine'
+import { getErrorMessage } from '@/features/gameplay/labels'
+import { PlayArea } from '@/features/gameplay/play-area'
 import { useSelectionStore } from '@/features/gameplay/selection-store'
-import { mockHand, mockRunStats } from '@/mocks/game'
+import { useGameStore } from '@/stores/game-store'
+
+type SortKey = 'rank' | 'suit'
+
+const RANK_ORDER = ['A', 'K', 'Q', 'J', '10', '9', '8', '7', '6', '5', '4', '3', '2']
+const SUIT_ORDER = ['spades', 'hearts', 'clubs', 'diamonds']
+
+function getSortedHand(game: GameState, sortKey: SortKey): Card[] {
+  const byRank = (a: Card, b: Card) => RANK_ORDER.indexOf(a.rank) - RANK_ORDER.indexOf(b.rank)
+  const bySuit = (a: Card, b: Card) => SUIT_ORDER.indexOf(a.suit) - SUIT_ORDER.indexOf(b.suit)
+  return game.deck
+    .filter(({ id }) => game.hand.includes(id))
+    .sort((a, b) =>
+      sortKey === 'rank' ? byRank(a, b) || bySuit(a, b) : bySuit(a, b) || byRank(a, b),
+    )
+}
 
 export function GameplayPage() {
+  const game = useGameStore((state) => state.game)
+
+  useEffect(() => {
+    // Returning to this page continues the current run.
+    const store = useGameStore.getState()
+    if (!store.game) store.startRun()
+  }, [])
+
+  return <PageLayout title="Gameplay">{game && <Game game={game} />}</PageLayout>
+}
+
+function Game({ game }: { game: GameState }) {
+  const [sortKey, setSortKey] = useState<SortKey>('rank')
   const { selectedIds, toggle, clear } = useSelectionStore()
+  const events = useGameStore((state) => state.eventBatch?.events)
+  const dispatch = useGameStore((state) => state.dispatch)
+  const startRun = useGameStore((state) => state.startRun)
+
+  const { config, status } = game
+  const isPlaying = status === 'playing'
+  const lastPlayed = events?.find((event) => event.type === 'HAND_PLAYED')?.result ?? null
+
+  // The engine decides whether an action is allowed, so the rules stay in one place.
+  const getError = (type: 'playHand' | 'discardHand') => {
+    const result = applyAction(game, { type, cardIds: selectedIds })
+    return result.ok ? null : result.error
+  }
+  const playError = getError('playHand')
+  const discardError = getError('discardHand')
+  const error = playError ?? discardError
+
+  const submit = (type: 'playHand' | 'discardHand') => {
+    // Read the latest selection, because rapid clicks can arrive before a render.
+    const { selectedIds: cardIds } = useSelectionStore.getState()
+    if (dispatch({ type, cardIds }) === null) clear()
+  }
+  const restart = (seed?: string) => {
+    clear()
+    startRun(seed)
+  }
+
+  const stats = [
+    { label: 'Round', value: `${game.round}/${config.rounds.length}` },
+    { label: 'Target', value: config.rounds[game.round - 1].targetScore.toLocaleString() },
+    { label: 'Score', value: game.score.toLocaleString() },
+    { label: 'Hands', value: game.playsRemaining },
+    { label: 'Discards', value: game.discardsRemaining },
+  ]
 
   return (
-    <PageLayout title="Gameplay">
-      <dl className="grid grid-cols-3 gap-2 sm:grid-cols-5">
-        {mockRunStats.map(({ label, value }) => (
-          <div key={label} className="rounded-lg border p-3">
+    <>
+      <dl className="sticky top-0 z-10 grid grid-cols-5 divide-x rounded-lg border bg-background">
+        {stats.map(({ label, value }) => (
+          <div key={label} className="px-1 py-2 text-center sm:p-3">
             <dt className="text-xs text-muted-foreground">{label}</dt>
-            <dd className="text-lg font-semibold tabular-nums">{value}</dd>
+            <dd className="font-semibold tabular-nums sm:text-lg">{value}</dd>
           </div>
         ))}
       </dl>
 
-      <section
-        aria-label="Play area"
-        className="flex min-h-32 flex-1 items-center justify-center rounded-lg border border-dashed p-4 text-sm text-muted-foreground"
-      >
-        Play area
-      </section>
+      <PlayArea
+        status={status}
+        preview={previewHand(game, selectedIds)}
+        lastPlayed={selectedIds.length === 0 ? lastPlayed : null}
+      />
 
-      <CardHand cards={mockHand} selectedIds={selectedIds} onSelect={toggle} />
+      <CardHand
+        cards={getSortedHand(game, sortKey)}
+        selectedIds={selectedIds}
+        disabled={!isPlaying}
+        onSelect={toggle}
+      />
 
-      <div className="flex flex-wrap items-center justify-center gap-3">
-        <p aria-live="polite" className="w-full text-center text-sm text-muted-foreground">
-          {selectedIds.length} selected
-        </p>
-        <Button disabled className="h-11 px-5">
-          Play hand
-        </Button>
-        <Button disabled variant="secondary" className="h-11 px-5">
-          Discard
-        </Button>
-        <Button
-          variant="outline"
-          className="h-11 px-5"
-          disabled={selectedIds.length === 0}
-          onClick={clear}
-        >
-          Clear
-        </Button>
-      </div>
-    </PageLayout>
+      {isPlaying ? (
+        <div className="flex flex-col items-center gap-2">
+          <p aria-live="polite" className="min-h-5 text-center text-sm text-muted-foreground">
+            {selectedIds.length} selected.{' '}
+            {error && <span id="action-hint">{getErrorMessage(error, config)}</span>}
+          </p>
+          <div className="grid w-full max-w-md grid-cols-2 gap-2 sm:grid-cols-4">
+            <Button
+              className="h-11"
+              disabled={playError !== null}
+              aria-describedby={playError ? 'action-hint' : undefined}
+              onClick={() => submit('playHand')}
+            >
+              Play hand
+            </Button>
+            <Button
+              variant="secondary"
+              className="h-11"
+              disabled={discardError !== null}
+              aria-describedby={discardError ? 'action-hint' : undefined}
+              onClick={() => submit('discardHand')}
+            >
+              Discard
+            </Button>
+            <Button
+              variant="outline"
+              className="h-11"
+              disabled={selectedIds.length === 0}
+              onClick={clear}
+            >
+              Clear
+            </Button>
+            <Button
+              variant="outline"
+              className="h-11"
+              onClick={() => setSortKey(sortKey === 'rank' ? 'suit' : 'rank')}
+            >
+              Sort by {sortKey === 'rank' ? 'suit' : 'rank'}
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <div className="flex flex-wrap justify-center gap-2">
+          {status === 'roundWon' ? (
+            <Button autoFocus className="h-11 px-6" onClick={() => dispatch({ type: 'nextRound' })}>
+              Next round
+            </Button>
+          ) : (
+            <>
+              <Button autoFocus className="h-11 px-6" onClick={() => restart()}>
+                New run
+              </Button>
+              <Button variant="outline" className="h-11 px-6" onClick={() => restart(game.seed)}>
+                Replay same seed
+              </Button>
+            </>
+          )}
+        </div>
+      )}
+    </>
   )
 }

@@ -54,7 +54,7 @@ pnpm dev
 
 ## Project Status
 
-Early Development — project scaffold and UI skeletons with mock data. Game mechanics, audio, and local saves are not implemented yet.
+Early Development — a full six-round run is playable. The engine also supports modifiers and replays, but players cannot obtain modifiers yet. The shop, audio, and local saves are not implemented.
 
 ## License
 

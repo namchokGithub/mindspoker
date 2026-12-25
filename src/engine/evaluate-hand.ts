@@ -1,0 +1,81 @@
+import type { Card, GameRules, HandEvaluation, PokerHandType, Rank } from './types'
+
+const LOW_ACE = 1
+const HIGH_ACE = 14
+
+const RANK_ORDER: Record<Rank, number> = {
+  '2': 2,
+  '3': 3,
+  '4': 4,
+  '5': 5,
+  '6': 6,
+  '7': 7,
+  '8': 8,
+  '9': 9,
+  '10': 10,
+  J: 11,
+  Q: 12,
+  K: 13,
+  A: HIGH_ACE,
+}
+
+function groupBy<K>(cards: Card[], getKey: (card: Card) => K): Card[][] {
+  const groups = new Map<K, Card[]>()
+  for (const card of cards) {
+    const key = getKey(card)
+    groups.set(key, [...(groups.get(key) ?? []), card])
+  }
+  return [...groups.values()]
+}
+
+/** Returns the longest run, highest rank first. The higher run wins a tie. */
+function findLongestRun(cards: Card[]): Card[] {
+  const byOrder = new Map<number, Card>()
+  for (const card of cards) {
+    const order = RANK_ORDER[card.rank]
+    if (!byOrder.has(order)) byOrder.set(order, card)
+  }
+  const ace = byOrder.get(HIGH_ACE)
+  if (ace) byOrder.set(LOW_ACE, ace)
+
+  let longest: Card[] = []
+  for (let high = HIGH_ACE; high > LOW_ACE; high--) {
+    const run: Card[] = []
+    for (let order = high; byOrder.has(order); order--) run.push(byOrder.get(order)!)
+    if (run.length > longest.length) longest = run
+  }
+  return longest
+}
+
+function findBestHand(cards: Card[], rules: GameRules): [PokerHandType, Card[]] {
+  const suited = groupBy(cards, ({ suit }) => suit).sort((a, b) => b.length - a.length)[0]
+  const rankGroups = groupBy(cards, ({ rank }) => rank).sort((a, b) => b.length - a.length)
+  const [largest, second = []] = rankGroups
+
+  const suitedRun = findLongestRun(suited)
+  if (suitedRun.length >= Math.max(rules.flushSize, rules.straightSize)) {
+    const isRoyal = suitedRun.length === 5 && suitedRun[0].rank === 'A'
+    return [isRoyal ? 'royalStraightFlush' : 'straightFlush', suitedRun]
+  }
+  if (largest.length >= 4) return ['fourOfAKind', largest.slice(0, 4)]
+  if (largest.length === 3 && second.length === 2) return ['fullHouse', cards]
+  if (suited.length >= rules.flushSize) return ['flush', suited]
+
+  const run = findLongestRun(cards)
+  if (run.length >= rules.straightSize) return ['straight', run]
+  if (largest.length === 3) return ['threeOfAKind', largest]
+  if (largest.length === 2 && second.length === 2) return ['twoPair', [...largest, ...second]]
+  if (largest.length === 2) return ['pair', largest]
+
+  const highest = cards.reduce((a, b) => (RANK_ORDER[b.rank] > RANK_ORDER[a.rank] ? b : a))
+  return ['highCard', [highest]]
+}
+
+/** Expects one to five cards in selection order. */
+export function evaluateHand(cards: Card[], rules: GameRules): HandEvaluation {
+  const [handType, handCards] = findBestHand(cards, rules)
+  const scoringCards = rules.allPlayedCardsScore
+    ? cards
+    : cards.filter((card) => handCards.includes(card))
+  return { handType, scoringCardIds: scoringCards.map(({ id }) => id) }
+}

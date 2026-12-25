@@ -52,6 +52,4 @@ Modern Fantasy with elegant card design. Exact colors and fonts are not decided;
 
 Remove each item once it is fixed.
 
-- On mobile, overlapping cards in `CardHand` expose only 32px of tappable width. Use two rows or expand the cards on tap.
-- `PlayingCard` uses `text-red-600` instead of a semantic suit token.
-- Disabled buttons in Gameplay and Shop do not explain why they are unavailable.
+- Disabled buttons in Shop do not explain why they are unavailable.

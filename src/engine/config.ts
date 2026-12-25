@@ -1,7 +1,36 @@
-import type { GameConfig, Rank, Suit } from './types'
+import type {
+  Amount,
+  Condition,
+  EffectTrigger,
+  GameConfig,
+  ModifierDefinition,
+  Operation,
+  Rank,
+  Suit,
+} from './types'
 
 const SUITS: Suit[] = ['spades', 'hearts', 'diamonds', 'clubs']
 const RANKS: Rank[] = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A']
+
+const SCORING_OPERATIONS: Operation['type'][] = [
+  'addChips',
+  'addMultiplier',
+  'timesMultiplier',
+  'addCounter',
+]
+const CARD_CONDITIONS: Condition['type'][] = ['cardSuit', 'cardRank', 'handType']
+
+/** The only conditions and operations that make sense for each trigger. */
+const TRIGGER_SUPPORT: Record<
+  EffectTrigger,
+  { conditions: Condition['type'][]; operations: Operation['type'][] }
+> = {
+  cardsDrawn: { conditions: ['cardCount'], operations: ['drawCards', 'addCounter'] },
+  cardScored: { conditions: CARD_CONDITIONS, operations: SCORING_OPERATIONS },
+  handScored: { conditions: ['handType', 'cardCount'], operations: SCORING_OPERATIONS },
+  cardsDiscarded: { conditions: ['cardCount'], operations: ['drawCards', 'addCounter'] },
+  roundEnded: { conditions: [], operations: ['addCounter'] },
+}
 
 /** Returns a new object each time, so callers can adjust it safely. */
 export function createDefaultConfig(): GameConfig {
@@ -58,7 +87,47 @@ function assertNonNegative(name: string, value: number) {
   }
 }
 
-/** Throws when the configuration cannot produce a valid run. Modifiers are not checked yet. */
+function assertSupported(name: string, type: string, supported: string[]) {
+  if (!supported.includes(type)) {
+    throw new Error(`Invalid config: ${name} must not use ${type}`)
+  }
+}
+
+function validateConditions(name: string, conditions: Condition[], supported: Condition['type'][]) {
+  for (const condition of conditions) {
+    assertSupported(name, condition.type, supported)
+    if (condition.type === 'cardCount') assertInteger(`${name}.cardCount`, condition.min, 1)
+  }
+}
+
+function validateAmount(name: string, amount: Amount) {
+  assertNonNegative(name, typeof amount === 'number' ? amount : amount.times)
+}
+
+function validateModifier({ id, ruleChanges, retriggers, effects }: ModifierDefinition) {
+  for (const change of ruleChanges) {
+    if (change.rule === 'handSize') assertInteger(`${id}.handSize`, change.amount, 1)
+    if (change.rule === 'flushSize' || change.rule === 'straightSize') {
+      assertInteger(`${id}.${change.rule}`, change.value, 3, 5)
+    }
+  }
+  for (const { conditions, count } of retriggers) {
+    validateConditions(`${id}.retriggers`, conditions, CARD_CONDITIONS)
+    assertInteger(`${id}.retriggers.count`, count, 1)
+  }
+  for (const { trigger, conditions, operations } of effects) {
+    const name = `${id}.${trigger}`
+    const support = TRIGGER_SUPPORT[trigger]
+    validateConditions(name, conditions, support.conditions)
+    for (const operation of operations) {
+      assertSupported(name, operation.type, support.operations)
+      if (operation.type === 'drawCards') assertInteger(`${name}.drawCards`, operation.count, 1)
+      else validateAmount(`${name}.${operation.type}`, operation.amount)
+    }
+  }
+}
+
+/** Throws when the configuration cannot produce a valid run. */
 export function validateConfig(config: GameConfig): void {
   if (config.deck.length === 0) throw new Error('Invalid config: deck must not be empty')
   if (config.rounds.length === 0) throw new Error('Invalid config: rounds must not be empty')
@@ -82,4 +151,15 @@ export function validateConfig(config: GameConfig): void {
   config.rounds.forEach(({ targetScore }, index) => {
     assertInteger(`rounds[${index}].targetScore`, targetScore, 1)
   })
+
+  const definitionIds = config.modifierDefinitions.map(({ id }) => id)
+  if (new Set(definitionIds).size !== definitionIds.length) {
+    throw new Error('Invalid config: modifierDefinitions must not repeat an ID')
+  }
+  config.modifierDefinitions.forEach(validateModifier)
+  for (const id of config.startingModifierIds) {
+    if (!definitionIds.includes(id)) {
+      throw new Error(`Invalid config: startingModifierIds must not use unknown ID ${id}`)
+    }
+  }
 }
