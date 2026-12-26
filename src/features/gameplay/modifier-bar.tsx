@@ -1,9 +1,10 @@
-import { ArrowLeft, ArrowRight } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Gem } from 'lucide-react'
 import { useState } from 'react'
 
 import { Button } from '@/components/ui/button'
-import { getModifier } from '@/content/modifiers'
+import { isRelicId } from '@/content/relics'
 import type { ModifierInstance } from '@/engine'
+import { getModifierDescription, getModifierName } from '@/features/gameplay/modifier-text'
 import { useMessages } from '@/i18n/use-messages'
 import { cn } from '@/lib/utils'
 
@@ -20,7 +21,6 @@ export function ModifierBar({ modifiers, canReorder, onReorder }: ModifierBarPro
 
   const openIndex = modifiers.findIndex(({ id }) => id === openId)
   const open = modifiers[openIndex]
-  const openModifier = open && getModifier(open.definitionId).id
   const [count] = open ? Object.values(open.counters) : []
 
   const move = (offset: -1 | 1) => {
@@ -45,24 +45,28 @@ export function ModifierBar({ modifiers, canReorder, onReorder }: ModifierBarPro
                 id === openId && 'border-primary ring-1 ring-primary',
               )}
             >
-              {t.modifierNames[getModifier(definitionId).id]}
+              {isRelicId(definitionId) && (
+                <Gem aria-hidden className="mx-auto mb-0.5 size-3 text-primary" />
+              )}
+              {getModifierName(definitionId, t)}
             </button>
           </li>
         ))}
       </ul>
 
       <div id="modifier-details">
-        {openModifier && (
+        {open && (
           <div className="flex items-center gap-2 rounded-lg border p-2">
             <p className="flex-1 text-sm">
-              {t.modifierDescriptions[openModifier]}
+              {isRelicId(open.definitionId) && `${t.modifierBar.relic} `}
+              {getModifierDescription(open.definitionId, t)}
               {count !== undefined && ` ${t.modifierBar.count(count)}`}
             </p>
             <Button
               variant="outline"
               size="icon"
               className="size-11"
-              aria-label={t.modifierBar.moveLeft(t.modifierNames[openModifier])}
+              aria-label={t.modifierBar.moveLeft(getModifierName(open.definitionId, t))}
               disabled={!canReorder || openIndex === 0}
               onClick={() => move(-1)}
             >
@@ -72,7 +76,7 @@ export function ModifierBar({ modifiers, canReorder, onReorder }: ModifierBarPro
               variant="outline"
               size="icon"
               className="size-11"
-              aria-label={t.modifierBar.moveRight(t.modifierNames[openModifier])}
+              aria-label={t.modifierBar.moveRight(getModifierName(open.definitionId, t))}
               disabled={!canReorder || openIndex === modifiers.length - 1}
               onClick={() => move(1)}
             >

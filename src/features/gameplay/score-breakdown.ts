@@ -1,8 +1,8 @@
 import { enhancements } from '@/content/enhancements'
 import { evolutions } from '@/content/evolutions'
-import { getModifier } from '@/content/modifiers'
 import type { Card, EffectSource, GameState, ScoringResult, ScoringStep } from '@/engine'
 import type { Messages } from '@/i18n/en'
+import { getModifierName } from '@/features/gameplay/modifier-text'
 
 interface Contribution {
   id: string
@@ -66,7 +66,7 @@ export function getContributions(
         getSteps((source) => source.type === 'modifier' && source.modifierId === id),
         t,
       )
-      return { id, name: t.modifierNames[getModifier(definitionId).id], text }
+      return { id, name: getModifierName(definitionId, t), text }
     }),
   ].flatMap(({ id, name, text }) => (text ? [{ id, text: `${name}: ${text}` }] : []))
 }

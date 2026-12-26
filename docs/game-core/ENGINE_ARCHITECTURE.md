@@ -33,6 +33,7 @@ src/
     enhancements.ts     # ข้อมูลของไพ่พิเศษ
     evolutions.ts       # ข้อมูลของเส้นทางวิวัฒนาการ
     classes.ts          # Class ซึ่งแทนค่าบางส่วนของการตั้งค่า Run
+    relics.ts           # Relics ซึ่งเป็น Modifier ตั้งต้นและแทนค่าบางส่วนของการตั้งค่า Run
     quests.ts           # Quest และการนับความคืบหน้าจาก Events
     contracts.ts        # ข้อมูลของ Contract
     game-config.ts      # Configuration ของ Run ปกติ
@@ -303,7 +304,7 @@ interface GameStore {
 ```
 
 - `startRun` ของ Store สร้าง Run ID และ Seed ด้วย Browser API ใช้ Config ที่ส่งมา และใช้ Seed นั้นเมื่อระบุ แล้วล้าง Action Log
-- `createNextRunConfig` สร้าง Config จากระดับความยากใน `settings-store` และ Class ของ Profile ที่ใช้อยู่
+- `createNextRunConfig` สร้าง Config จากระดับความยากใน `settings-store` และ Class กับ Relics ของ Profile ที่ใช้อยู่
 - `dispatch` เรียก `applyAction` แล้วอัปเดต `game`, `actions` และ `eventBatch` พร้อมกันครั้งเดียว
 - เมื่อ Action ไม่สำเร็จ Store ไม่เปลี่ยน และคืน Error ให้ UI แสดงเหตุผล
 - Component อ่านด้วย Selector เฉพาะส่วนที่ใช้ และห้ามคำนวณคะแนนเอง ให้ใช้ `previewHand`
@@ -324,12 +325,12 @@ interface GameStore {
 | Key            | ข้อมูล                               |
 | -------------- | ---------------------------------- |
 | `settings`     | Settings ของเครื่อง                   |
-| `profiles`     | รายชื่อ Profile พร้อม Class และ ID ที่ใช้อยู่         |
+| `profiles`     | รายชื่อ Profile พร้อม Class, Relics และ ID ที่ใช้อยู่         |
 | `run:<id>`     | Run ของ Profile                     |
 | `records:<id>` | สถิติของ Profile                     |
 
 - สลับ Profile ด้วย `profiles-store` ซึ่งเก็บข้อมูลของ Profile เดิมไว้ในหน่วยความจำ แล้วโหลดของ Profile ใหม่เข้า Store
-- Quest ที่สำเร็จและจำนวนเหรียญคำนวณจากสถิติ จึงไม่บันทึกแยก
+- Quest ที่สำเร็จและจำนวนเหรียญคำนวณจากสถิติ ลบด้วยราคาของ Relics ที่มี จึงไม่บันทึกแยก
 - ลบ Profile แล้ว Run และสถิติถูกลบด้วย ถ้าไม่เหลือ Profile ให้ตั้งชื่อใหม่ก่อนเข้าหน้าอื่น
 - ฐานข้อมูลรุ่น 2 ลบ Run และสถิติจากก่อนมี Profile
 

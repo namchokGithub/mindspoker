@@ -6,6 +6,7 @@ import type { EvolutionId } from '@/content/evolutions'
 import type { Difficulty } from '@/content/game-config'
 import type { ModifierId } from '@/content/modifiers'
 import type { QuestId } from '@/content/quests'
+import type { RelicId } from '@/content/relics'
 import type { GameConfig, GameRules, PokerHandType, Suit } from '@/engine'
 
 type HandSizes = Pick<GameRules, 'flushSize' | 'straightSize'>
@@ -22,7 +23,8 @@ export const en = {
   menu: {
     label: 'Main menu',
     chooseClass: 'Choose a class.',
-    challengesIgnoreClass: 'Challenges do not use your class.',
+    challengesIgnoreSetup: 'Challenges do not use your class or relics.',
+    relics: (count: number, slots: number) => `Relics ${count}/${slots}`,
     chooseDifficulty: 'Choose a difficulty.',
     chooseChallenge: 'Choose a challenge.',
     runWillBeLost: 'Your current run will be lost.',
@@ -160,6 +162,7 @@ export const en = {
 
   modifierBar: {
     label: 'Modifiers',
+    relic: 'Relic.',
     count: (count: number) => `Current count: ${count}.`,
     moveLeft: (name: string) => `Move ${name} left`,
     moveRight: (name: string) => `Move ${name} right`,
@@ -346,7 +349,9 @@ export const en = {
     title: 'Quests',
     completed: (count: number, total: number) => `Quests completed: ${count}/${total}`,
     coins: (count: number) => `${count} coins`,
-    coinsUse: 'Keep your coins for relics, which are coming later.',
+    runCoins: (coins: number) => `Every run you win also pays ${coins} coins.`,
+    spendCoins: 'Spend coins on relics',
+    runWon: 'Run won.',
     done: 'Done',
     reward: (coins: number) => `+${coins} coins.`,
     unlocks: (name: string) => `Unlocks ${name}.`,
@@ -378,6 +383,43 @@ export const en = {
     'best-hand': (goal: number) => `Score ${goal.toLocaleString('en')} or more with one hand.`,
     endless: (goal: number) => `Win round ${goal} in Endless.`,
   } satisfies Record<QuestId, (goal: number) => string>,
+
+  relics: {
+    title: 'Relics',
+    used: (count: number, slots: number) => `Relics in use: ${count}/${slots}`,
+    description:
+      'Relics work in every new run except challenges. They do not change a run in progress.',
+    earnCoins: 'Earn coins with quests',
+    buy: (price: number) => `Buy for ${price} coins`,
+    needCoins: (count: number) => `Need ${count} more ${count === 1 ? 'coin' : 'coins'}`,
+    owned: 'Owned',
+    inUse: 'In use',
+    use: 'Use',
+    remove: 'Stop using',
+    slotsFull: 'All slots are full',
+  },
+
+  relicNames: {
+    'royal-crown': 'Royal Crown',
+    'old-key': 'Old Key',
+    'merchants-coin': "Merchant's Coin",
+    'lost-hourglass': 'Lost Hourglass',
+    'loaded-dice': 'Loaded Dice',
+    'blood-chalice': 'Blood Chalice',
+    'cursed-mirror': 'Cursed Mirror',
+    'last-candle': 'Last Candle',
+  } satisfies Record<RelicId, string>,
+
+  relicDescriptions: {
+    'royal-crown': 'Each scored J, Q, or K gives +5 chips.',
+    'old-key': 'The shop has 1 more item.',
+    'merchants-coin': 'Winning a round pays $2 more.',
+    'lost-hourglass': '1 more discard each round.',
+    'loaded-dice': 'Completed contracts pay $3 more.',
+    'blood-chalice': '1 more sacrifice each round.',
+    'cursed-mirror': '+3 multiplier on every hand. Hold 1 fewer card.',
+    'last-candle': '×1.5 multiplier on every hand. 1 fewer play each round.',
+  } satisfies Record<RelicId, string>,
 
   classNames: {
     wanderer: 'Wanderer',

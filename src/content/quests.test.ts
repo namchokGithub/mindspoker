@@ -8,7 +8,7 @@ import { createGameConfig } from './game-config'
 import {
   countEvents,
   emptyStats,
-  getCoins,
+  getEarnedCoins,
   getCompletedQuests,
   getProgress,
   isClassUnlocked,
@@ -71,14 +71,19 @@ describe('counting', () => {
 describe('progress', () => {
   it('starts empty', () => {
     expect(getCompletedQuests(emptyRecords)).toEqual([])
-    expect(getCoins(emptyRecords)).toBe(0)
+    expect(getEarnedCoins(emptyRecords)).toBe(0)
   })
 
   it('stops at the goal and pays once', () => {
     const records = withStats({ roundsWon: 99 })
     const quest = quests.find(({ id }) => id === 'first-wins')!
     expect(getProgress(quest, records)).toBe(quest.goal)
-    expect(getCoins(records)).toBe(quest.coins)
+    expect(getEarnedCoins(records)).toBe(quest.coins)
+  })
+
+  it('pays for every won run', () => {
+    const quest = quests.find(({ id }) => id === 'champion')!
+    expect(getEarnedCoins(withStats({ runsWon: 3 }))).toBe(quest.coins + 30)
   })
 
   it('uses records from before quests', () => {

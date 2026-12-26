@@ -1,4 +1,5 @@
 import { createGameConfig, getDifficulty, type Difficulty } from '@/content/game-config'
+import { applyRelics, getRelics } from '@/content/relics'
 import type { GameConfig } from '@/engine'
 
 /** The last three are unlocked by quests. */
@@ -80,8 +81,10 @@ export function createClassConfig(difficulty: Difficulty, classId: ClassId): Gam
 export function getClass(config: GameConfig): ClassId | undefined {
   const difficulty = getDifficulty(config)
   if (!difficulty) return undefined
+  // Relics can change the same parts, so they are applied before comparing.
+  const relicIds = getRelics(config)
   return classIds.find((id) => {
-    const expected = createClassConfig(difficulty, id)
+    const expected = applyRelics(createClassConfig(difficulty, id), relicIds)
     return Object.values(classChanges)
       .flatMap((changes) => Object.keys(changes) as (keyof GameConfig)[])
       .every((key) => JSON.stringify(config[key]) === JSON.stringify(expected[key]))

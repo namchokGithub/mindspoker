@@ -123,9 +123,13 @@ export function getCompletedQuests(records: Records): Quest[] {
   return quests.filter((quest) => getProgress(quest, records) === quest.goal)
 }
 
-/** Every completed quest pays once, so the coins never need to be saved. */
-export function getCoins(records: Records): number {
-  return getCompletedQuests(records).reduce((total, { coins }) => total + coins, 0)
+/** Paid for every won run, on top of quests. */
+export const RUN_WIN_COINS = 10
+
+/** All coins ever earned. They follow from the records, so they never need to be saved. */
+export function getEarnedCoins(records: Records): number {
+  const questCoins = getCompletedQuests(records).reduce((total, { coins }) => total + coins, 0)
+  return questCoins + records.stats.runsWon * RUN_WIN_COINS
 }
 
 export function isClassUnlocked(classId: ClassId, records: Records): boolean {

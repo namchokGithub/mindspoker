@@ -3,8 +3,14 @@ import { expect, it } from 'vitest'
 import { restoreProfiles } from './profiles-save'
 
 const profiles = [
-  { id: 'a', name: 'A', classId: 'gambler' },
-  { id: 'b', name: 'B', classId: 'wanderer' },
+  {
+    id: 'a',
+    name: 'A',
+    classId: 'gambler',
+    ownedRelicIds: ['old-key', 'royal-crown'],
+    relicIds: ['royal-crown'],
+  },
+  { id: 'b', name: 'B', classId: 'wanderer', ownedRelicIds: [], relicIds: [] },
 ]
 
 it('restores profiles', () => {
@@ -27,9 +33,29 @@ it('uses the first class when the saved one is missing or unknown', () => {
     { id, name, classId: 'removed' },
   ]) {
     expect(restoreProfiles({ activeId: id, profiles: [profile] })?.profiles).toEqual([
-      { id, name, classId: 'wanderer' },
+      { id, name, classId: 'wanderer', ownedRelicIds: [], relicIds: [] },
     ])
   }
+})
+
+it('only uses known relics that are owned, and never more than the slots', () => {
+  const ownedRelicIds = [
+    'removed',
+    'old-key',
+    'old-key',
+    'royal-crown',
+    'last-candle',
+    'loaded-dice',
+  ]
+  const profile = {
+    ...profiles[0],
+    ownedRelicIds,
+    relicIds: ['blood-chalice', ...ownedRelicIds],
+  }
+  expect(restoreProfiles({ activeId: 'a', profiles: [profile] })?.profiles[0]).toMatchObject({
+    ownedRelicIds: ['old-key', 'royal-crown', 'last-candle', 'loaded-dice'],
+    relicIds: ['old-key', 'royal-crown', 'last-candle'],
+  })
 })
 
 it('ignores damaged profiles', () => {

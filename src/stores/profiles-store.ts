@@ -1,6 +1,8 @@
 import { create } from 'zustand'
 
 import type { ClassId } from '@/content/classes'
+import { getEarnedCoins } from '@/content/quests'
+import { RELIC_SLOTS, relics, type RelicId } from '@/content/relics'
 import type { GameAction, GameState } from '@/engine'
 import { createRandomId } from '@/lib/random-id'
 import { useGameStore } from '@/stores/game-store'
@@ -14,6 +16,9 @@ export interface Profile {
   name: string
   /** Used by the next new run that is not a challenge. */
   classId: ClassId
+  ownedRelicIds: RelicId[]
+  /** Relics of the next new run that is not a challenge. Always owned, and at most RELIC_SLOTS. */
+  relicIds: RelicId[]
 }
 
 export interface ProfileData {
@@ -37,6 +42,10 @@ interface ProfilesState {
   rename: (id: string, name: string) => void
   /** Changes the class of the active profile. */
   setClass: (classId: ClassId) => void
+  /** For the active profile. Also uses the relic when a slot is free. Does nothing without enough coins. */
+  buyRelic: (id: RelicId) => void
+  /** Uses or removes an owned relic of the active profile. Does nothing when the slots are full. */
+  toggleRelic: (id: RelicId) => void
   /** Selects another profile when the active one is removed. */
   remove: (id: string) => void
 }
@@ -59,6 +68,12 @@ export function getActiveProfile({
   activeId,
 }: Pick<ProfilesState, 'profiles' | 'activeId'>): Profile | undefined {
   return profiles.find(({ id }) => id === activeId)
+}
+
+/** Coins left to spend. Never below zero, even when a later version raises a price. */
+export function getBalance({ ownedRelicIds }: Profile, records: Records): number {
+  const spent = ownedRelicIds.reduce((total, id) => total + relics[id].price, 0)
+  return Math.max(getEarnedCoins(records) - spent, 0)
 }
 
 /** Saved by src/persistence. */
@@ -91,6 +106,15 @@ export const useProfilesStore = create<ProfilesState>()((set, get) => {
     useRecordsStore.setState(next?.records ?? emptyRecords)
   }
 
+  const updateActive = (change: (profile: Profile) => Partial<Profile>) => {
+    const { profiles, activeId } = get()
+    set({
+      profiles: profiles.map((profile) =>
+        profile.id === activeId ? { ...profile, ...change(profile) } : profile,
+      ),
+    })
+  }
+
   return {
     profiles: [],
     activeId: null,
@@ -108,6 +132,8 @@ export const useProfilesStore = create<ProfilesState>()((set, get) => {
         id: createRandomId(),
         name: normalizeName(name),
         classId: 'wanderer' as const,
+        ownedRelicIds: [],
+        relicIds: [],
       }
       activate([...profiles, profile], profile.id)
     },
@@ -128,14 +154,25 @@ export const useProfilesStore = create<ProfilesState>()((set, get) => {
       })
     },
 
-    setClass: (classId) => {
-      const { profiles, activeId } = get()
-      set({
-        profiles: profiles.map((profile) =>
-          profile.id === activeId ? { ...profile, classId } : profile,
-        ),
-      })
-    },
+    setClass: (classId) => updateActive(() => ({ classId })),
+
+    buyRelic: (id) =>
+      updateActive((profile) => {
+        const { ownedRelicIds, relicIds } = profile
+        const balance = getBalance(profile, useRecordsStore.getState())
+        if (ownedRelicIds.includes(id) || relics[id].price > balance) return {}
+        return {
+          ownedRelicIds: [...ownedRelicIds, id],
+          relicIds: relicIds.length < RELIC_SLOTS ? [...relicIds, id] : relicIds,
+        }
+      }),
+
+    toggleRelic: (id) =>
+      updateActive(({ ownedRelicIds, relicIds }) => {
+        if (relicIds.includes(id)) return { relicIds: relicIds.filter((used) => used !== id) }
+        if (!ownedRelicIds.includes(id) || relicIds.length >= RELIC_SLOTS) return {}
+        return { relicIds: [...relicIds, id] }
+      }),
 
     remove: (id) => {
       const { activeId } = get()

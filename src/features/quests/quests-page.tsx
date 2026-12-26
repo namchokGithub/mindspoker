@@ -1,15 +1,18 @@
 import { CircleCheck, Coins } from 'lucide-react'
+import { Link } from 'react-router'
 
 import { PageLayout } from '@/app/page-layout'
-import { getCoins, getCompletedQuests, getProgress, quests } from '@/content/quests'
+import { getCompletedQuests, getProgress, quests, RUN_WIN_COINS } from '@/content/quests'
 import { useMessages } from '@/i18n/use-messages'
 import { formatNumber } from '@/lib/format-number'
 import { cn } from '@/lib/utils'
+import { getActiveProfile, getBalance, useProfilesStore } from '@/stores/profiles-store'
 import { useRecordsStore } from '@/stores/records-store'
 
 export function QuestsPage() {
   const t = useMessages()
   const records = useRecordsStore()
+  const profile = useProfilesStore(getActiveProfile)
 
   return (
     <PageLayout title={t.quests.title} className="max-w-2xl">
@@ -18,10 +21,16 @@ export function QuestsPage() {
           <span>{t.quests.completed(getCompletedQuests(records).length, quests.length)}</span>
           <span className="flex items-center gap-1.5 text-primary tabular-nums">
             <Coins aria-hidden className="size-4" />
-            {t.quests.coins(getCoins(records))}
+            {t.quests.coins(profile ? getBalance(profile, records) : 0)}
           </span>
         </p>
-        <p className="text-sm text-muted-foreground">{t.quests.coinsUse}</p>
+        <p className="text-sm text-muted-foreground">{t.quests.runCoins(RUN_WIN_COINS)}</p>
+        <Link
+          to="/relics"
+          className="flex min-h-11 items-center self-start rounded-lg text-sm text-primary underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring"
+        >
+          {t.quests.spendCoins}
+        </Link>
       </div>
       <ul className="flex flex-col gap-2">
         {quests.map((quest) => {

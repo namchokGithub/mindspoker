@@ -4,6 +4,7 @@ import { GameplayPage } from '@/features/gameplay/gameplay-page'
 import { MainMenuPage } from '@/features/main-menu/main-menu-page'
 import { ProfilesPage } from '@/features/profiles/profiles-page'
 import { QuestsPage } from '@/features/quests/quests-page'
+import { RelicsPage } from '@/features/relics/relics-page'
 import { SettingsPage } from '@/features/settings/settings-page'
 
 export const router = createBrowserRouter(
@@ -12,6 +13,7 @@ export const router = createBrowserRouter(
     { path: '/play', element: <GameplayPage /> },
     { path: '/profiles', element: <ProfilesPage /> },
     { path: '/quests', element: <QuestsPage /> },
+    { path: '/relics', element: <RelicsPage /> },
     { path: '/settings', element: <SettingsPage /> },
     { path: '*', element: <Navigate to="/" replace /> },
   ],

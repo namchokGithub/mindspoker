@@ -214,6 +214,7 @@ function Game({ game }: { game: GameState }) {
       <QuestNotice
         noticeId={eventBatch?.id}
         quests={(!isAnimating && eventBatch?.completedQuests) || []}
+        hasWonRun={!isAnimating && !!eventBatch?.events.some(({ type }) => type === 'RUN_WON')}
       />
       <div className="sticky top-0 z-10 overflow-hidden rounded-xl border bg-card">
         <dl className="grid grid-cols-5 divide-x">

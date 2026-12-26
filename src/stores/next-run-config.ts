@@ -1,10 +1,12 @@
 import { createClassConfig } from '@/content/classes'
+import { applyRelics } from '@/content/relics'
 import type { GameConfig } from '@/engine'
 import { getActiveProfile, useProfilesStore } from '@/stores/profiles-store'
 import { useSettingsStore } from '@/stores/settings-store'
 
-/** The configuration for the chosen difficulty and the class of the active profile. */
+/** Uses the chosen difficulty, and the class and relics of the active profile. */
 export function createNextRunConfig(): GameConfig {
-  const classId = getActiveProfile(useProfilesStore.getState())?.classId ?? 'wanderer'
-  return createClassConfig(useSettingsStore.getState().difficulty, classId)
+  const { classId = 'wanderer', relicIds = [] } =
+    getActiveProfile(useProfilesStore.getState()) ?? {}
+  return applyRelics(createClassConfig(useSettingsStore.getState().difficulty, classId), relicIds)
 }

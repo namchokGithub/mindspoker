@@ -1,4 +1,13 @@
-import { CircleCheck, Play, ScrollText, RotateCcw, Settings, Trophy, UserRound } from 'lucide-react'
+import {
+  CircleCheck,
+  Gem,
+  Play,
+  ScrollText,
+  RotateCcw,
+  Settings,
+  Trophy,
+  UserRound,
+} from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 
@@ -6,6 +15,7 @@ import { Button } from '@/components/ui/button'
 import { challengeIds, createChallengeConfig, type ChallengeId } from '@/content/challenges'
 import { difficulties, type Difficulty } from '@/content/game-config'
 import { getCompletedQuests, quests } from '@/content/quests'
+import { RELIC_SLOTS } from '@/content/relics'
 import { AnimatedLogo } from '@/features/main-menu/animated-logo'
 import { ClassPicker } from '@/features/main-menu/class-picker'
 import { useMessages } from '@/i18n/use-messages'
@@ -79,8 +89,8 @@ export function MainMenuPage() {
             {choosing === 'difficulty' ? t.menu.chooseDifficulty : t.menu.chooseChallenge}
             {choosing === 'challenge' &&
               profile &&
-              profile.classId !== 'wanderer' &&
-              ` ${t.menu.challengesIgnoreClass}`}
+              (profile.classId !== 'wanderer' || profile.relicIds.length > 0) &&
+              ` ${t.menu.challengesIgnoreSetup}`}
             {canContinue && ` ${t.menu.runWillBeLost}`}
           </p>
           {choosing === 'difficulty'
@@ -153,6 +163,12 @@ export function MainMenuPage() {
             <Link to="/quests">
               <ScrollText />
               {t.menu.quests(completedQuestCount, quests.length)}
+            </Link>
+          </Button>
+          <Button asChild variant="outline" className="h-12 text-base">
+            <Link to="/relics">
+              <Gem />
+              {t.menu.relics(profile?.relicIds.length ?? 0, RELIC_SLOTS)}
             </Link>
           </Button>
           <Button asChild variant="outline" className="h-12 text-base">

@@ -4,7 +4,6 @@ import { CardFace } from '@/components/cards/card-face'
 import { getCardEffectName, getCardName } from '@/components/cards/card-name'
 import { Button } from '@/components/ui/button'
 import { getEvolution } from '@/content/evolutions'
-import { getModifier } from '@/content/modifiers'
 import {
   getTargetScore,
   type Card,
@@ -20,6 +19,7 @@ import type { Messages } from '@/i18n/en'
 import { useMessages } from '@/i18n/use-messages'
 import { formatNumber } from '@/lib/format-number'
 import { cn } from '@/lib/utils'
+import { getModifierName } from '@/features/gameplay/modifier-text'
 
 interface ShownHand {
   cardIds: string[]
@@ -56,9 +56,7 @@ function getSourceName(source: EffectSource, { deck, modifiers }: GameState, t: 
         deck.find(({ id }) => id === source.cardId)!,
         t,
       )!
-    : t.modifierNames[
-        getModifier(modifiers.find(({ id }) => id === source.modifierId)!.definitionId).id
-      ]
+    : getModifierName(modifiers.find(({ id }) => id === source.modifierId)!.definitionId, t)
 }
 
 function getStepLabel(

@@ -9,7 +9,8 @@ export const th: Messages = {
   menu: {
     label: 'เมนูหลัก',
     chooseClass: 'เลือกอาชีพ',
-    challengesIgnoreClass: 'ชาเลนจ์ไม่ใช้อาชีพของคุณ',
+    challengesIgnoreSetup: 'ชาเลนจ์ไม่ใช้อาชีพและเรลิกของคุณ',
+    relics: (count, slots) => `เรลิก ${count}/${slots}`,
     chooseDifficulty: 'เลือกระดับความยาก',
     chooseChallenge: 'เลือกชาเลนจ์',
     runWillBeLost: 'เกมที่เล่นค้างไว้จะหายไป',
@@ -139,6 +140,7 @@ export const th: Messages = {
 
   modifierBar: {
     label: 'Modifier',
+    relic: 'เรลิก:',
     count: (count) => `(นับได้ ${count})`,
     moveLeft: (name) => `ย้าย ${name} ไปทางซ้าย`,
     moveRight: (name) => `ย้าย ${name} ไปทางขวา`,
@@ -290,7 +292,9 @@ export const th: Messages = {
     title: 'ภารกิจ',
     completed: (count, total) => `ภารกิจที่สำเร็จ ${count}/${total}`,
     coins: (count) => `${count} เหรียญ`,
-    coinsUse: 'เก็บเหรียญไว้ใช้กับเรลิก ซึ่งจะเพิ่มภายหลัง',
+    runCoins: (coins) => `ชนะครบทุกรอบได้อีกเกมละ ${coins} เหรียญ`,
+    spendCoins: 'ใช้เหรียญซื้อเรลิก',
+    runWon: 'ชนะครบทุกรอบ',
     done: 'สำเร็จ',
     reward: (coins) => `+${coins} เหรียญ`,
     unlocks: (name) => `ปลดล็อก ${name}`,
@@ -321,6 +325,33 @@ export const th: Messages = {
     'big-hands': (goal) => `เล่น Straight หรือมือที่ใหญ่กว่า ${goal} ครั้ง`,
     'best-hand': (goal) => `ทำ ${goal.toLocaleString('en')} คะแนนขึ้นไปในการเล่นครั้งเดียว`,
     endless: (goal) => `ชนะรอบ ${goal} ในโหมดไม่รู้จบ`,
+  },
+
+  relics: {
+    title: 'เรลิก',
+    used: (count, slots) => `เรลิกที่ใช้อยู่ ${count}/${slots}`,
+    description: 'มีผลกับเกมใหม่ทุกเกมยกเว้นชาเลนจ์ ไม่เปลี่ยนเกมที่เล่นค้างไว้',
+    earnCoins: 'ทำภารกิจเพื่อรับเหรียญ',
+    buy: (price) => `ซื้อ ${price} เหรียญ`,
+    needCoins: (count) => `ขาดอีก ${count} เหรียญ`,
+    owned: 'มีแล้ว',
+    inUse: 'ใช้อยู่',
+    use: 'ใช้',
+    remove: 'เลิกใช้',
+    slotsFull: 'ช่องเต็มแล้ว',
+  },
+
+  relicNames: en.relicNames,
+
+  relicDescriptions: {
+    'royal-crown': 'J, Q, K ที่ได้คะแนน เพิ่มใบละ +5 ชิป',
+    'old-key': 'ร้านค้ามีของเพิ่ม 1 ชิ้น',
+    'merchants-coin': 'เงินจากการชนะรอบเพิ่มขึ้น $2',
+    'lost-hourglass': 'ทิ้งไพ่ได้เพิ่ม 1 ครั้งต่อรอบ',
+    'loaded-dice': 'ทำสัญญาเดิมพันสำเร็จ ได้เงินเพิ่ม $3',
+    'blood-chalice': 'สละไพ่ได้เพิ่ม 1 ครั้งต่อรอบ',
+    'cursed-mirror': 'ตัวคูณ +3 ทุกครั้งที่เล่น แต่ถือไพ่ได้น้อยลง 1 ใบ',
+    'last-candle': 'ตัวคูณ ×1.5 ทุกครั้งที่เล่น แต่เล่นได้น้อยลง 1 ครั้งต่อรอบ',
   },
 
   classNames: en.classNames,

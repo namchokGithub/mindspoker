@@ -1,7 +1,11 @@
 import * as z from 'zod/mini'
 
 import { classIds } from '@/content/classes'
+import { isRelicId, RELIC_SLOTS } from '@/content/relics'
 import type { Profile } from '@/stores/profiles-store'
+
+// Missing in profiles from before relics.
+const relicList = z.catch(z.array(z.string()), [])
 
 const profilesSchema = z.object({
   activeId: z.nullable(z.string()),
@@ -11,6 +15,8 @@ const profilesSchema = z.object({
       name: z.string().check(z.minLength(1)),
       // Missing in profiles from before classes, and unknown when a class was removed.
       classId: z.catch(z.enum(classIds), 'wanderer'),
+      ownedRelicIds: relicList,
+      relicIds: relicList,
     }),
   ),
 })
@@ -27,6 +33,14 @@ export function restoreProfiles(value: unknown): ProfilesSave | null {
   if (new Set(ids).size !== ids.length) return null
   return {
     activeId: activeId !== null && ids.includes(activeId) ? activeId : (ids[0] ?? null),
-    profiles,
+    profiles: profiles.map((profile) => {
+      // Leaves out relics that were removed from the game.
+      const ownedRelicIds = [...new Set(profile.ownedRelicIds)].filter(isRelicId)
+      return {
+        ...profile,
+        ownedRelicIds,
+        relicIds: ownedRelicIds.filter((id) => profile.relicIds.includes(id)).slice(0, RELIC_SLOTS),
+      }
+    }),
   }
 }

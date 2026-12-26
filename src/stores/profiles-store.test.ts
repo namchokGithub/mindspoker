@@ -2,10 +2,18 @@ import { beforeEach, describe, expect, it } from 'vitest'
 
 import { getClass } from '@/content/classes'
 import { createGameConfig } from '@/content/game-config'
+import { getRelics, relicIds } from '@/content/relics'
 
 import { useGameStore } from './game-store'
 import { createNextRunConfig } from './next-run-config'
-import { getNameProblem, MAX_PROFILES, useProfilesStore, type ProfileData } from './profiles-store'
+import {
+  getActiveProfile,
+  getBalance,
+  getNameProblem,
+  MAX_PROFILES,
+  useProfilesStore,
+  type ProfileData,
+} from './profiles-store'
 import { emptyRecords, useRecordsStore } from './records-store'
 
 const store = () => useProfilesStore.getState()
@@ -88,8 +96,8 @@ it('restores the active profile and parks the others', () => {
     records: { ...emptyRecords, bestRounds: { easy, normal: 0 } },
   })
   const profiles = [
-    { id: 'a', name: 'A', classId: 'wanderer' as const },
-    { id: 'b', name: 'B', classId: 'gambler' as const },
+    { id: 'a', name: 'A', classId: 'wanderer' as const, ownedRelicIds: [], relicIds: [] },
+    { id: 'b', name: 'B', classId: 'gambler' as const, ownedRelicIds: [], relicIds: [] },
   ]
   store().restore(profiles, 'b', { a: createData(1), b: createData(2) })
 
@@ -110,6 +118,47 @@ it('keeps the class of each profile and uses it for the next run', () => {
   expect(getClass(createNextRunConfig())).toBe('alchemist')
 })
 
+describe('relics', () => {
+  const getProfile = () => getActiveProfile(store())!
+  const earn = (runsWon: number) =>
+    useRecordsStore.setState({ stats: { ...emptyRecords.stats, runsWon } })
+  const balance = () => getBalance(getProfile(), useRecordsStore.getState())
+
+  it('buys with coins, once, and uses the relic in the next run', () => {
+    store().create('A')
+    store().buyRelic('old-key')
+    expect(getProfile().ownedRelicIds).toEqual([])
+
+    earn(1)
+    expect(balance()).toBe(40)
+    store().buyRelic('old-key')
+    store().buyRelic('old-key')
+    store().buyRelic('lost-hourglass')
+    expect(getProfile()).toMatchObject({ ownedRelicIds: ['old-key'], relicIds: ['old-key'] })
+    expect(balance()).toBe(20)
+    expect(getRelics(createNextRunConfig())).toEqual(['old-key'])
+
+    store().create('B')
+    expect(getRelics(createNextRunConfig())).toEqual([])
+  })
+
+  it('uses at most three, and only owned ones', () => {
+    store().create('A')
+    earn(99)
+    const [first, second, third, fourth, fifth] = relicIds
+    for (const id of [first, second, third, fourth]) store().buyRelic(id)
+    expect(getProfile().ownedRelicIds).toHaveLength(4)
+    expect(getProfile().relicIds).toEqual([first, second, third])
+
+    store().toggleRelic(fourth)
+    expect(getProfile().relicIds).toEqual([first, second, third])
+    store().toggleRelic(first)
+    store().toggleRelic(fifth)
+    store().toggleRelic(fourth)
+    expect(getProfile().relicIds).toEqual([second, third, fourth])
+  })
+})
+
 describe('names', () => {
   it.each([
     ['  ', 'empty'],
@@ -119,7 +168,11 @@ describe('names', () => {
     ['ปี่'.repeat(16), null],
     [' a ', 'taken'],
   ])('checks "%s"', (name, problem) => {
-    expect(getNameProblem(name, [{ id: 'a', name: 'A', classId: 'wanderer' }])).toBe(problem)
+    expect(
+      getNameProblem(name, [
+        { id: 'a', name: 'A', classId: 'wanderer', ownedRelicIds: [], relicIds: [] },
+      ]),
+    ).toBe(problem)
   })
 
   it('trims names and refuses invalid ones', () => {
