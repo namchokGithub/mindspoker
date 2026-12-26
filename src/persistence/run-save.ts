@@ -4,6 +4,7 @@ import { contracts } from '@/content/contracts'
 import { enhancements } from '@/content/enhancements'
 import { evolutions } from '@/content/evolutions'
 import { modifiers } from '@/content/modifiers'
+import { isRelicId } from '@/content/relics'
 import {
   ENGINE_VERSION,
   replayRun,
@@ -62,7 +63,10 @@ export function restoreRun(value: unknown): { game: GameState; actions: GameActi
       contractDefinitions,
     } = state.config
     const hasUnknownContent =
-      modifierDefinitions.some(({ id }) => !modifiers.some((item) => item.id === id)) ||
+      // Relics are saved with the modifiers of the run.
+      modifierDefinitions.some(
+        ({ id }) => !isRelicId(id) && !modifiers.some((item) => item.id === id),
+      ) ||
       enhancementDefinitions.some(({ id }) => !enhancements.some((item) => item.id === id)) ||
       evolutionDefinitions.some(({ id }) => !evolutions.some((item) => item.id === id)) ||
       contractDefinitions.some(({ id }) => !contracts.some((item) => item.id === id))

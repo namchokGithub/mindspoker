@@ -2,6 +2,12 @@
 
 Finished work, latest first. Remaining work is in `docs/IMPLEMENTATION_PLAN.md`.
 
+## Unreleased
+
+### Fixed
+
+- A run with relics can be continued after the page is reloaded. Before, it was lost.
+
 ## 0.4.0-beta - 2026-12-27
 
 Runs and records from earlier versions are removed. Settings are kept.

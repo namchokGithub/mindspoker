@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { createGameConfig } from '@/content/game-config'
+import { applyRelics, relicIds } from '@/content/relics'
 import { playCheckedRun } from '@/engine/testing'
 
 import { createRunSave, restoreRun } from './run-save'
@@ -27,6 +28,12 @@ describe('restoreRun', () => {
     expect(run.actions.some(({ type }) => type === 'removeCard')).toBe(true)
     const removedSave = JSON.parse(JSON.stringify(createRunSave(run.state, run.actions)))
     expect(restoreRun(removedSave)).toEqual({ game: run.state, actions: run.actions })
+  })
+
+  it.each(relicIds)('restores a run with the relic %s', (id) => {
+    const run = playCheckedRun('relic', applyRelics(config, [id]))
+    const relicSave = JSON.parse(JSON.stringify(createRunSave(run.state, run.actions)))
+    expect(restoreRun(relicSave)).toEqual({ game: run.state, actions: run.actions })
   })
 
   it('restores a run that has just started', () => {
