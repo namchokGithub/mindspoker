@@ -2,9 +2,9 @@
 
 Finished work, latest first. Remaining work is in `docs/IMPLEMENTATION_PLAN.md`.
 
-## Unreleased
+## 0.4.0-beta - 2026-12-27
 
-Runs, records, and completed challenges from 0.3.0-beta are removed. Settings are kept.
+Runs and records from earlier versions are removed. Settings are kept.
 
 ### Added
 
