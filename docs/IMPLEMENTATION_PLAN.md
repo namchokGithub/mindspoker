@@ -4,11 +4,10 @@
 
 ## Unique Mechanic
 
-แนวคิดอยู่ใน `docs/unique-mechanic.md` แกนของเกมคือ Sacrifice + Card Evolution และเน้นความลุ้น เรียงตามสิ่งที่ต้องมีก่อน งานที่ 1 (Sacrifice + Evolution), 2 (Poker Contracts) และ 3 (Evolution เพิ่มเส้นทาง) เสร็จแล้ว ดู `CHANGELOG.md`
+แนวคิดอยู่ใน `docs/unique-mechanic.md` แกนของเกมคือ Sacrifice + Card Evolution และเน้นความลุ้น เรียงตามสิ่งที่ต้องมีก่อน งานที่ 1 (Sacrifice + Evolution), 2 (Poker Contracts), 3 (Evolution เพิ่มเส้นทาง) และ 4 (Profile) เสร็จแล้ว ดู `CHANGELOG.md`
 
 | #   | งาน                          | ต้องมีก่อน     | รายละเอียด                                                          |
 | --- | ---------------------------- | ---------- | ----------------------------------------------------------------- |
-| 4   | Profile                      | -          | เก็บของข้อ 5–8 และย้ายสถิติเดิมเข้า Profile แรก                          |
 | 5   | Class                        | 1, 2, 4    | เริ่มจาก Wanderer, Gambler (Contracts) และ Alchemist (Evolution)     |
 | 6   | Quest + Profile Currency     | 4, 5       | นับจากผล Run และปลดล็อก Class                                        |
 | 7   | Relics 3 Slots               | 1, 4, 5, 6 | แตะทุกระบบและกระทบสมดุลมากที่สุด                                       |

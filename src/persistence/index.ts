@@ -1,38 +1,65 @@
-import { readEntry, writeEntry } from '@/persistence/database'
+import { deleteEntries, readEntry, writeEntry, type EntryKey } from '@/persistence/database'
+import { restoreProfiles } from '@/persistence/profiles-save'
 import { createRecordsSave, restoreRecords } from '@/persistence/records-save'
 import { createRunSave, restoreRun } from '@/persistence/run-save'
 import { restoreSettings } from '@/persistence/settings-save'
 import { useGameStore } from '@/stores/game-store'
-import { useRecordsStore } from '@/stores/records-store'
+import { useProfilesStore, type ProfileData } from '@/stores/profiles-store'
+import { emptyRecords, useRecordsStore } from '@/stores/records-store'
 import { useSettingsStore } from '@/stores/settings-store'
 
-function save(key: 'run' | 'settings' | 'records', value: unknown) {
+function save(key: EntryKey, value: unknown) {
   // The game stays playable when storage is full or blocked.
   writeEntry(key, value).catch((error) => console.warn(`Could not save ${key}`, error))
+}
+
+async function readProfileData(id: string): Promise<ProfileData> {
+  const [run, records] = await Promise.all([readEntry(`run:${id}`), readEntry(`records:${id}`)])
+  return { run: restoreRun(run), records: restoreRecords(records) ?? emptyRecords }
 }
 
 /** Restores saved data, then saves every later change. Never rejects. */
 export async function initPersistence(): Promise<void> {
   try {
-    const [run, settings, records] = await Promise.all([
-      readEntry('run'),
+    const [settings, savedProfiles] = await Promise.all([
       readEntry('settings'),
-      readEntry('records'),
+      readEntry('profiles'),
     ])
-    const restoredRun = restoreRun(run)
     const restoredSettings = restoreSettings(settings)
-    const restoredRecords = restoreRecords(records)
-    if (restoredRecords) useRecordsStore.setState(restoredRecords)
-    if (restoredRun) useGameStore.setState(restoredRun)
     if (restoredSettings) useSettingsStore.setState(restoredSettings)
+
+    const restoredProfiles = restoreProfiles(savedProfiles)
+    if (restoredProfiles) {
+      const { profiles, activeId } = restoredProfiles
+      const data = await Promise.all(
+        profiles.map(async ({ id }) => [id, await readProfileData(id)] as const),
+      )
+      useProfilesStore.getState().restore(profiles, activeId, Object.fromEntries(data))
+    }
   } catch (error) {
     console.warn('Could not load saved data', error)
   }
 
-  useGameStore.subscribe(({ game, actions }, previous) => {
-    if (game && game !== previous.game) save('run', createRunSave(game, actions))
+  useProfilesStore.subscribe(({ profiles, activeId }, previous) => {
+    save('profiles', { profiles, activeId })
+    const removedIds = previous.profiles
+      .map(({ id }) => id)
+      .filter((id) => !profiles.some((profile) => profile.id === id))
+    if (removedIds.length === 0) return
+    deleteEntries(
+      removedIds.flatMap((id) => [`run:${id}` as const, `records:${id}` as const]),
+    ).catch((error) => console.warn('Could not delete a profile', error))
   })
-  useRecordsStore.subscribe((records) => save('records', createRecordsSave(records)))
+  useGameStore.subscribe(({ game, actions }, previous) => {
+    const { activeId } = useProfilesStore.getState()
+    if (activeId && game && game !== previous.game) {
+      save(`run:${activeId}`, createRunSave(game, actions))
+    }
+  })
+  useRecordsStore.subscribe((records) => {
+    const { activeId } = useProfilesStore.getState()
+    if (activeId) save(`records:${activeId}`, createRecordsSave(records))
+  })
   useSettingsStore.subscribe(({ language, sound, reducedMotion, difficulty }) => {
     save('settings', { language, sound, reducedMotion, difficulty })
   })

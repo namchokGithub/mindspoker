@@ -1,0 +1,127 @@
+import { beforeEach, describe, expect, it } from 'vitest'
+
+import { createGameConfig } from '@/content/game-config'
+
+import { useGameStore } from './game-store'
+import { getNameProblem, MAX_PROFILES, useProfilesStore, type ProfileData } from './profiles-store'
+import { emptyRecords, useRecordsStore } from './records-store'
+
+const store = () => useProfilesStore.getState()
+const getNames = () => store().profiles.map(({ name }) => name)
+const getActiveName = () => store().profiles.find(({ id }) => id === store().activeId)?.name
+const getId = (name: string) => store().profiles.find((profile) => profile.name === name)!.id
+
+beforeEach(() => store().restore([], null, {}))
+
+describe('switching', () => {
+  it('keeps the run and records of each profile', () => {
+    store().create('A')
+    useGameStore.getState().startRun({ seed: 'a', config: createGameConfig() })
+    const { game } = useGameStore.getState()
+    useRecordsStore.getState().recordRound('easy', 4)
+
+    store().create('B')
+    expect(getActiveName()).toBe('B')
+    expect(useGameStore.getState()).toMatchObject({ game: null, actions: [], eventBatch: null })
+    expect(useRecordsStore.getState()).toMatchObject(emptyRecords)
+    useRecordsStore.getState().completeChallenge('no-shop')
+
+    store().select(getId('A'))
+    expect(useGameStore.getState().game).toBe(game)
+    expect(useRecordsStore.getState()).toMatchObject({
+      bestRounds: { easy: 4, normal: 0 },
+      completedChallenges: [],
+    })
+    expect(Object.keys(store().parked)).toEqual([getId('B')])
+
+    store().select(getId('B'))
+    expect(useRecordsStore.getState().completedChallenges).toEqual(['no-shop'])
+  })
+
+  it('ignores an unknown profile', () => {
+    store().create('A')
+    store().select('unknown')
+    expect(getActiveName()).toBe('A')
+  })
+})
+
+describe('removing', () => {
+  it('selects another profile with its own data when the active one is removed', () => {
+    store().create('A')
+    useRecordsStore.getState().recordRound('easy', 4)
+    store().create('B')
+    store().remove(getId('B'))
+
+    expect(getNames()).toEqual(['A'])
+    expect(getActiveName()).toBe('A')
+    expect(useRecordsStore.getState().bestRounds.easy).toBe(4)
+    expect(store().parked).toEqual({})
+  })
+
+  it('leaves the active profile alone when another one is removed', () => {
+    store().create('A')
+    store().create('B')
+    useRecordsStore.getState().recordRound('normal', 2)
+    store().remove(getId('A'))
+
+    expect(getActiveName()).toBe('B')
+    expect(useRecordsStore.getState().bestRounds.normal).toBe(2)
+    expect(store().parked).toEqual({})
+  })
+
+  it('leaves nothing behind when the last profile is removed', () => {
+    store().create('A')
+    useRecordsStore.getState().recordRound('easy', 4)
+    store().remove(getId('A'))
+    expect(store()).toMatchObject({ profiles: [], activeId: null, parked: {} })
+
+    store().create('A')
+    expect(useRecordsStore.getState()).toMatchObject(emptyRecords)
+  })
+})
+
+it('restores the active profile and parks the others', () => {
+  const createData = (easy: number): ProfileData => ({
+    run: null,
+    records: { bestRounds: { easy, normal: 0 }, completedChallenges: [] },
+  })
+  const profiles = [
+    { id: 'a', name: 'A' },
+    { id: 'b', name: 'B' },
+  ]
+  store().restore(profiles, 'b', { a: createData(1), b: createData(2) })
+
+  expect(store()).toMatchObject({ profiles, activeId: 'b' })
+  expect(store().parked).toEqual({ a: createData(1) })
+  expect(useRecordsStore.getState().bestRounds.easy).toBe(2)
+})
+
+describe('names', () => {
+  it.each([
+    ['  ', 'empty'],
+    ['a'.repeat(16), null],
+    ['a'.repeat(17), 'tooLong'],
+    // 16 visible characters, but 48 codes.
+    ['ปี่'.repeat(16), null],
+    [' a ', 'taken'],
+  ])('checks "%s"', (name, problem) => {
+    expect(getNameProblem(name, [{ id: 'a', name: 'A' }])).toBe(problem)
+  })
+
+  it('trims names and refuses invalid ones', () => {
+    store().create(' A ')
+    store().create('a')
+    store().create('B')
+    store().rename(getId('B'), 'A')
+    expect(getNames()).toEqual(['A', 'B'])
+
+    store().rename(getId('A'), ' a ')
+    expect(getNames()).toEqual(['a', 'B'])
+  })
+
+  it('stops at the largest number of profiles', () => {
+    for (let index = 0; index <= MAX_PROFILES; index++) store().create(`P${index}`)
+    expect(getNames()).toHaveLength(MAX_PROFILES)
+    expect(getActiveName()).toBe(`P${MAX_PROFILES - 1}`)
+  })
+})

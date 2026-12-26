@@ -287,6 +287,7 @@ interface ScoreOutcome {
 | ความคืบหน้าของ Animation   | Component           | ทิ้งได้ทุกเมื่อ                       |
 | Settings                 | `settings-store`    | ไม่เกี่ยวกับ Run                    |
 | สถิติ Round มากที่สุด และ Challenge ที่ผ่าน | `records-store`     | อยู่ข้าม Run                       |
+| รายชื่อ Profile และข้อมูลของ Profile ที่ไม่ได้ใช้อยู่ | `profiles-store` | `game-store` และ `records-store` เป็นของ Profile ที่ใช้อยู่เท่านั้น |
 
 ```ts
 interface GameStore {
@@ -315,7 +316,18 @@ interface GameStore {
 
 ### Save and Load
 
-`src/persistence` บันทึกลง IndexedDB ในเครื่อง มีหนึ่ง Run, หนึ่งชุด Settings และสถิติ
+`src/persistence` บันทึกลง IndexedDB ในเครื่อง ทุก Profile ใช้ Settings ร่วมกัน
+
+| Key            | ข้อมูล                               |
+| -------------- | ---------------------------------- |
+| `settings`     | Settings ของเครื่อง                   |
+| `profiles`     | รายชื่อ Profile และ ID ที่ใช้อยู่         |
+| `run:<id>`     | Run ของ Profile                     |
+| `records:<id>` | สถิติของ Profile                     |
+
+- สลับ Profile ด้วย `profiles-store` ซึ่งเก็บข้อมูลของ Profile เดิมไว้ในหน่วยความจำ แล้วโหลดของ Profile ใหม่เข้า Store
+- ลบ Profile แล้ว Run และสถิติถูกลบด้วย ถ้าไม่เหลือ Profile ให้ตั้งชื่อใหม่ก่อนเข้าหน้าอื่น
+- ฐานข้อมูลรุ่น 2 ลบ Run และสถิติจากก่อนมี Profile
 
 - บันทึกหลังทุก Action ที่สำเร็จ โดยเก็บ `ReplayRecord` (Seed, Config และ Actions) ไม่เก็บ `GameState`
 - โหลดโดยตรวจรูปแบบด้วย Zod แล้วเล่นซ้ำด้วย `replayRun` ข้อมูลที่เสียจึงสร้าง State ที่เป็นไปไม่ได้ไม่ได้

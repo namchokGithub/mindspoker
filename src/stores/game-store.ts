@@ -11,6 +11,7 @@ import {
   type GameEvent,
   type GameState,
 } from '@/engine'
+import { createRandomId } from '@/lib/random-id'
 import { useRecordsStore } from '@/stores/records-store'
 import { useSettingsStore } from '@/stores/settings-store'
 
@@ -23,12 +24,6 @@ interface GameStore {
   /** Uses a random seed and the chosen difficulty unless they are given. */
   startRun: (options?: { seed?: string; config: GameConfig }) => void
   dispatch: (action: GameAction) => ActionError | null
-}
-
-// crypto.randomUUID is unavailable when testing on a phone over plain HTTP.
-function createRandomId(): string {
-  const values = crypto.getRandomValues(new Uint32Array(2))
-  return Array.from(values, (value) => value.toString(36)).join('')
 }
 
 export const useGameStore = create<GameStore>()((set, get) => {

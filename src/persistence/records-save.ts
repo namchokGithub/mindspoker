@@ -1,7 +1,7 @@
 import * as z from 'zod/mini'
 
-import { challengeIds, type ChallengeId } from '@/content/challenges'
-import type { Difficulty } from '@/content/game-config'
+import { challengeIds } from '@/content/challenges'
+import type { Records } from '@/stores/records-store'
 
 const roundCount = z.int().check(z.nonnegative())
 const recordsSchema = z.object({
@@ -10,11 +10,6 @@ const recordsSchema = z.object({
   // Records saved before challenges existed do not have this field.
   challenges: z._default(z.array(z.string()), []),
 })
-
-interface Records {
-  bestRounds: Record<Difficulty, number>
-  completedChallenges: ChallengeId[]
-}
 
 export function createRecordsSave({ bestRounds, completedChallenges }: Records) {
   return { ...bestRounds, challenges: completedChallenges }

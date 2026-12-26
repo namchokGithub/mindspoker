@@ -1,16 +1,18 @@
-import { CircleCheck, Play, RotateCcw, Settings, Trophy } from 'lucide-react'
+import { CircleCheck, Play, RotateCcw, Settings, Trophy, UserRound } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 
 import { Button } from '@/components/ui/button'
 import { challengeIds, createChallengeConfig, type ChallengeId } from '@/content/challenges'
 import { difficulties, type Difficulty } from '@/content/game-config'
-import { applyAction } from '@/engine'
 import { AnimatedLogo } from '@/features/main-menu/animated-logo'
 import { useMessages } from '@/i18n/use-messages'
+import { canContinueRun } from '@/lib/can-continue-run'
+import { formatBestRounds } from '@/lib/format-best-rounds'
 import { formatNumber } from '@/lib/format-number'
 import { version } from '@/lib/version'
 import { useGameStore } from '@/stores/game-store'
+import { useProfilesStore } from '@/stores/profiles-store'
 import { useRecordsStore } from '@/stores/records-store'
 import { useSettingsStore } from '@/stores/settings-store'
 
@@ -27,13 +29,12 @@ export function MainMenuPage() {
 
   const bestRounds = useRecordsStore((state) => state.bestRounds)
   const completedChallenges = useRecordsStore((state) => state.completedChallenges)
-  const records = (Object.keys(difficulties) as Difficulty[]).filter((id) => bestRounds[id] > 0)
+  const records = formatBestRounds(bestRounds, t)
+  const profileName = useProfilesStore(
+    ({ profiles, activeId }) => profiles.find(({ id }) => id === activeId)?.name,
+  )
 
-  const canContinue =
-    game?.status === 'playing' ||
-    game?.status === 'roundWon' ||
-    // A won run can go on in endless mode.
-    (game !== null && applyAction(game, { type: 'continueRun' }).ok)
+  const canContinue = canContinueRun(game)
   const openChoices = (choices: 'difficulty' | 'challenge', time: number) => {
     setOpenedAt(time)
     setChoosing(choices)
@@ -135,17 +136,18 @@ export function MainMenuPage() {
             {t.menu.challenges}
           </Button>
           <Button asChild variant="outline" className="h-12 text-base">
+            <Link to="/profiles">
+              <UserRound />
+              <span className="truncate">{t.menu.profile(profileName ?? '')}</span>
+            </Link>
+          </Button>
+          <Button asChild variant="outline" className="h-12 text-base">
             <Link to="/settings">
               <Settings />
               {t.menu.settings}
             </Link>
           </Button>
-          {records.length > 0 && (
-            <p className="text-center text-sm text-muted-foreground">
-              {t.menu.mostRoundsWon}:{' '}
-              {records.map((id) => `${t.difficultyNames[id]} ${bestRounds[id]}`).join(', ')}
-            </p>
-          )}
+          {records && <p className="text-center text-sm text-muted-foreground">{records}</p>}
         </nav>
       )}
 

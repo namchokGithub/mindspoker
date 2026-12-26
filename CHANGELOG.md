@@ -4,7 +4,7 @@ Finished work, latest first. Remaining work is in `docs/IMPLEMENTATION_PLAN.md`.
 
 ## Unreleased
 
-Unfinished runs from 0.3.0-beta cannot be continued. Settings and records are kept.
+Runs, records, and completed challenges from 0.3.0-beta are removed. Settings are kept.
 
 ### Added
 
@@ -13,6 +13,7 @@ Unfinished runs from 0.3.0-beta cannot be continued. Settings and records are ke
 - Sacrifice. Once per round, a hand can be given up to evolve some of its cards for the rest of the run, with Might or Resonance. Evolved cards stay in the hand.
 - Two more evolutions. Vigil multiplies the score while the card is held, and Tribute earns money when the card is discarded.
 - Poker Contracts. Between rounds, the player can stake money on winning the next round under a rule, such as never discarding.
+- Profiles. Up to five on one device, each with its own run, records, and completed challenges. The first visit asks for a name.
 
 ### Changed
 
