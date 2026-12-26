@@ -4,17 +4,17 @@
 
 ## Unique Mechanic
 
-แนวคิดอยู่ใน `docs/unique-mechanic.md` แกนของเกมคือ Sacrifice + Card Evolution และเน้นความลุ้น เรียงตามสิ่งที่ต้องมีก่อน งานที่ 1 (Sacrifice + Evolution), 2 (Poker Contracts), 3 (Evolution เพิ่มเส้นทาง) และ 4 (Profile) เสร็จแล้ว ดู `CHANGELOG.md`
+แนวคิดอยู่ใน `docs/unique-mechanic.md` แกนของเกมคือ Sacrifice + Card Evolution และเน้นความลุ้น เรียงตามสิ่งที่ต้องมีก่อน งานที่ 1 (Sacrifice + Evolution), 2 (Poker Contracts), 3 (Evolution เพิ่มเส้นทาง), 4 (Profile) และ 5 (Class) เสร็จแล้ว ดู `CHANGELOG.md`
 
 | #   | งาน                          | ต้องมีก่อน     | รายละเอียด                                                          |
 | --- | ---------------------------- | ---------- | ----------------------------------------------------------------- |
-| 5   | Class                        | 1, 2, 4    | เริ่มจาก Wanderer, Gambler (Contracts) และ Alchemist (Evolution)     |
 | 6   | Quest + Profile Currency     | 4, 5       | นับจากผล Run และปลดล็อก Class                                        |
 | 7   | Relics 3 Slots               | 1, 4, 5, 6 | แตะทุกระบบและกระทบสมดุลมากที่สุด                                       |
 | 8   | Main Quest และ Story         | 6          | เนื้อหา คิดธีมคู่ขนานได้                                                |
 
 - Sacrifice ลองเล่นจริงแล้ว ลุ้นดี ส่วน Vigil และ Tribute ยังไม่ได้ลองเล่นจริง
 - ยังไม่ทำ Opponent โดยใช้ Target Score เป็นคู่ต่อสู้เดียว จึงยังไม่มี Quest ที่ต้องเอาชนะ Opponent
+- Class ที่เหลือในแนวคิดคือ Strategist, Merchant และ Trickster ยังไม่ทำจนกว่าจะลองเล่น 3 แบบแรก
 - ยังไม่ทำ Race เพราะยังไม่มีผลต่อการเล่น
 
 ## Next

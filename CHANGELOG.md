@@ -14,6 +14,7 @@ Runs, records, and completed challenges from 0.3.0-beta are removed. Settings ar
 - Two more evolutions. Vigil multiplies the score while the card is held, and Tribute earns money when the card is discarded.
 - Poker Contracts. Between rounds, the player can stake money on winning the next round under a rule, such as never discarding.
 - Profiles. Up to five on one device, each with its own run, records, and completed challenges. The first visit asks for a name.
+- Classes. Wanderer has the normal rules, Gambler gets better contracts but less money, and Alchemist evolves more cards but has fewer discards. Challenges do not use them.
 
 ### Changed
 

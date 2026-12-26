@@ -7,6 +7,7 @@ import { playSound } from '@/audio/play-sound'
 import { CardHand } from '@/components/cards/card-hand'
 import { Button } from '@/components/ui/button'
 import { getChallenge } from '@/content/challenges'
+import { getClass } from '@/content/classes'
 import {
   applyAction,
   getTargetScore,
@@ -33,6 +34,7 @@ import { useScoreSequence } from '@/features/gameplay/use-score-sequence'
 import { useMessages } from '@/i18n/use-messages'
 import { formatCompact } from '@/lib/format-number'
 import { useGameStore } from '@/stores/game-store'
+import { createNextRunConfig } from '@/stores/next-run-config'
 
 const slideEvents: GameEvent['type'][] = ['CARDS_DRAWN', 'SHOP_REROLLED', 'CARD_REMOVED']
 
@@ -69,7 +71,7 @@ export function GameplayPage() {
   useEffect(() => {
     // Returning to this page continues the current run.
     const store = useGameStore.getState()
-    if (!store.game) store.startRun()
+    if (!store.game) store.startRun({ config: createNextRunConfig() })
   }, [])
 
   return (
@@ -129,6 +131,7 @@ function Game({ game }: { game: GameState }) {
   const { played, step, skip } = useScoreSequence(eventBatch, isInstant)
   const isAnimating = step !== undefined
   const challengeId = getChallenge(config)
+  const classId = getClass(config)
   const isEndless = game.round > config.rounds.length
 
   const soundedBatchId = useRef(eventBatch?.id)
@@ -174,7 +177,7 @@ function Game({ game }: { game: GameState }) {
   const dispatchAfterReward = (action: GameAction) => {
     if (performance.now() - rewardClosedAt.current >= DOUBLE_TAP_MS) dispatch(action)
   }
-  const restart = (options?: { seed?: string; config: GameConfig }) => {
+  const restart = (options: { seed?: string; config: GameConfig }) => {
     clear()
     startRun(options)
   }
@@ -236,6 +239,13 @@ function Game({ game }: { game: GameState }) {
           <span className="text-center">
             <span className="font-semibold text-primary">{t.challengeNames[challengeId]}</span>
             <span className="max-sm:hidden">: {t.challengeRules[challengeId]}</span>
+          </span>
+        )}
+        {/* The first class changes nothing. */}
+        {classId && classId !== 'wanderer' && (
+          <span className="text-center">
+            <span className="font-semibold text-primary">{t.classNames[classId]}</span>
+            <span className="max-sm:hidden">: {t.classRules[classId]}</span>
           </span>
         )}
         <span>
@@ -361,7 +371,7 @@ function Game({ game }: { game: GameState }) {
             autoFocus={!nextAction}
             variant={nextAction ? 'outline' : 'default'}
             className="h-11 px-6"
-            onClick={() => restart(challengeId && { config })}
+            onClick={() => restart({ config: challengeId ? config : createNextRunConfig() })}
           >
             {t.game.newRun}
           </Button>

@@ -1,6 +1,6 @@
 import { en, type Messages } from '@/i18n/en'
 
-/** Names of poker hands, modifiers, special cards, evolutions, and contracts stay in English, as Thai players know them. */
+/** Names of poker hands, modifiers, special cards, evolutions, contracts, and classes stay in English, as Thai players know them. */
 export const th: Messages = {
   version: (version) => `เวอร์ชัน ${version}`,
   backToMenu: 'กลับเมนูหลัก',
@@ -8,6 +8,8 @@ export const th: Messages = {
 
   menu: {
     label: 'เมนูหลัก',
+    chooseClass: 'เลือกอาชีพ',
+    challengesIgnoreClass: 'ชาเลนจ์ไม่ใช้อาชีพของคุณ',
     chooseDifficulty: 'เลือกระดับความยาก',
     chooseChallenge: 'เลือกชาเลนจ์',
     runWillBeLost: 'เกมที่เล่นค้างไว้จะหายไป',
@@ -46,6 +48,7 @@ export const th: Messages = {
     save: 'บันทึก',
     nameRule: (maximum) => `ใช้ได้ 1 ถึง ${maximum} ตัวอักษร`,
     nameTaken: 'มีโปรไฟล์ที่ใช้ชื่อนี้แล้ว',
+    className: (name) => `อาชีพ: ${name}`,
     noRecords: 'ยังไม่มีสถิติ',
     runInProgress: (round) => `เล่นค้างที่รอบ ${round}`,
     challenges: (count, total) => `ชาเลนจ์ที่ผ่าน ${count}/${total}`,
@@ -278,6 +281,14 @@ export const th: Messages = {
     resonance: 'ตัวคูณ ×1.75 เมื่อได้คะแนนพร้อมไพ่แต้มเดียวกันใบอื่น',
     vigil: 'ตัวคูณ ×1.3 ทุกครั้งที่เล่นไพ่โดยยังถือใบนี้ไว้ในมือ',
     tribute: '+$3 เมื่อทิ้งไพ่ใบนี้',
+  },
+
+  classNames: en.classNames,
+
+  classRules: {
+    wanderer: 'กติกาปกติ เหมาะกับการเล่นครั้งแรก',
+    gambler: 'มีสัญญาให้เลือก 3 ใบ และได้คืนเพิ่มใบละ $5 แต่เงินจากการชนะรอบลดลง $2',
+    alchemist: 'สละไพ่แล้ววิวัฒน์เพิ่ม 1 ใบ แต่ทิ้งไพ่ได้น้อยลง 1 ครั้งต่อรอบ',
   },
 
   contractNames: en.contractNames,

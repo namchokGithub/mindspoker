@@ -71,7 +71,7 @@ export function ContractPanel({ game, onAction }: ContractPanelProps) {
         </h2>
         <p className="text-sm text-muted-foreground">{t.contract.description}</p>
       </div>
-      <ul className="grid gap-2 sm:grid-cols-2">
+      <ul className="grid gap-2 sm:grid-cols-[repeat(auto-fit,minmax(16rem,1fr))]">
         {game.contractOffers.map((definitionId) => {
           const { id } = getContract(definitionId)
           const { stake, payout } = getContractDefinition(game.config, id)

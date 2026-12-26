@@ -6,13 +6,15 @@ import { Button } from '@/components/ui/button'
 import { challengeIds, createChallengeConfig, type ChallengeId } from '@/content/challenges'
 import { difficulties, type Difficulty } from '@/content/game-config'
 import { AnimatedLogo } from '@/features/main-menu/animated-logo'
+import { ClassPicker } from '@/features/main-menu/class-picker'
 import { useMessages } from '@/i18n/use-messages'
 import { canContinueRun } from '@/lib/can-continue-run'
 import { formatBestRounds } from '@/lib/format-best-rounds'
 import { formatNumber } from '@/lib/format-number'
 import { version } from '@/lib/version'
 import { useGameStore } from '@/stores/game-store'
-import { useProfilesStore } from '@/stores/profiles-store'
+import { createNextRunConfig } from '@/stores/next-run-config'
+import { getActiveProfile, useProfilesStore } from '@/stores/profiles-store'
 import { useRecordsStore } from '@/stores/records-store'
 import { useSettingsStore } from '@/stores/settings-store'
 
@@ -30,9 +32,7 @@ export function MainMenuPage() {
   const bestRounds = useRecordsStore((state) => state.bestRounds)
   const completedChallenges = useRecordsStore((state) => state.completedChallenges)
   const records = formatBestRounds(bestRounds, t)
-  const profileName = useProfilesStore(
-    ({ profiles, activeId }) => profiles.find(({ id }) => id === activeId)?.name,
-  )
+  const profile = useProfilesStore(getActiveProfile)
 
   const canContinue = canContinueRun(game)
   const openChoices = (choices: 'difficulty' | 'challenge', time: number) => {
@@ -43,7 +43,7 @@ export function MainMenuPage() {
   const startDifficulty = (difficulty: Difficulty, time: number) => {
     if (time - openedAt < DOUBLE_TAP_MS) return
     useSettingsStore.getState().update({ difficulty })
-    startRun()
+    startRun({ config: createNextRunConfig() })
     void navigate('/play')
   }
   const startChallenge = (id: ChallengeId, time: number) => {
@@ -65,8 +65,21 @@ export function MainMenuPage() {
           aria-labelledby="choose-text"
           className="flex w-full max-w-xs flex-col gap-3"
         >
+          {choosing === 'difficulty' && profile && (
+            <ClassPicker
+              value={profile.classId}
+              onChange={(classId, time) => {
+                if (time - openedAt < DOUBLE_TAP_MS) return
+                useProfilesStore.getState().setClass(classId)
+              }}
+            />
+          )}
           <p id="choose-text" className="text-center">
             {choosing === 'difficulty' ? t.menu.chooseDifficulty : t.menu.chooseChallenge}
+            {choosing === 'challenge' &&
+              profile &&
+              profile.classId !== 'wanderer' &&
+              ` ${t.menu.challengesIgnoreClass}`}
             {canContinue && ` ${t.menu.runWillBeLost}`}
           </p>
           {choosing === 'difficulty'
@@ -138,7 +151,7 @@ export function MainMenuPage() {
           <Button asChild variant="outline" className="h-12 text-base">
             <Link to="/profiles">
               <UserRound />
-              <span className="truncate">{t.menu.profile(profileName ?? '')}</span>
+              <span className="truncate">{t.menu.profile(profile?.name ?? '')}</span>
             </Link>
           </Button>
           <Button asChild variant="outline" className="h-12 text-base">

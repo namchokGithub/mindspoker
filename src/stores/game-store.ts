@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 
 import { getChallenge } from '@/content/challenges'
-import { createGameConfig, getDifficulty } from '@/content/game-config'
+import { getDifficulty } from '@/content/game-config'
 import {
   applyAction,
   startRun,
@@ -13,7 +13,6 @@ import {
 } from '@/engine'
 import { createRandomId } from '@/lib/random-id'
 import { useRecordsStore } from '@/stores/records-store'
-import { useSettingsStore } from '@/stores/settings-store'
 
 interface GameStore {
   game: GameState | null
@@ -21,8 +20,8 @@ interface GameStore {
   actions: GameAction[]
   /** Events of the latest change, for display only. */
   eventBatch: { id: number; events: GameEvent[] } | null
-  /** Uses a random seed and the chosen difficulty unless they are given. */
-  startRun: (options?: { seed?: string; config: GameConfig }) => void
+  /** Uses a random seed unless one is given. */
+  startRun: (options: { seed?: string; config: GameConfig }) => void
   dispatch: (action: GameAction) => ActionError | null
 }
 
@@ -37,8 +36,8 @@ export const useGameStore = create<GameStore>()((set, get) => {
     startRun: (options) => {
       const { state, events } = startRun({
         runId: createRandomId(),
-        seed: options?.seed ?? createRandomId(),
-        config: options?.config ?? createGameConfig(useSettingsStore.getState().difficulty),
+        seed: options.seed ?? createRandomId(),
+        config: options.config,
       })
       set({ game: state, actions: [], eventBatch: nextBatch(events) })
     },

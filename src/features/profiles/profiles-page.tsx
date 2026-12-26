@@ -95,6 +95,7 @@ function ProfileItem({ profile, isActive, data, onRemoved }: ProfileItemProps) {
   const game = data?.run?.game ?? null
   const completedCount = data?.records.completedChallenges.length ?? 0
   const details = [
+    t.profiles.className(t.classNames[profile.classId]),
     canContinueRun(game) && t.profiles.runInProgress(game.round),
     data && formatBestRounds(data.records.bestRounds, t),
     completedCount > 0 && t.profiles.challenges(completedCount, challengeIds.length),
@@ -112,7 +113,7 @@ function ProfileItem({ profile, isActive, data, onRemoved }: ProfileItemProps) {
         )}
       </div>
       <ul className="text-sm text-muted-foreground">
-        {(details.length > 0 ? details : [t.profiles.noRecords]).map((detail) => (
+        {(details.length > 1 ? details : [...details, t.profiles.noRecords]).map((detail) => (
           <li key={detail}>{detail}</li>
         ))}
       </ul>

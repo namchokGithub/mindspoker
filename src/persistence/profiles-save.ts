@@ -1,5 +1,6 @@
 import * as z from 'zod/mini'
 
+import { classIds } from '@/content/classes'
 import type { Profile } from '@/stores/profiles-store'
 
 const profilesSchema = z.object({
@@ -8,6 +9,8 @@ const profilesSchema = z.object({
     z.object({
       id: z.string().check(z.minLength(1)),
       name: z.string().check(z.minLength(1)),
+      // Missing in profiles from before classes, and unknown when a class was removed.
+      classId: z.catch(z.enum(classIds), 'wanderer'),
     }),
   ),
 })

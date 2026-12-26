@@ -32,6 +32,7 @@ src/
     modifiers.ts        # ข้อมูลของ Modifier
     enhancements.ts     # ข้อมูลของไพ่พิเศษ
     evolutions.ts       # ข้อมูลของเส้นทางวิวัฒนาการ
+    classes.ts          # Class ซึ่งแทนค่าบางส่วนของการตั้งค่า Run
     contracts.ts        # ข้อมูลของ Contract
     game-config.ts      # Configuration ของ Run ปกติ
     challenges.ts       # กติกาและเป้าของ Challenge
@@ -295,12 +296,13 @@ interface GameStore {
   actions: GameAction[]
   eventBatch: { id: number; events: GameEvent[] } | null
 
-  startRun: (options?: { seed?: string; config: GameConfig }) => void
+  startRun: (options: { seed?: string; config: GameConfig }) => void
   dispatch: (action: GameAction) => ActionError | null
 }
 ```
 
-- `startRun` ของ Store สร้าง Run ID และ Seed ด้วย Browser API ใช้ Config ตามระดับความยากใน `settings-store` แล้วล้าง Action Log ถ้าส่ง `options` มาให้ใช้ Config นั้น และใช้ Seed นั้นเมื่อระบุ
+- `startRun` ของ Store สร้าง Run ID และ Seed ด้วย Browser API ใช้ Config ที่ส่งมา และใช้ Seed นั้นเมื่อระบุ แล้วล้าง Action Log
+- `createNextRunConfig` สร้าง Config จากระดับความยากใน `settings-store` และ Class ของ Profile ที่ใช้อยู่
 - `dispatch` เรียก `applyAction` แล้วอัปเดต `game`, `actions` และ `eventBatch` พร้อมกันครั้งเดียว
 - เมื่อ Action ไม่สำเร็จ Store ไม่เปลี่ยน และคืน Error ให้ UI แสดงเหตุผล
 - Component อ่านด้วย Selector เฉพาะส่วนที่ใช้ และห้ามคำนวณคะแนนเอง ให้ใช้ `previewHand`
@@ -321,7 +323,7 @@ interface GameStore {
 | Key            | ข้อมูล                               |
 | -------------- | ---------------------------------- |
 | `settings`     | Settings ของเครื่อง                   |
-| `profiles`     | รายชื่อ Profile และ ID ที่ใช้อยู่         |
+| `profiles`     | รายชื่อ Profile พร้อม Class และ ID ที่ใช้อยู่         |
 | `run:<id>`     | Run ของ Profile                     |
 | `records:<id>` | สถิติของ Profile                     |
 

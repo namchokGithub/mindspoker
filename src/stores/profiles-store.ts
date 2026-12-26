@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 
+import type { ClassId } from '@/content/classes'
 import type { GameAction, GameState } from '@/engine'
 import { createRandomId } from '@/lib/random-id'
 import { useGameStore } from '@/stores/game-store'
@@ -11,6 +12,8 @@ export const MAX_NAME_LENGTH = 16
 export interface Profile {
   id: string
   name: string
+  /** Used by the next new run that is not a challenge. */
+  classId: ClassId
 }
 
 export interface ProfileData {
@@ -32,6 +35,8 @@ interface ProfilesState {
   create: (name: string) => void
   select: (id: string) => void
   rename: (id: string, name: string) => void
+  /** Changes the class of the active profile. */
+  setClass: (classId: ClassId) => void
   /** Selects another profile when the active one is removed. */
   remove: (id: string) => void
 }
@@ -47,6 +52,13 @@ export function getNameProblem(name: string, others: Profile[]): NameProblem | n
   if (countCharacters(normalized) > MAX_NAME_LENGTH) return 'tooLong'
   const isTaken = others.some((other) => other.name.toLowerCase() === normalized.toLowerCase())
   return isTaken ? 'taken' : null
+}
+
+export function getActiveProfile({
+  profiles,
+  activeId,
+}: Pick<ProfilesState, 'profiles' | 'activeId'>): Profile | undefined {
+  return profiles.find(({ id }) => id === activeId)
 }
 
 /** Saved by src/persistence. */
@@ -92,7 +104,11 @@ export const useProfilesStore = create<ProfilesState>()((set, get) => {
     create: (name) => {
       const { profiles } = get()
       if (profiles.length >= MAX_PROFILES || getNameProblem(name, profiles)) return
-      const profile = { id: createRandomId(), name: normalizeName(name) }
+      const profile = {
+        id: createRandomId(),
+        name: normalizeName(name),
+        classId: 'wanderer' as const,
+      }
       activate([...profiles, profile], profile.id)
     },
 
@@ -108,6 +124,15 @@ export const useProfilesStore = create<ProfilesState>()((set, get) => {
       set({
         profiles: profiles.map((profile) =>
           profile.id === id ? { ...profile, name: normalizeName(name) } : profile,
+        ),
+      })
+    },
+
+    setClass: (classId) => {
+      const { profiles, activeId } = get()
+      set({
+        profiles: profiles.map((profile) =>
+          profile.id === activeId ? { ...profile, classId } : profile,
         ),
       })
     },

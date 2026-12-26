@@ -1,8 +1,10 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 
+import { getClass } from '@/content/classes'
 import { createGameConfig } from '@/content/game-config'
 
 import { useGameStore } from './game-store'
+import { createNextRunConfig } from './next-run-config'
 import { getNameProblem, MAX_PROFILES, useProfilesStore, type ProfileData } from './profiles-store'
 import { emptyRecords, useRecordsStore } from './records-store'
 
@@ -86,14 +88,26 @@ it('restores the active profile and parks the others', () => {
     records: { bestRounds: { easy, normal: 0 }, completedChallenges: [] },
   })
   const profiles = [
-    { id: 'a', name: 'A' },
-    { id: 'b', name: 'B' },
+    { id: 'a', name: 'A', classId: 'wanderer' as const },
+    { id: 'b', name: 'B', classId: 'gambler' as const },
   ]
   store().restore(profiles, 'b', { a: createData(1), b: createData(2) })
 
   expect(store()).toMatchObject({ profiles, activeId: 'b' })
   expect(store().parked).toEqual({ a: createData(1) })
   expect(useRecordsStore.getState().bestRounds.easy).toBe(2)
+})
+
+it('keeps the class of each profile and uses it for the next run', () => {
+  store().create('A')
+  store().setClass('alchemist')
+  expect(getClass(createNextRunConfig())).toBe('alchemist')
+
+  store().create('B')
+  expect(getClass(createNextRunConfig())).toBe('wanderer')
+
+  store().select(getId('A'))
+  expect(getClass(createNextRunConfig())).toBe('alchemist')
 })
 
 describe('names', () => {
@@ -105,7 +119,7 @@ describe('names', () => {
     ['ปี่'.repeat(16), null],
     [' a ', 'taken'],
   ])('checks "%s"', (name, problem) => {
-    expect(getNameProblem(name, [{ id: 'a', name: 'A' }])).toBe(problem)
+    expect(getNameProblem(name, [{ id: 'a', name: 'A', classId: 'wanderer' }])).toBe(problem)
   })
 
   it('trims names and refuses invalid ones', () => {

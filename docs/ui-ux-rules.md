@@ -43,7 +43,7 @@ Rules for all MindsPoker screens and components. The visual direction describes 
 ## Languages
 
 - Put every text the player can see or hear in `src/i18n`, including accessible names. Do not write text in components.
-- Keep names of poker hands, modifiers, special cards, evolutions, and contracts in English in the Thai version.
+- Keep names of poker hands, modifiers, special cards, evolutions, contracts, and classes in English in the Thai version.
 - Check new screens in every language at 320px. Do not rely on the length or word order of English.
 - Let each language build its own sentences. Do not join translated parts in components, except a label and its value.
 

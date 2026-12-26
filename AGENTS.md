@@ -14,7 +14,7 @@ Shared instructions for AI coding agents working in this repository, regardless 
 - **Project:** MindsPoker
 - **Description:** A single-player poker roguelike deckbuilder inspired by Balatro and Silver Palace.
 - **Version:** Set in `package.json`, and shown on the main menu and in Settings through `src/lib/version.ts`.
-- **Status:** Early development. Engine v1 is complete and a six-round run is playable in Easy or Normal (targets are in `src/content/game-config.ts`). Players choose one of three rewards (modifiers or hand levels) after each round except the last, then spend money in the shop, which also sells special cards and removes cards from the deck. Once per round, a hand can be sacrificed to evolve its cards (`src/content/evolutions.ts`). Between rounds, players can stake money on a contract (`src/content/contracts.ts`). A won run can continue in endless mode. Four challenges change the rules through the run configuration (`src/content/challenges.ts`). The app is in Thai and English. Up to five local profiles each keep their own run and records, and settings are shared. All of it is saved locally, and scoring has animation and sound effects. Music is not implemented.
+- **Status:** Early development. Engine v1 is complete and a six-round run is playable in Easy or Normal (targets are in `src/content/game-config.ts`). Players choose one of three rewards (modifiers or hand levels) after each round except the last, then spend money in the shop, which also sells special cards and removes cards from the deck. Once per round, a hand can be sacrificed to evolve its cards (`src/content/evolutions.ts`). Between rounds, players can stake money on a contract (`src/content/contracts.ts`). A won run can continue in endless mode. Each profile picks one of three classes (`src/content/classes.ts`) for its next run. Four challenges, which ignore classes, change the rules through the run configuration (`src/content/challenges.ts`). The app is in Thai and English. Up to five local profiles each keep their own run and records, and settings are shared. All of it is saved locally, and scoring has animation and sound effects. Music is not implemented.
 - **Overview:** `README.md`
 - **Requirements:** `docs/requirement.md`
 - **Game Rules:** `docs/game-core/CORE_GAME_RULES.md`
@@ -76,7 +76,7 @@ pnpm test:e2e       # Run end-to-end tests (first run `pnpm exec playwright inst
 src/
   app/              # App root, router, and shared page layout
   engine/           # Pure TypeScript game engine (v1 rules, effects, and replay)
-  content/          # Modifier, special card, evolution, contract, and challenge data, and the run configuration
+  content/          # Modifier, special card, evolution, contract, class, and challenge data, and the run configuration
   i18n/             # All text in the app, with one file per language
   features/         # One directory per screen: main-menu, profiles, gameplay (includes the shop), settings
   persistence/      # Saves and restores profiles, their runs and records, and settings (Dexie, Zod)

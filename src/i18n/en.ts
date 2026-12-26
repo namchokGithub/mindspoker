@@ -1,4 +1,5 @@
 import type { ChallengeId } from '@/content/challenges'
+import type { ClassId } from '@/content/classes'
 import type { ContractId } from '@/content/contracts'
 import type { EnhancementId } from '@/content/enhancements'
 import type { EvolutionId } from '@/content/evolutions'
@@ -19,6 +20,8 @@ export const en = {
 
   menu: {
     label: 'Main menu',
+    chooseClass: 'Choose a class.',
+    challengesIgnoreClass: 'Challenges do not use your class.',
     chooseDifficulty: 'Choose a difficulty.',
     chooseChallenge: 'Choose a challenge.',
     runWillBeLost: 'Your current run will be lost.',
@@ -58,6 +61,7 @@ export const en = {
     save: 'Save',
     nameRule: (maximum: number) => `Use 1 to ${maximum} characters.`,
     nameTaken: 'Another profile has this name.',
+    className: (name: string) => `Class: ${name}`,
     noRecords: 'No records yet',
     runInProgress: (round: number) => `Run in progress: round ${round}`,
     challenges: (count: number, total: number) => `Challenges completed: ${count}/${total}`,
@@ -333,6 +337,18 @@ export const en = {
     vigil: '×1.3 multiplier for each hand you play while holding this card.',
     tribute: '+$3 when discarded.',
   } satisfies Record<EvolutionId, string>,
+
+  classNames: {
+    wanderer: 'Wanderer',
+    gambler: 'Gambler',
+    alchemist: 'Alchemist',
+  } satisfies Record<ClassId, string>,
+
+  classRules: {
+    wanderer: 'The normal rules. Good for a first run.',
+    gambler: '3 contracts to choose from, and each pays $5 more. Winning a round pays $2 less.',
+    alchemist: 'A sacrifice evolves 1 more card. 1 fewer discard each round.',
+  } satisfies Record<ClassId, string>,
 
   contractNames: {
     perfectionist: 'The Perfectionist',
