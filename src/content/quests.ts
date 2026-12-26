@@ -1,4 +1,5 @@
 import type { ClassId } from '@/content/classes'
+import { difficulties } from '@/content/game-config'
 import type { GameEvent, GameState, PokerHandType } from '@/engine'
 import type { Records } from '@/stores/records-store'
 
@@ -40,13 +41,16 @@ export type QuestId =
   | 'best-hand'
   | 'endless'
 
-/** The name and description are in `src/i18n`. */
-export interface Quest {
-  id: QuestId
-  /** The last two come from records that existed before quests. */
-  stat: keyof PlayStats | 'challenges' | 'bestRound'
+interface Goal {
+  /** The last three come from other records of the profile. */
+  stat: keyof PlayStats | 'challenges' | 'bestRound' | 'bestHardRound'
   goal: number
   coins: number
+}
+
+/** The name and description are in `src/i18n`. */
+export interface Quest extends Goal {
+  id: QuestId
   unlocks?: ClassId
 }
 
@@ -61,6 +65,30 @@ export const quests: Quest[] = [
   { id: 'big-hands', stat: 'bigHands', goal: 20, coins: 15 },
   { id: 'best-hand', stat: 'bestHand', goal: 2000, coins: 20 },
   { id: 'endless', stat: 'bestRound', goal: 9, coins: 30 },
+]
+
+export type ChapterId =
+  'awakening' | 'sacrifice' | 'promise' | 'ruined-city' | 'past-life' | 'last-bet'
+
+/** The name, description, and story are in `src/i18n`. */
+export interface Chapter extends Goal {
+  id: ChapterId
+}
+
+/** The main quest. A chapter is only completed after the ones before it. */
+export const chapters: Chapter[] = [
+  { id: 'awakening', stat: 'roundsWon', goal: 1, coins: 10 },
+  { id: 'sacrifice', stat: 'sacrifices', goal: 3, coins: 10 },
+  { id: 'promise', stat: 'contracts', goal: 2, coins: 15 },
+  { id: 'ruined-city', stat: 'runsWon', goal: 1, coins: 20 },
+  { id: 'past-life', stat: 'challenges', goal: 2, coins: 25 },
+  // Winning every round of Hard wins the run.
+  {
+    id: 'last-bet',
+    stat: 'bestHardRound',
+    goal: difficulties.hard.targetScores.length,
+    coins: 50,
+  },
 ]
 
 const bigHandTypes: PokerHandType[] = [
@@ -107,7 +135,7 @@ export function countEvents(stats: PlayStats, events: GameEvent[], state: GameSt
 
 /** Never above the goal. */
 export function getProgress(
-  { stat, goal }: Quest,
+  { stat, goal }: Goal,
   { stats, bestRounds, completedChallenges }: Records,
 ): number {
   const value =
@@ -115,7 +143,9 @@ export function getProgress(
       ? completedChallenges.length
       : stat === 'bestRound'
         ? Math.max(...Object.values(bestRounds))
-        : stats[stat]
+        : stat === 'bestHardRound'
+          ? bestRounds.hard
+          : stats[stat]
   return Math.min(value, goal)
 }
 
@@ -123,12 +153,21 @@ export function getCompletedQuests(records: Records): Quest[] {
   return quests.filter((quest) => getProgress(quest, records) === quest.goal)
 }
 
+/** Progress counts from the start of the profile, so several chapters can be completed at once. */
+export function getCompletedChapters(records: Records): Chapter[] {
+  const current = chapters.findIndex((chapter) => getProgress(chapter, records) < chapter.goal)
+  return current === -1 ? chapters : chapters.slice(0, current)
+}
+
 /** Paid for every won run, on top of quests. */
 export const RUN_WIN_COINS = 10
 
 /** All coins ever earned. They follow from the records, so they never need to be saved. */
 export function getEarnedCoins(records: Records): number {
-  const questCoins = getCompletedQuests(records).reduce((total, { coins }) => total + coins, 0)
+  const questCoins = [...getCompletedQuests(records), ...getCompletedChapters(records)].reduce(
+    (total, { coins }) => total + coins,
+    0,
+  )
   return questCoins + records.stats.runsWon * RUN_WIN_COINS
 }
 

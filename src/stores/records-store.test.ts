@@ -76,3 +76,14 @@ it('reports a quest that depends on a challenge', () => {
     'champion',
   ])
 })
+
+it('reports a chapter in the action that completes it, and only once', () => {
+  const getChapters = () =>
+    useGameStore.getState().eventBatch!.completedChapters.map(({ id }) => id)
+  // The second chapter is already done, so it follows the first at once.
+  useRecordsStore.setState({ stats: { ...emptyRecords.stats, sacrifices: 3 } })
+  winRound(createGameConfig(), 1)
+  expect(getChapters()).toEqual(['awakening', 'sacrifice'])
+  winRound(createGameConfig(), 2)
+  expect(getChapters()).toEqual([])
+})

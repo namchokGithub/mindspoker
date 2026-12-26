@@ -2,7 +2,12 @@ import { create } from 'zustand'
 
 import { getChallenge } from '@/content/challenges'
 import { getDifficulty } from '@/content/game-config'
-import { getCompletedQuests, type Quest } from '@/content/quests'
+import {
+  getCompletedChapters,
+  getCompletedQuests,
+  type Chapter,
+  type Quest,
+} from '@/content/quests'
 import {
   applyAction,
   startRun,
@@ -20,17 +25,27 @@ interface GameStore {
   /** Successful actions of the current run, used for replays. */
   actions: GameAction[]
   /** Events of the latest change, for display only. */
-  eventBatch: { id: number; events: GameEvent[]; completedQuests: Quest[] } | null
+  eventBatch: {
+    id: number
+    events: GameEvent[]
+    completedQuests: Quest[]
+    completedChapters: Chapter[]
+  } | null
   /** Uses a random seed unless one is given. */
   startRun: (options: { seed?: string; config: GameConfig }) => void
   dispatch: (action: GameAction) => ActionError | null
 }
 
 export const useGameStore = create<GameStore>()((set, get) => {
-  const nextBatch = (events: GameEvent[], completedQuests: Quest[] = []) => ({
+  const nextBatch = (
+    events: GameEvent[],
+    completedQuests: Quest[] = [],
+    completedChapters: Chapter[] = [],
+  ) => ({
     id: (get().eventBatch?.id ?? 0) + 1,
     events,
     completedQuests,
+    completedChapters,
   })
 
   return {
@@ -56,6 +71,7 @@ export const useGameStore = create<GameStore>()((set, get) => {
 
       const records = useRecordsStore.getState()
       const completedBefore = getCompletedQuests(records)
+      const chapterCountBefore = getCompletedChapters(records).length
       records.recordEvents(result.events, result.state)
       const difficulty = getDifficulty(game.config)
       if (difficulty && result.events.some(({ type }) => type === 'ROUND_WON')) {
@@ -66,13 +82,15 @@ export const useGameStore = create<GameStore>()((set, get) => {
         records.completeChallenge(challenge)
       }
 
-      const completedQuests = getCompletedQuests(useRecordsStore.getState()).filter(
+      const newRecords = useRecordsStore.getState()
+      const completedQuests = getCompletedQuests(newRecords).filter(
         (quest) => !completedBefore.includes(quest),
       )
+      const completedChapters = getCompletedChapters(newRecords).slice(chapterCountBefore)
       set({
         game: result.state,
         actions: [...actions, action],
-        eventBatch: nextBatch(result.events, completedQuests),
+        eventBatch: nextBatch(result.events, completedQuests, completedChapters),
       })
       return null
     },

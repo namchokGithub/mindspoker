@@ -7,7 +7,9 @@ import { classIds } from './classes'
 import { createGameConfig } from './game-config'
 import {
   countEvents,
+  chapters,
   emptyStats,
+  getCompletedChapters,
   getEarnedCoins,
   getCompletedQuests,
   getProgress,
@@ -78,7 +80,7 @@ describe('progress', () => {
     const records = withStats({ roundsWon: 99 })
     const quest = quests.find(({ id }) => id === 'first-wins')!
     expect(getProgress(quest, records)).toBe(quest.goal)
-    expect(getEarnedCoins(records)).toBe(quest.coins)
+    expect(getEarnedCoins(records)).toBe(quest.coins + chapters[0].coins)
   })
 
   it('pays for every won run', () => {
@@ -93,6 +95,32 @@ describe('progress', () => {
       completedChallenges: ['no-shop'],
     }
     expect(getCompletedQuests(records).map(({ id }) => id)).toEqual(['trickster', 'endless'])
+  })
+})
+
+describe('chapters', () => {
+  const getIds = (records: Records) => getCompletedChapters(records).map(({ id }) => id)
+
+  it('are completed in order', () => {
+    expect(getIds(emptyRecords)).toEqual([])
+    expect(getIds(withStats({ sacrifices: 3, contracts: 2 }))).toEqual([])
+    expect(getIds(withStats({ roundsWon: 1, sacrifices: 3, contracts: 1 }))).toEqual([
+      'awakening',
+      'sacrifice',
+    ])
+  })
+
+  it('end with a won run in Hard, and all pay coins', () => {
+    const records: Records = {
+      ...withStats({ roundsWon: 1, sacrifices: 3, contracts: 2, runsWon: 1 }),
+      completedChallenges: ['no-shop', 'small-hand'],
+      bestRounds: { easy: 20, normal: 20, hard: 5 },
+    }
+    expect(getIds(records)).toEqual(chapters.slice(0, 5).map(({ id }) => id))
+
+    const finished = { ...records, bestRounds: { ...records.bestRounds, hard: 6 } }
+    expect(getIds(finished)).toEqual(chapters.map(({ id }) => id))
+    expect(getEarnedCoins(finished) - getEarnedCoins(records)).toBe(50)
   })
 })
 

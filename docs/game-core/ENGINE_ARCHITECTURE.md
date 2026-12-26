@@ -34,7 +34,7 @@ src/
     evolutions.ts       # ข้อมูลของเส้นทางวิวัฒนาการ
     classes.ts          # Class ซึ่งแทนค่าบางส่วนของการตั้งค่า Run
     relics.ts           # Relics ซึ่งเป็น Modifier ตั้งต้นและแทนค่าบางส่วนของการตั้งค่า Run
-    quests.ts           # Quest และการนับความคืบหน้าจาก Events
+    quests.ts           # Quest, บทของเนื้อเรื่อง และการนับความคืบหน้าจาก Events
     contracts.ts        # ข้อมูลของ Contract
     game-config.ts      # Configuration ของ Run ปกติ
     challenges.ts       # กติกาและเป้าของ Challenge

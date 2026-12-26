@@ -5,7 +5,7 @@ import type { EnhancementId } from '@/content/enhancements'
 import type { EvolutionId } from '@/content/evolutions'
 import type { Difficulty } from '@/content/game-config'
 import type { ModifierId } from '@/content/modifiers'
-import type { QuestId } from '@/content/quests'
+import type { ChapterId, QuestId } from '@/content/quests'
 import type { RelicId } from '@/content/relics'
 import type { GameConfig, GameRules, PokerHandType, Suit } from '@/engine'
 
@@ -350,6 +350,7 @@ export const en = {
 
   quests: {
     title: 'Quests',
+    side: 'Side quests',
     completed: (count: number, total: number) => `Quests completed: ${count}/${total}`,
     coins: (count: number) => `${count} coins`,
     runCoins: (coins: number) => `Every run you win also pays ${coins} coins.`,
@@ -386,6 +387,50 @@ export const en = {
     'best-hand': (goal: number) => `Score ${goal.toLocaleString('en')} or more with one hand.`,
     endless: (goal: number) => `Win round ${goal} in Endless.`,
   } satisfies Record<QuestId, (goal: number) => string>,
+
+  story: {
+    title: 'Story',
+    intro:
+      'You wake in a quiet forest, with no memory of the life before this one. A slime in a tall hat is waiting for you with a deck of cards.',
+    chapter: (number: number, name: string) => `${number}. ${name}`,
+    locked: 'Locked',
+    read: 'Story',
+    completedChapter: (number: number, name: string) => `Chapter ${number} completed: ${name}.`,
+    readInQuests: 'Read the story in Quests.',
+  },
+
+  chapterNames: {
+    awakening: 'Awakening',
+    sacrifice: 'What Must Be Lost',
+    promise: 'The Promise',
+    'ruined-city': 'The Ruined City',
+    'past-life': 'A Past Life',
+    'last-bet': 'The Last Bet',
+  } satisfies Record<ChapterId, string>,
+
+  chapterGoals: {
+    awakening: (goal: number) => `Win ${goal} ${goal === 1 ? 'round' : 'rounds'}.`,
+    sacrifice: (goal: number) => `Sacrifice ${goal} hands.`,
+    promise: (goal: number) => `Complete ${goal} contracts.`,
+    'ruined-city': (goal: number) => `Win ${goal} full ${goal === 1 ? 'run' : 'runs'}.`,
+    'past-life': (goal: number) => `Complete ${goal} different challenges.`,
+    'last-bet': (goal: number) => `Win a full run of ${goal} rounds in Hard.`,
+  } satisfies Record<ChapterId, (goal: number) => string>,
+
+  chapterStories: {
+    awakening:
+      'The slime bows and gathers the cards. “Every card here holds a piece of a soul,” it says. “They are waiting for their turn to live again.” One card is warm in your hand, as if it knows you. The slime notices, but says nothing.',
+    sacrifice:
+      'You give up a strong hand, and its light sinks into the cards. One of them whispers a name. It is not the name you use now, but you turn your head anyway. “Souls remember,” says the slime. “Even when people do not.”',
+    promise:
+      'The spirits write every contract in an old book, and tonight they let you turn its pages. Someone made these promises long before you, always for the highest stake. The last page has no name on it. It only says what was bet: a city.',
+    'ruined-city':
+      'Your victory opens the road to a city without people. Every clock stopped at the same moment. In the main square stands a card table with the last hand still on it. “One bet decided everything,” says the slime. You look at the losing cards, and you know why they were played.',
+    'past-life':
+      'The memory comes back all at once: the table, the crowd, and one more hand. It was you. You bet the city, and you lost. The souls in this deck are the people who trusted you. “I kept them safe,” says the slime, “and waited for you to come back.”',
+    'last-bet':
+      'You sit in the same chair, and this time you know the price. The last hand lands, and the deck grows light. One by one, the souls leave the cards and walk home, and the clocks begin to move. The slime tips its hat and shuffles a new deck. “Another game?” it asks. “Only for fun this time.”',
+  } satisfies Record<ChapterId, string>,
 
   relics: {
     title: 'Relics',

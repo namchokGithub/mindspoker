@@ -18,6 +18,7 @@ Runs, records, and completed challenges from 0.3.0-beta are removed. Settings ar
 - Quests. Ten goals that count across runs and pay coins. Three of them unlock more classes: Strategist, Merchant, and Trickster.
 - Relics. Eight permanent items per profile, bought with coins from quests and won runs. Up to three can be used in a run. Challenges do not use them.
 - Hard difficulty, with targets for players who use three relics.
+- A story in six chapters. Each chapter has a goal, pays coins, and can be read again on the Quests page.
 
 ### Changed
 

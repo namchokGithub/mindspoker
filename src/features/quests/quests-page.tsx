@@ -3,6 +3,8 @@ import { Link } from 'react-router'
 
 import { PageLayout } from '@/app/page-layout'
 import { getCompletedQuests, getProgress, quests, RUN_WIN_COINS } from '@/content/quests'
+import { ProgressBar } from '@/features/quests/progress-bar'
+import { StorySection } from '@/features/quests/story-section'
 import { useMessages } from '@/i18n/use-messages'
 import { formatNumber } from '@/lib/format-number'
 import { cn } from '@/lib/utils'
@@ -32,57 +34,57 @@ export function QuestsPage() {
           {t.quests.spendCoins}
         </Link>
       </div>
-      <ul className="flex flex-col gap-2">
-        {quests.map((quest) => {
-          const { id, goal, coins, unlocks } = quest
-          const progress = getProgress(quest, records)
-          const isCompleted = progress === goal
-          return (
-            <li key={id} className="flex flex-col gap-2 rounded-lg border bg-card p-4">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <h2 className="font-sans font-semibold">{t.questNames[id]}</h2>
-                  <p className="text-sm text-muted-foreground">{t.questDescriptions[id](goal)}</p>
+      <StorySection />
+      <section aria-labelledby="side-heading" className="flex flex-col gap-2">
+        <h2 id="side-heading" className="text-lg font-semibold">
+          {t.quests.side}
+        </h2>
+        <ul className="flex flex-col gap-2">
+          {quests.map((quest) => {
+            const { id, goal, coins, unlocks } = quest
+            const progress = getProgress(quest, records)
+            const isCompleted = progress === goal
+            return (
+              <li key={id} className="flex flex-col gap-2 rounded-lg border bg-card p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <h3 className="font-semibold">{t.questNames[id]}</h3>
+                    <p className="text-sm text-muted-foreground">{t.questDescriptions[id](goal)}</p>
+                  </div>
+                  <p
+                    className={cn(
+                      'flex shrink-0 items-center gap-1 text-sm font-medium tabular-nums',
+                      isCompleted && 'text-primary',
+                    )}
+                  >
+                    {isCompleted ? (
+                      <>
+                        <CircleCheck aria-hidden className="size-4" />
+                        {t.quests.done}
+                      </>
+                    ) : (
+                      `${formatNumber(progress)}/${formatNumber(goal)}`
+                    )}
+                  </p>
                 </div>
-                <p
-                  className={cn(
-                    'flex shrink-0 items-center gap-1 text-sm font-medium tabular-nums',
-                    isCompleted && 'text-primary',
-                  )}
-                >
-                  {isCompleted ? (
+                <ProgressBar progress={progress} goal={goal} />
+                <p className="text-sm">
+                  {t.quests.reward(coins)}
+                  {unlocks && (
                     <>
-                      <CircleCheck aria-hidden className="size-4" />
-                      {t.quests.done}
+                      {' '}
+                      <span className="font-semibold text-primary">
+                        {t.quests.unlocks(t.classNames[unlocks])}
+                      </span>
+                      <span className="block text-muted-foreground">{t.classRules[unlocks]}</span>
                     </>
-                  ) : (
-                    `${formatNumber(progress)}/${formatNumber(goal)}`
                   )}
                 </p>
-              </div>
-              {/* The numbers above say the same. */}
-              <div aria-hidden className="h-1.5 overflow-hidden rounded-full bg-background">
-                <div
-                  className="h-full origin-left bg-primary"
-                  style={{ transform: `scaleX(${progress / goal})` }}
-                />
-              </div>
-              <p className="text-sm">
-                {t.quests.reward(coins)}
-                {unlocks && (
-                  <>
-                    {' '}
-                    <span className="font-semibold text-primary">
-                      {t.quests.unlocks(t.classNames[unlocks])}
-                    </span>
-                    <span className="block text-muted-foreground">{t.classRules[unlocks]}</span>
-                  </>
-                )}
-              </p>
-            </li>
-          )
-        })}
-      </ul>
+              </li>
+            )
+          })}
+        </ul>
+      </section>
     </PageLayout>
   )
 }
