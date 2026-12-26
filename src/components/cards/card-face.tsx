@@ -5,7 +5,9 @@ import {
   Club,
   Diamond,
   Gem,
+  HandCoins,
   Heart,
+  Hourglass,
   Repeat2,
   Sparkles,
   Spade,
@@ -38,6 +40,8 @@ const enhancementIcons: Record<string, LucideIcon> = {
 export const evolutionIcons: Record<EvolutionId, LucideIcon> = {
   power: ChevronsUp,
   resonance: AudioWaveform,
+  vigil: Hourglass,
+  tribute: HandCoins,
 }
 
 const isRedSuit = (suit: Suit) => suit === 'hearts' || suit === 'diamonds'

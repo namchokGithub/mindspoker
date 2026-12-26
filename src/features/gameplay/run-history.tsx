@@ -17,12 +17,19 @@ import type { Messages } from '@/i18n/en'
 import { useMessages } from '@/i18n/use-messages'
 import { formatNumber } from '@/lib/format-number'
 
-/** Each entry keeps the cards that had evolved by then, so older entries show the older cards. */
+interface HistoryEntry {
+  event: GameEvent
+  /** The cards that had evolved by then, so older entries show the older cards. */
+  evolvedCardIds: string[]
+  /** Money earned by discarding these cards. */
+  earned?: number
+}
+
 interface RoundHistory {
   round: number
   targetScore: number
   score: number
-  entries: { event: GameEvent; evolvedCardIds: string[] }[]
+  entries: HistoryEntry[]
 }
 
 /** Replaying the actions gives the full history, so it also works for a restored run. */
@@ -34,6 +41,10 @@ function getHistory({ runId, seed, config }: GameState, actions: GameAction[]): 
     const current = rounds.at(-1)
     if (event.type === 'HAND_SACRIFICED') {
       evolvedCardIds = [...evolvedCardIds, ...event.evolvedCardIds]
+    }
+    if (event.type === 'EFFECT_TRIGGERED' && event.outcome.type === 'addMoney') {
+      const entry = current?.entries.at(-1)
+      if (entry) entry.earned = (entry.earned ?? 0) + event.outcome.amount
     }
     if (event.type === 'ROUND_STARTED') {
       rounds.push({ round: event.round, targetScore: event.targetScore, score: 0, entries: [] })
@@ -89,7 +100,7 @@ export function RunHistory({ game, actions }: RunHistoryProps) {
   )
   const allCards = [...game.deck, ...removedCards]
 
-  const renderEntry = ({ event, evolvedCardIds }: RoundHistory['entries'][number]): ReactNode => {
+  const renderEntry = ({ event, evolvedCardIds, earned }: HistoryEntry): ReactNode => {
     const getCards = (cardIds: string[]) =>
       cardIds.map((cardId) => {
         const card = allCards.find(({ id }) => id === cardId)!
@@ -133,7 +144,14 @@ export function RunHistory({ game, actions }: RunHistoryProps) {
       case 'CARDS_DISCARDED':
         return (
           <>
-            <p className="text-muted-foreground">{t.history.discarded}</p>
+            <p className="text-muted-foreground">
+              {t.history.discarded}
+              {earned && (
+                <span className="block font-semibold text-primary">
+                  {t.effects.addMoney(earned)}
+                </span>
+              )}
+            </p>
             <MiniCards cards={getCards(event.cardIds)} />
           </>
         )

@@ -35,6 +35,8 @@ interface PlayAreaProps {
   lastPlayed: ShownHand | null
   /** Shown until the player selects a card. */
   lastSacrifice: Sacrifice | null
+  /** Money earned by the last discard. Shown until the player selects a card. */
+  discardMoney: number
   /** The scoring step being shown, or undefined when there is no animation. */
   step: ScoringStep | undefined
   onSkip: () => void
@@ -77,6 +79,7 @@ export function PlayArea({
   preview,
   lastPlayed,
   lastSacrifice,
+  discardMoney,
   step,
   onSkip,
   challengeRule,
@@ -177,6 +180,11 @@ export function PlayArea({
 
         {!result && !lastSacrifice && game.status === 'playing' && (
           <>
+            {discardMoney > 0 && (
+              <p className="font-semibold text-primary tall:sm:text-xl">
+                {t.evolutionNames.tribute}: {t.effects.addMoney(discardMoney)}
+              </p>
+            )}
             <p>{t.table.empty}</p>
             {challengeRule && <p className="text-sm sm:hidden">{challengeRule}</p>}
           </>

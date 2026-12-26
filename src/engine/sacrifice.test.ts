@@ -8,12 +8,24 @@ import type { ActionError, GameAction, GameConfig, GameState } from './types'
 const config: Partial<GameConfig> = {
   sacrificesPerRound: 1,
   evolutionDefinitions: [
-    { id: 'power', operations: [{ type: 'addChips', amount: 40 }], needsMatchingRank: false },
+    {
+      id: 'power',
+      trigger: 'cardScored',
+      operations: [{ type: 'addChips', amount: 40 }],
+      needsMatchingRank: false,
+    },
     {
       id: 'resonance',
+      trigger: 'cardScored',
       operations: [{ type: 'timesMultiplier', amount: 1.5 }],
       needsMatchingRank: true,
     },
+    {
+      id: 'vigil',
+      trigger: 'cardHeld',
+      operations: [{ type: 'timesMultiplier', amount: 1.5 }],
+    },
+    { id: 'tribute', trigger: 'cardDiscarded', money: 2 },
   ],
 }
 
@@ -130,6 +142,45 @@ describe('evolved cards', () => {
     expect(getScore(state, ['card-0', 'card-1'])).toBe(90)
     // (5 + 10) x 1
     expect(getScore(state, ['card-0', 'card-2'])).toBe(15)
+  })
+
+  it('multiplies for each Vigil card that is held, but not for one that is played', () => {
+    const state = changeCards(
+      createState('KH KS 2D 3C', { config }),
+      ['card-1', 'card-2', 'card-3'],
+      {
+        evolutionId: 'vigil',
+      },
+    )
+    // (10 + 10 + 10) x 2 x 1.5 x 1.5
+    expect(getScore(state, ['card-0', 'card-1'])).toBe(135)
+    expect(getScore(state, ['card-0', 'card-1', 'card-2'])).toBe(90)
+  })
+
+  it('earns money for each Tribute card that is discarded, but not when it is played', () => {
+    const state = changeCards(
+      createState('KH KS 2D 3C', { drawPile: '9D 8D 7D 6D', config }),
+      ['card-0', 'card-1'],
+      { evolutionId: 'tribute' },
+    )
+    const { state: next, events } = act(state, {
+      type: 'discardHand',
+      cardIds: ['card-0', 'card-1', 'card-2'],
+    })
+    expect(next.money).toBe(4)
+    expect(events.map(({ type }) => type)).toEqual([
+      'CARDS_DISCARDED',
+      'EFFECT_TRIGGERED',
+      'EFFECT_TRIGGERED',
+      'CARDS_DRAWN',
+    ])
+    expect(events[1]).toEqual({
+      type: 'EFFECT_TRIGGERED',
+      source: { type: 'card', cardId: 'card-0' },
+      trigger: 'cardsDiscarded',
+      outcome: { type: 'addMoney', amount: 2 },
+    })
+    expect(act(state, { type: 'playHand', cardIds: ['card-0'] }).state.money).toBe(0)
   })
 
   it('does nothing when the card does not score', () => {

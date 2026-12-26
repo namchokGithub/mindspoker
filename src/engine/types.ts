@@ -119,13 +119,27 @@ export interface EnhancementDefinition {
 
 // Sacrifice and evolution
 
-export interface EvolutionDefinition {
-  id: string
-  /** Run each time the card scores, before the effects of modifiers. */
-  operations: { type: ScoringOperationType; amount: number }[]
-  /** Only works when another scoring card has the same rank. */
-  needsMatchingRank: boolean
-}
+export type EvolutionDefinition =
+  | {
+      id: string
+      trigger: 'cardScored'
+      /** Run each time the card scores, before the effects of modifiers. */
+      operations: { type: ScoringOperationType; amount: number }[]
+      /** Only works when another scoring card has the same rank. */
+      needsMatchingRank: boolean
+    }
+  | {
+      id: string
+      trigger: 'cardHeld'
+      /** Run once when another hand is played, after its cards and before the effects of the hand. */
+      operations: { type: ScoringOperationType; amount: number }[]
+    }
+  | {
+      id: string
+      trigger: 'cardDiscarded'
+      /** Earned each time the card is discarded. */
+      money: number
+    }
 
 /** What a sacrifice of the selected cards would do. */
 export interface SacrificePreview {
@@ -408,6 +422,7 @@ export type GameEvent =
       outcome:
         | { type: 'addCounter'; counter: string; /** After the change. */ value: number }
         | { type: 'drawCards'; cardIds: string[] }
+        | { type: 'addMoney'; amount: number }
     }
   | { type: 'EFFECT_LIMIT_REACHED'; source: EffectSource }
   | { type: 'ROUND_WON'; round: number; score: number }

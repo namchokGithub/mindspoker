@@ -240,8 +240,13 @@ export function validateConfig(config: GameConfig): void {
   if (config.sacrificesPerRound > 0 && evolutionIds.length === 0) {
     throw new Error('Invalid config: sacrifices need evolutionDefinitions')
   }
-  for (const { id, operations } of config.evolutionDefinitions) {
-    for (const { type, amount } of operations) {
+  for (const definition of config.evolutionDefinitions) {
+    const { id } = definition
+    if (definition.trigger === 'cardDiscarded') {
+      assertInteger(`${id}.money`, definition.money, 1)
+      continue
+    }
+    for (const { type, amount } of definition.operations) {
       assertSupported(id, type, CARD_OPERATIONS)
       assertNonNegative(`${id}.${type}`, amount)
     }

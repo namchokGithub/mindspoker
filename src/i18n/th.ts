@@ -97,6 +97,7 @@ export const th: Messages = {
     addChips: (amount) => `+${amount} ชิป`,
     addMultiplier: (amount) => `ตัวคูณ +${amount}`,
     timesMultiplier: (amount) => `ตัวคูณ ×${amount}`,
+    addMoney: (amount) => `+$${amount}`,
     again: 'คิดซ้ำ',
     extraTriggers: (count) => `คิดซ้ำ ${count} ครั้ง`,
   },
@@ -246,6 +247,8 @@ export const th: Messages = {
   evolutionDescriptions: {
     power: '+40 ชิปเมื่อได้คะแนน',
     resonance: 'ตัวคูณ ×1.75 เมื่อได้คะแนนพร้อมไพ่แต้มเดียวกันใบอื่น',
+    vigil: 'ตัวคูณ ×1.3 ทุกครั้งที่เล่นไพ่โดยยังถือใบนี้ไว้ในมือ',
+    tribute: '+$3 เมื่อทิ้งไพ่ใบนี้',
   },
 
   contractNames: en.contractNames,

@@ -78,11 +78,7 @@ export function createGameConfig(difficulty: Difficulty = 'easy'): GameConfig {
       condition,
     })),
     contractChoices: 2,
-    evolutionDefinitions: evolutions.map(({ id, operations, needsMatchingRank }) => ({
-      id,
-      operations,
-      needsMatchingRank,
-    })),
+    evolutionDefinitions: evolutions,
     cardPool: enhancements.map(({ id }) => id),
     rewardPool: [
       ...modifiers.map(({ id }): RewardPoolItem => ({ type: 'modifier', definitionId: id })),

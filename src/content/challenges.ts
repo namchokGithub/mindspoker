@@ -1,3 +1,4 @@
+import { evolutions } from '@/content/evolutions'
 import { createGameConfig } from '@/content/game-config'
 import { createDefaultConfig, type GameConfig } from '@/engine'
 
@@ -13,11 +14,14 @@ interface Challenge {
 const { rules, deck, shop } = createDefaultConfig()
 const twoSuits = deck.filter(({ suit }) => suit === 'spades' || suit === 'hearts')
 
+/** Leaves out money for discards, which has no use without a shop or without discards. */
+const evolutionsWithoutMoney = evolutions.filter(({ trigger }) => trigger !== 'cardDiscarded')
+
 /** The targets are tuned by simulation, so a strong bot wins about 60% to 75% of its runs. */
 export const challenges: Record<ChallengeId, Challenge> = {
   'no-discards': {
     targetScores: [100, 200, 450, 750, 1300, 2000],
-    changes: { discardsPerRound: 0 },
+    changes: { discardsPerRound: 0, evolutionDefinitions: evolutionsWithoutMoney },
   },
   'small-hand': {
     targetScores: [200, 350, 550, 1000, 1650, 2400],
@@ -26,7 +30,13 @@ export const challenges: Record<ChallengeId, Challenge> = {
   'no-shop': {
     targetScores: [250, 400, 650, 1150, 1950, 2850],
     // The default shop sells nothing, so it never opens.
-    changes: { roundMoney: 0, moneyPerPlayLeft: 0, contractChoices: 0, shop },
+    changes: {
+      roundMoney: 0,
+      moneyPerPlayLeft: 0,
+      contractChoices: 0,
+      evolutionDefinitions: evolutionsWithoutMoney,
+      shop,
+    },
   },
   'two-suits': {
     targetScores: [550, 1000, 1650, 2750, 4400, 6600],

@@ -1,4 +1,4 @@
-import { createDeck } from './card'
+import { createDeck, getEvolution } from './card'
 import { validateConfig } from './config'
 import { getContractDefinition, isBroken, isConditionMet, isOfferable } from './contract'
 import { runEffects, type EffectContext } from './effects'
@@ -26,7 +26,7 @@ import type {
 const SCHEMA_VERSION = 10
 
 /** Increase when the same input gives a different result. */
-export const ENGINE_VERSION = 10
+export const ENGINE_VERSION = 11
 
 interface PendingTrigger {
   trigger: EffectTrigger
@@ -363,12 +363,30 @@ function playHand(turn: Turn, cardIds: string[]) {
   else refillHand(turn, [])
 }
 
+function earnFromDiscards({ state, events }: Turn, cardIds: string[]) {
+  for (const cardId of cardIds) {
+    const evolution = getEvolution(
+      state.deck.find(({ id }) => id === cardId)!,
+      state.config,
+    )
+    if (evolution?.trigger !== 'cardDiscarded') continue
+    state.money += evolution.money
+    events.push({
+      type: 'EFFECT_TRIGGERED',
+      source: { type: 'card', cardId },
+      trigger: 'cardsDiscarded',
+      outcome: { type: 'addMoney', amount: evolution.money },
+    })
+  }
+}
+
 function discardHand(turn: Turn, cardIds: string[]) {
   const { state, events } = turn
   state.hand = state.hand.filter((id) => !cardIds.includes(id))
   state.discardPile = [...state.discardPile, ...cardIds]
   state.discardsRemaining--
   events.push({ type: 'CARDS_DISCARDED', cardIds: [...cardIds] })
+  earnFromDiscards(turn, cardIds)
   checkContract(turn)
   refillHand(turn, [{ trigger: 'cardsDiscarded', context: { cardCount: cardIds.length } }])
 }

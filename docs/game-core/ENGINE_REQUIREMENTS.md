@@ -273,11 +273,13 @@ interface EnhancementDefinition {
 ### Sacrifice and Evolution
 
 ```ts
-interface EvolutionDefinition {
-  id: string
-  operations: { type: 'addChips' | 'addMultiplier' | 'timesMultiplier'; amount: number }[]
-  needsMatchingRank: boolean // มีผลเมื่อมี Scoring Card อื่นที่ Rank เดียวกัน
-}
+type Operations = { type: 'addChips' | 'addMultiplier' | 'timesMultiplier'; amount: number }[]
+
+type EvolutionDefinition =
+  // needsMatchingRank: มีผลเมื่อมี Scoring Card อื่นที่ Rank เดียวกัน
+  | { id: string; trigger: 'cardScored'; operations: Operations; needsMatchingRank: boolean }
+  | { id: string; trigger: 'cardHeld'; operations: Operations }
+  | { id: string; trigger: 'cardDiscarded'; money: number }
 
 interface SacrificePreview {
   handType: PokerHandType
@@ -288,7 +290,9 @@ interface SacrificePreview {
 
 - ไพ่ที่วิวัฒนาการแล้วมี `evolutionId` ข้อมูลของแต่ละเส้นทางอยู่ใน `src/content/evolutions.ts`
 - ไพ่ใบเดียวมีทั้ง `enhancementId` และ `evolutionId` ไม่ได้
-- ผลของไพ่ทำงานหลังเพิ่ม Chips ของไพ่ และก่อน `cardScored` ของ Modifier รวมถึงรอบที่คิดซ้ำ
+- `cardScored` ของไพ่ทำงานหลังเพิ่ม Chips ของไพ่ และก่อน `cardScored` ของ Modifier รวมถึงรอบที่คิดซ้ำ
+- `cardHeld` ทำงานใบละครั้งตามลำดับใน Hand หลัง Scoring Cards ทั้งหมด และก่อน `handScored` ของ Modifier
+- `cardDiscarded` เพิ่มเงินทันที และส่ง `EFFECT_TRIGGERED` ใบละครั้งต่อจาก `CARDS_DISCARDED`
 - Sacrifice ไม่คิดคะแนน จึงไม่เกิด `cardScored` และ `handScored` แต่การจั่วทดแทนยังเกิด `cardsDrawn`
 - ไพ่ที่วิวัฒนาการไม่ออกจาก Hand ส่วนไพ่ที่เหลือไป Played Pile
 - `previewSacrifice` คืน `ActionError` เมื่อทำไม่ได้ และ Validation ของ `sacrificeHand` ใช้การตรวจเดียวกัน

@@ -207,6 +207,7 @@ type GameEvent =
       outcome:
         | { type: 'addCounter'; counter: string; value: number } // ค่าหลังเพิ่ม
         | { type: 'drawCards'; cardIds: string[] }
+        | { type: 'addMoney'; amount: number }
     }
   | { type: 'EFFECT_LIMIT_REACHED'; source: EffectSource }
   | { type: 'ROUND_WON'; round: number; score: number }

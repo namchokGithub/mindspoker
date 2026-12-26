@@ -1,4 +1,4 @@
-import { hasSuit } from './card'
+import { getEvolution, hasSuit } from './card'
 import { getRetriggerSources, runEffects, type EffectContext } from './effects'
 import { evaluateHand } from './evaluate-hand'
 import { getActiveRules, getHandBase } from './rules'
@@ -97,14 +97,15 @@ export function scoreHand(state: GameState, cardIds: string[]): ScoreOutcome {
     const card = cardsById.get(cardId)!
     const context = { card, handType }
     const enhancement = config.enhancementDefinitions.find(({ id }) => id === card.enhancementId)
-    const evolution = config.evolutionDefinitions.find(({ id }) => id === card.evolutionId)
-    const isEvolutionActive =
-      !evolution?.needsMatchingRank ||
-      scoringCardIds.some((id) => id !== cardId && cardsById.get(id)!.rank === card.rank)
-    const cardOperations = [
-      ...(enhancement?.operations ?? []),
-      ...(isEvolutionActive ? (evolution?.operations ?? []) : []),
-    ]
+    const evolution = getEvolution(card, config)
+    const hasMatchingRank = scoringCardIds.some(
+      (id) => id !== cardId && cardsById.get(id)!.rank === card.rank,
+    )
+    const evolutionOperations =
+      evolution?.trigger === 'cardScored' && (hasMatchingRank || !evolution.needsMatchingRank)
+        ? evolution.operations
+        : []
+    const cardOperations = [...(enhancement?.operations ?? []), ...evolutionOperations]
     const cardSource: EffectSource = { type: 'card', cardId }
     const retriggers = [
       ...Array.from({ length: enhancement?.retriggers ?? 0 }, () => cardSource),
@@ -122,6 +123,15 @@ export function scoreHand(state: GameState, cardIds: string[]): ScoreOutcome {
         applyOperation(type, amount, cardSource, { cardId, pass })
       }
       runScoringEffects('cardScored', context, { cardId, pass })
+    }
+  }
+
+  for (const cardId of state.hand) {
+    if (cardIds.includes(cardId)) continue
+    const evolution = getEvolution(cardsById.get(cardId)!, config)
+    if (evolution?.trigger !== 'cardHeld') continue
+    for (const { type, amount } of evolution.operations) {
+      applyOperation(type, amount, { type: 'card', cardId })
     }
   }
 

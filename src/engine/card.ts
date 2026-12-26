@@ -1,4 +1,4 @@
-import type { Card, GameConfig, Suit } from './types'
+import type { Card, EvolutionDefinition, GameConfig, Suit } from './types'
 
 /** IDs come from deck order, so the same configuration always produces the same cards. */
 export function createDeck(config: GameConfig): Card[] {
@@ -10,4 +10,8 @@ export function hasSuit(card: Card, suit: Suit, config: GameConfig): boolean {
   return config.enhancementDefinitions.some(
     ({ id, anySuit }) => anySuit && id === card.enhancementId,
   )
+}
+
+export function getEvolution(card: Card, config: GameConfig): EvolutionDefinition | undefined {
+  return config.evolutionDefinitions.find(({ id }) => id === card.evolutionId)
 }

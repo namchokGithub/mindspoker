@@ -21,7 +21,9 @@ const discard: GameAction = { type: 'discardHand', cardIds: ['card-2'] }
 
 const evolutions: Partial<GameConfig> = {
   sacrificesPerRound: 1,
-  evolutionDefinitions: [{ id: 'evolution', operations: [], needsMatchingRank: false }],
+  evolutionDefinitions: [
+    { id: 'evolution', trigger: 'cardScored', operations: [], needsMatchingRank: false },
+  ],
 }
 
 /** A pair of kings scores 60. The run has three rounds with this target. */

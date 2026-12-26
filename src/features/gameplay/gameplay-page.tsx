@@ -43,6 +43,16 @@ const rewardEvents: GameEvent['type'][] = [
   'CONTRACT_ACCEPTED',
 ]
 
+function getDiscardMoney(events: GameEvent[]): number {
+  return events.reduce(
+    (total, event) =>
+      event.type === 'EFFECT_TRIGGERED' && event.outcome.type === 'addMoney'
+        ? total + event.outcome.amount
+        : total,
+    0,
+  )
+}
+
 /** Long enough to ignore the second tap of a double tap. */
 const DOUBLE_TAP_MS = 400
 
@@ -128,6 +138,7 @@ function Game({ game }: { game: GameState }) {
     const types = eventBatch.events.map(({ type }) => type)
     if (types.includes('RUN_LOST')) playSound('lose')
     else if (types.includes('ROUND_WON')) playSound('win')
+    else if (getDiscardMoney(eventBatch.events) > 0) playSound('reward')
     else if (types.some((type) => rewardEvents.includes(type))) playSound('reward')
     else if (types.some((type) => slideEvents.includes(type))) playSound('slide')
   }, [eventBatch, isAnimating])
@@ -150,6 +161,7 @@ function Game({ game }: { game: GameState }) {
     if (dispatch({ type, cardIds }) === null) clear()
   }
   const sacrificed = eventBatch?.events.find((event) => event.type === 'HAND_SACRIFICED') ?? null
+  const discardMoney = eventBatch ? getDiscardMoney(eventBatch.events) : 0
   const statusRef = useRef<HTMLParagraphElement>(null)
   const select = (id: string) => {
     skip()
@@ -240,6 +252,7 @@ function Game({ game }: { game: GameState }) {
         challengeRule={challengeId && t.challengeRules[challengeId]}
         lastPlayed={selectedIds.length === 0 ? played : null}
         lastSacrifice={selectedIds.length === 0 ? sacrificed : null}
+        discardMoney={selectedIds.length === 0 ? discardMoney : 0}
         step={step}
         onSkip={skip}
         nextAction={

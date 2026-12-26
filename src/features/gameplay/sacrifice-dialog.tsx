@@ -115,6 +115,10 @@ function SacrificeForm({ game, cardIds, preview, onSacrifice }: SacrificeFormPro
   const [evolvedIds, setEvolvedIds] = useState(hasCardChoice ? [] : eligibleCardIds)
   const [evolutionId, setEvolutionId] = useState<EvolutionId | null>(null)
 
+  // A challenge can leave out evolutions that have no use in it.
+  const availableEvolutions = evolutions.filter(({ id }) =>
+    game.config.evolutionDefinitions.some((definition) => definition.id === id),
+  )
   const missingCount = evolveCount - evolvedIds.length
   const lostScore = previewHand(game, cardIds)?.finalScore ?? 0
 
@@ -187,8 +191,8 @@ function SacrificeForm({ game, cardIds, preview, onSacrifice }: SacrificeFormPro
           <h3 id="sacrifice-evolution" className="font-semibold">
             {t.sacrifice.chooseEvolution}
           </h3>
-          <div className="grid grid-cols-2 gap-2">
-            {evolutions.map(({ id }) => {
+          <div className="grid gap-2 sm:grid-cols-2">
+            {availableEvolutions.map(({ id }) => {
               const Icon = evolutionIcons[id]
               return (
                 <button
@@ -197,7 +201,7 @@ function SacrificeForm({ game, cardIds, preview, onSacrifice }: SacrificeFormPro
                   aria-pressed={id === evolutionId}
                   onClick={() => setEvolutionId(id)}
                   className={cn(
-                    'flex min-h-11 cursor-pointer flex-col rounded-lg border bg-card p-3 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring',
+                    'flex min-h-11 cursor-pointer flex-col rounded-lg border bg-card px-3 py-2 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring',
                     id === evolutionId && 'border-primary ring-2 ring-primary',
                   )}
                 >

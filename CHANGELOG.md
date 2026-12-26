@@ -11,6 +11,7 @@ Unfinished runs from 0.3.0-beta cannot be continued. Settings and records are ke
 - Four challenges: No Discards, Small Hand, No Shop, and Two Suits. Each has its own targets, ends after round 6, and is marked in the menu once completed.
 - Thai and English. The first visit uses the browser's language, and it can be changed in Settings.
 - Sacrifice. Once per round, a hand can be given up to evolve some of its cards for the rest of the run, with Might or Resonance. Evolved cards stay in the hand.
+- Two more evolutions. Vigil multiplies the score while the card is held, and Tribute earns money when the card is discarded.
 - Poker Contracts. Between rounds, the player can stake money on winning the next round under a rule, such as never discarding.
 
 ### Changed

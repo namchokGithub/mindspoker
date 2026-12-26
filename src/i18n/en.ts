@@ -115,6 +115,7 @@ export const en = {
     addChips: (amount: number) => `+${amount} chips`,
     addMultiplier: (amount: number) => `+${amount} multiplier`,
     timesMultiplier: (amount: number) => `×${amount} multiplier`,
+    addMoney: (amount: number) => `+$${amount}`,
     again: 'again',
     extraTriggers: (count: number) => `${count} extra ${count === 1 ? 'trigger' : 'triggers'}`,
   },
@@ -292,11 +293,15 @@ export const en = {
     // Not "Power", which is the name of a special card.
     power: 'Might',
     resonance: 'Resonance',
+    vigil: 'Vigil',
+    tribute: 'Tribute',
   } satisfies Record<EvolutionId, string>,
 
   evolutionDescriptions: {
     power: '+40 chips when scored.',
     resonance: '×1.75 multiplier when scored with another card of the same rank.',
+    vigil: '×1.3 multiplier for each hand you play while holding this card.',
+    tribute: '+$3 when discarded.',
   } satisfies Record<EvolutionId, string>,
 
   contractNames: {
