@@ -1,3 +1,4 @@
+import { claimTab } from '@/persistence/claim-tab'
 import { deleteEntries, readEntry, writeEntry, type EntryKey } from '@/persistence/database'
 import { restoreProfiles } from '@/persistence/profiles-save'
 import { createRecordsSave, restoreRecords } from '@/persistence/records-save'
@@ -7,8 +8,10 @@ import { useGameStore } from '@/stores/game-store'
 import { useProfilesStore, type ProfileData } from '@/stores/profiles-store'
 import { emptyRecords, useRecordsStore } from '@/stores/records-store'
 import { useSettingsStore } from '@/stores/settings-store'
+import { useTabStore } from '@/stores/tab-store'
 
 function save(key: EntryKey, value: unknown) {
+  if (useTabStore.getState().isReplaced) return
   // The game stays playable when storage is full or blocked.
   writeEntry(key, value).catch((error) => console.warn(`Could not save ${key}`, error))
 }
@@ -20,6 +23,8 @@ async function readProfileData(id: string): Promise<ProfileData> {
 
 /** Restores saved data, then saves every later change. Never rejects. */
 export async function initPersistence(): Promise<void> {
+  // Before reading, so an older tab cannot save after this one has read.
+  claimTab()
   try {
     const [settings, savedProfiles] = await Promise.all([
       readEntry('settings'),

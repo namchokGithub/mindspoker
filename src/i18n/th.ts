@@ -6,6 +6,12 @@ export const th: Messages = {
   backToMenu: 'กลับเมนูหลัก',
   close: 'ปิด',
 
+  replacedTab: {
+    title: 'เกมเปิดอยู่ในแท็บอื่น',
+    description: 'เล่นได้ทีละแท็บเท่านั้น ความคืบหน้าของคุณบันทึกไว้แล้ว',
+    playHere: 'เล่นในแท็บนี้',
+  },
+
   menu: {
     label: 'เมนูหลัก',
     chooseClass: 'เลือกอาชีพ',

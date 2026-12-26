@@ -20,6 +20,12 @@ export const en = {
   backToMenu: 'Back to main menu',
   close: 'Close',
 
+  replacedTab: {
+    title: 'Open in another tab',
+    description: 'The game can only be played in one tab at a time. Your progress is saved.',
+    playHere: 'Play in this tab',
+  },
+
   menu: {
     label: 'Main menu',
     chooseClass: 'Choose a class.',

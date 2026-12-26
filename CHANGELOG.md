@@ -7,6 +7,7 @@ Finished work, latest first. Remaining work is in `docs/IMPLEMENTATION_PLAN.md`.
 ### Fixed
 
 - A run with relics can be continued after the page is reloaded. Before, it was lost.
+- Opening the game in a second tab stops the first one, which can take over again with one button. Before, the tabs overwrote each other's progress.
 
 ## 0.4.0-beta - 2026-12-27
 
