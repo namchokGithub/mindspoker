@@ -15,6 +15,7 @@ Runs, records, and completed challenges from 0.3.0-beta are removed. Settings ar
 - Poker Contracts. Between rounds, the player can stake money on winning the next round under a rule, such as never discarding.
 - Profiles. Up to five on one device, each with its own run, records, and completed challenges. The first visit asks for a name.
 - Classes. Wanderer has the normal rules, Gambler gets better contracts but less money, and Alchemist evolves more cards but has fewer discards. Challenges do not use them.
+- Quests. Ten goals that count across runs and pay coins for later use. Three of them unlock more classes: Strategist, Merchant, and Trickster.
 
 ### Changed
 

@@ -49,4 +49,18 @@ it('applies the rule of each class', () => {
   const alchemist = createClassConfig('normal', 'alchemist')
   expect(alchemist.discardsPerRound).toBe(3)
   expect(alchemist.sacrificeEvolutions).toMatchObject({ highCard: 0, pair: 2, straight: 4 })
+
+  expect(createClassConfig('normal', 'strategist')).toMatchObject({
+    rules: { handSize: 9 },
+    discardsPerRound: 5,
+    playsPerRound: 3,
+  })
+  expect(createClassConfig('normal', 'merchant')).toMatchObject({
+    roundMoney: 10,
+    rewardChoices: 0,
+  })
+
+  const trickster = createClassConfig('normal', 'trickster')
+  expect(trickster.rules).toMatchObject({ flushSize: 4, straightSize: 4, handSize: 7 })
+  expect(normal.rewardPool.length - trickster.rewardPool.length).toBe(2)
 })

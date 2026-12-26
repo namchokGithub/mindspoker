@@ -1,11 +1,34 @@
 import { createGameConfig, getDifficulty, type Difficulty } from '@/content/game-config'
 import type { GameConfig } from '@/engine'
 
-export const classIds = ['wanderer', 'gambler', 'alchemist'] as const
+/** The last three are unlocked by quests. */
+export const classIds = [
+  'wanderer',
+  'gambler',
+  'alchemist',
+  'strategist',
+  'merchant',
+  'trickster',
+] as const
 export type ClassId = (typeof classIds)[number]
 
-const { contractDefinitions, roundMoney, discardsPerRound, sacrificeEvolutions } =
-  createGameConfig()
+const {
+  contractDefinitions,
+  roundMoney,
+  playsPerRound,
+  discardsPerRound,
+  sacrificeEvolutions,
+  rules,
+  modifierDefinitions,
+  rewardPool,
+} = createGameConfig()
+
+/** Modifiers that only make flushes or straights shorter. */
+const shortHandModifierIds = modifierDefinitions
+  .filter(({ ruleChanges }) =>
+    ruleChanges.some(({ rule }) => rule === 'flushSize' || rule === 'straightSize'),
+  )
+  .map(({ id }) => id)
 
 /**
  * Replaces these parts of the normal configuration. The name and rule are in `src/i18n`. Each class
@@ -30,6 +53,22 @@ const classChanges: Record<ClassId, Partial<GameConfig>> = {
       ]),
     ) as GameConfig['sacrificeEvolutions'],
     discardsPerRound: discardsPerRound - 1,
+  },
+  strategist: {
+    rules: { ...rules, handSize: rules.handSize + 1 },
+    discardsPerRound: discardsPerRound + 1,
+    playsPerRound: playsPerRound - 1,
+  },
+  merchant: {
+    roundMoney: roundMoney + 6,
+    rewardChoices: 0,
+  },
+  trickster: {
+    rules: { ...rules, flushSize: 4, straightSize: 4, handSize: rules.handSize - 1 },
+    // These modifiers would do nothing.
+    rewardPool: rewardPool.filter(
+      (reward) => reward.type !== 'modifier' || !shortHandModifierIds.includes(reward.definitionId),
+    ),
   },
 }
 

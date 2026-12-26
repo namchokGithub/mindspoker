@@ -85,7 +85,7 @@ describe('removing', () => {
 it('restores the active profile and parks the others', () => {
   const createData = (easy: number): ProfileData => ({
     run: null,
-    records: { bestRounds: { easy, normal: 0 }, completedChallenges: [] },
+    records: { ...emptyRecords, bestRounds: { easy, normal: 0 } },
   })
   const profiles = [
     { id: 'a', name: 'A', classId: 'wanderer' as const },

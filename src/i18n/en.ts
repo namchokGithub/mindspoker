@@ -5,6 +5,7 @@ import type { EnhancementId } from '@/content/enhancements'
 import type { EvolutionId } from '@/content/evolutions'
 import type { Difficulty } from '@/content/game-config'
 import type { ModifierId } from '@/content/modifiers'
+import type { QuestId } from '@/content/quests'
 import type { GameConfig, GameRules, PokerHandType, Suit } from '@/engine'
 
 type HandSizes = Pick<GameRules, 'flushSize' | 'straightSize'>
@@ -35,6 +36,9 @@ export const en = {
     settings: 'Settings',
     mostRoundsWon: 'Most rounds won',
     profile: (name: string) => `Profile: ${name}`,
+    quests: (count: number, total: number) => `Quests ${count}/${total}`,
+    lockedClass: (name: string) => `${name} (locked)`,
+    unlockClasses: 'Complete quests to unlock classes',
   },
 
   profiles: {
@@ -338,16 +342,59 @@ export const en = {
     tribute: '+$3 when discarded.',
   } satisfies Record<EvolutionId, string>,
 
+  quests: {
+    title: 'Quests',
+    completed: (count: number, total: number) => `Quests completed: ${count}/${total}`,
+    coins: (count: number) => `${count} coins`,
+    coinsUse: 'Keep your coins for relics, which are coming later.',
+    done: 'Done',
+    reward: (coins: number) => `+${coins} coins.`,
+    unlocks: (name: string) => `Unlocks ${name}.`,
+    completedQuest: (name: string) => `Quest completed: ${name}.`,
+  },
+
+  questNames: {
+    strategist: 'Time to Spare',
+    merchant: 'Regular Customer',
+    trickster: 'Bend the Rules',
+    'first-wins': 'First Steps',
+    champion: 'Champion',
+    sacrifices: 'Worth the Loss',
+    contracts: 'A Deal Is a Deal',
+    'big-hands': 'Strong Hands',
+    'best-hand': 'One Big Moment',
+    endless: 'Beyond the End',
+  } satisfies Record<QuestId, string>,
+
+  questDescriptions: {
+    strategist: (goal: number) => `Win ${goal} rounds with 2 or more plays left.`,
+    merchant: (goal: number) => `Buy ${goal} items in the shop.`,
+    trickster: (goal: number) => `Complete ${goal} ${goal === 1 ? 'challenge' : 'challenges'}.`,
+    'first-wins': (goal: number) => `Win ${goal} rounds.`,
+    champion: (goal: number) => `Win ${goal} full ${goal === 1 ? 'run' : 'runs'}.`,
+    sacrifices: (goal: number) => `Sacrifice ${goal} hands.`,
+    contracts: (goal: number) => `Complete ${goal} contracts.`,
+    'big-hands': (goal: number) => `Play ${goal} hands that are a Straight or stronger.`,
+    'best-hand': (goal: number) => `Score ${goal.toLocaleString('en')} or more with one hand.`,
+    endless: (goal: number) => `Win round ${goal} in Endless.`,
+  } satisfies Record<QuestId, (goal: number) => string>,
+
   classNames: {
     wanderer: 'Wanderer',
     gambler: 'Gambler',
     alchemist: 'Alchemist',
+    strategist: 'Strategist',
+    merchant: 'Merchant',
+    trickster: 'Trickster',
   } satisfies Record<ClassId, string>,
 
   classRules: {
     wanderer: 'The normal rules. Good for a first run.',
     gambler: '3 contracts to choose from, and each pays $5 more. Winning a round pays $2 less.',
     alchemist: 'A sacrifice evolves 1 more card. 1 fewer discard each round.',
+    strategist: 'Hold 9 cards, with 1 more discard each round. 1 fewer play each round.',
+    merchant: 'Winning a round pays $6 more. No free reward after a round.',
+    trickster: 'Flushes and straights need only 4 cards. Hold 7 cards instead of 8.',
   } satisfies Record<ClassId, string>,
 
   contractNames: {

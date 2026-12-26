@@ -2,6 +2,7 @@ import { create } from 'zustand'
 
 import { getChallenge } from '@/content/challenges'
 import { getDifficulty } from '@/content/game-config'
+import { getCompletedQuests, type Quest } from '@/content/quests'
 import {
   applyAction,
   startRun,
@@ -19,14 +20,18 @@ interface GameStore {
   /** Successful actions of the current run, used for replays. */
   actions: GameAction[]
   /** Events of the latest change, for display only. */
-  eventBatch: { id: number; events: GameEvent[] } | null
+  eventBatch: { id: number; events: GameEvent[]; completedQuests: Quest[] } | null
   /** Uses a random seed unless one is given. */
   startRun: (options: { seed?: string; config: GameConfig }) => void
   dispatch: (action: GameAction) => ActionError | null
 }
 
 export const useGameStore = create<GameStore>()((set, get) => {
-  const nextBatch = (events: GameEvent[]) => ({ id: (get().eventBatch?.id ?? 0) + 1, events })
+  const nextBatch = (events: GameEvent[], completedQuests: Quest[] = []) => ({
+    id: (get().eventBatch?.id ?? 0) + 1,
+    events,
+    completedQuests,
+  })
 
   return {
     game: null,
@@ -49,20 +54,26 @@ export const useGameStore = create<GameStore>()((set, get) => {
       const result = applyAction(game, action)
       if (!result.ok) return result.error
 
-      set({
-        game: result.state,
-        actions: [...actions, action],
-        eventBatch: nextBatch(result.events),
-      })
-
+      const records = useRecordsStore.getState()
+      const completedBefore = getCompletedQuests(records)
+      records.recordEvents(result.events, result.state)
       const difficulty = getDifficulty(game.config)
       if (difficulty && result.events.some(({ type }) => type === 'ROUND_WON')) {
-        useRecordsStore.getState().recordRound(difficulty, game.round)
+        records.recordRound(difficulty, game.round)
       }
       const challenge = getChallenge(game.config)
       if (challenge && result.events.some(({ type }) => type === 'RUN_WON')) {
-        useRecordsStore.getState().completeChallenge(challenge)
+        records.completeChallenge(challenge)
       }
+
+      const completedQuests = getCompletedQuests(useRecordsStore.getState()).filter(
+        (quest) => !completedBefore.includes(quest),
+      )
+      set({
+        game: result.state,
+        actions: [...actions, action],
+        eventBatch: nextBatch(result.events, completedQuests),
+      })
       return null
     },
   }

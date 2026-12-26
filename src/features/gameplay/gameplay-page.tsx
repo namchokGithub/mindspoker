@@ -24,6 +24,7 @@ import { InfoDialog } from '@/features/gameplay/info-dialog'
 import { getErrorMessage } from '@/features/gameplay/labels'
 import { ModifierBar } from '@/features/gameplay/modifier-bar'
 import { PlayArea } from '@/features/gameplay/play-area'
+import { QuestNotice } from '@/features/gameplay/quest-notice'
 import { RewardPicker } from '@/features/gameplay/reward-picker'
 import { RunHistory } from '@/features/gameplay/run-history'
 import { SacrificeDialog } from '@/features/gameplay/sacrifice-dialog'
@@ -210,6 +211,10 @@ function Game({ game }: { game: GameState }) {
 
   return (
     <>
+      <QuestNotice
+        noticeId={eventBatch?.id}
+        quests={(!isAnimating && eventBatch?.completedQuests) || []}
+      />
       <div className="sticky top-0 z-10 overflow-hidden rounded-xl border bg-card">
         <dl className="grid grid-cols-5 divide-x">
           {stats.map(({ label, value }) => (

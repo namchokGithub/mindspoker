@@ -33,6 +33,7 @@ src/
     enhancements.ts     # ข้อมูลของไพ่พิเศษ
     evolutions.ts       # ข้อมูลของเส้นทางวิวัฒนาการ
     classes.ts          # Class ซึ่งแทนค่าบางส่วนของการตั้งค่า Run
+    quests.ts           # Quest และการนับความคืบหน้าจาก Events
     contracts.ts        # ข้อมูลของ Contract
     game-config.ts      # Configuration ของ Run ปกติ
     challenges.ts       # กติกาและเป้าของ Challenge
@@ -287,7 +288,7 @@ interface ScoreOutcome {
 | ไพ่ที่เลือก และการเรียงไพ่ในมือ | `features/gameplay` | เป็นการแสดงผล ไม่มีผลต่อกติกา        |
 | ความคืบหน้าของ Animation   | Component           | ทิ้งได้ทุกเมื่อ                       |
 | Settings                 | `settings-store`    | ไม่เกี่ยวกับ Run                    |
-| สถิติ Round มากที่สุด และ Challenge ที่ผ่าน | `records-store`     | อยู่ข้าม Run                       |
+| สถิติ Round มากที่สุด, Challenge ที่ผ่าน และตัวนับของ Quest | `records-store`     | อยู่ข้าม Run                       |
 | รายชื่อ Profile และข้อมูลของ Profile ที่ไม่ได้ใช้อยู่ | `profiles-store` | `game-store` และ `records-store` เป็นของ Profile ที่ใช้อยู่เท่านั้น |
 
 ```ts
@@ -328,6 +329,7 @@ interface GameStore {
 | `records:<id>` | สถิติของ Profile                     |
 
 - สลับ Profile ด้วย `profiles-store` ซึ่งเก็บข้อมูลของ Profile เดิมไว้ในหน่วยความจำ แล้วโหลดของ Profile ใหม่เข้า Store
+- Quest ที่สำเร็จและจำนวนเหรียญคำนวณจากสถิติ จึงไม่บันทึกแยก
 - ลบ Profile แล้ว Run และสถิติถูกลบด้วย ถ้าไม่เหลือ Profile ให้ตั้งชื่อใหม่ก่อนเข้าหน้าอื่น
 - ฐานข้อมูลรุ่น 2 ลบ Run และสถิติจากก่อนมี Profile
 

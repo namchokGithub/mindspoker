@@ -1,10 +1,11 @@
-import { CircleCheck, Play, RotateCcw, Settings, Trophy, UserRound } from 'lucide-react'
+import { CircleCheck, Play, ScrollText, RotateCcw, Settings, Trophy, UserRound } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 
 import { Button } from '@/components/ui/button'
 import { challengeIds, createChallengeConfig, type ChallengeId } from '@/content/challenges'
 import { difficulties, type Difficulty } from '@/content/game-config'
+import { getCompletedQuests, quests } from '@/content/quests'
 import { AnimatedLogo } from '@/features/main-menu/animated-logo'
 import { ClassPicker } from '@/features/main-menu/class-picker'
 import { useMessages } from '@/i18n/use-messages'
@@ -29,9 +30,10 @@ export function MainMenuPage() {
   const [choosing, setChoosing] = useState<'difficulty' | 'challenge' | null>(null)
   const [openedAt, setOpenedAt] = useState(0)
 
-  const bestRounds = useRecordsStore((state) => state.bestRounds)
-  const completedChallenges = useRecordsStore((state) => state.completedChallenges)
-  const records = formatBestRounds(bestRounds, t)
+  const records = useRecordsStore()
+  const { completedChallenges } = records
+  const bestRoundsText = formatBestRounds(records.bestRounds, t)
+  const completedQuestCount = getCompletedQuests(records).length
   const profile = useProfilesStore(getActiveProfile)
 
   const canContinue = canContinueRun(game)
@@ -40,14 +42,15 @@ export function MainMenuPage() {
     setChoosing(choices)
   }
   // A double tap on a menu button must not also choose from the list it opens.
+  const isDoubleTap = (time: number) => time - openedAt < DOUBLE_TAP_MS
   const startDifficulty = (difficulty: Difficulty, time: number) => {
-    if (time - openedAt < DOUBLE_TAP_MS) return
+    if (isDoubleTap(time)) return
     useSettingsStore.getState().update({ difficulty })
     startRun({ config: createNextRunConfig() })
     void navigate('/play')
   }
   const startChallenge = (id: ChallengeId, time: number) => {
-    if (time - openedAt < DOUBLE_TAP_MS) return
+    if (isDoubleTap(time)) return
     startRun({ config: createChallengeConfig(id) })
     void navigate('/play')
   }
@@ -68,10 +71,8 @@ export function MainMenuPage() {
           {choosing === 'difficulty' && profile && (
             <ClassPicker
               value={profile.classId}
-              onChange={(classId, time) => {
-                if (time - openedAt < DOUBLE_TAP_MS) return
-                useProfilesStore.getState().setClass(classId)
-              }}
+              onChange={useProfilesStore.getState().setClass}
+              isDoubleTap={isDoubleTap}
             />
           )}
           <p id="choose-text" className="text-center">
@@ -149,6 +150,12 @@ export function MainMenuPage() {
             {t.menu.challenges}
           </Button>
           <Button asChild variant="outline" className="h-12 text-base">
+            <Link to="/quests">
+              <ScrollText />
+              {t.menu.quests(completedQuestCount, quests.length)}
+            </Link>
+          </Button>
+          <Button asChild variant="outline" className="h-12 text-base">
             <Link to="/profiles">
               <UserRound />
               <span className="truncate">{t.menu.profile(profile?.name ?? '')}</span>
@@ -160,7 +167,9 @@ export function MainMenuPage() {
               {t.menu.settings}
             </Link>
           </Button>
-          {records && <p className="text-center text-sm text-muted-foreground">{records}</p>}
+          {bestRoundsText && (
+            <p className="text-center text-sm text-muted-foreground">{bestRoundsText}</p>
+          )}
         </nav>
       )}
 

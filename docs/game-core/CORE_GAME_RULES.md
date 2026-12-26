@@ -296,6 +296,11 @@ Modifier เปลี่ยนกฎต่อไปนี้ได้ตลอ�
 | Wanderer  | กติกาปกติ                                | -                        |
 | Gambler   | เสนอ Contract 3 ใบ และได้คืนเพิ่มใบละ $5    | เงินจากการชนะ Round ลดลง $2 |
 | Alchemist | Sacrifice แล้ววิวัฒนาการเพิ่ม 1 ใบ ทุกมือที่ใช้ได้ | Discard ลดลง 1 ครั้งต่อ Round |
+| Strategist | ถือไพ่ 9 ใบ และ Discard เพิ่ม 1 ครั้งต่อ Round | Play ลดลง 1 ครั้งต่อ Round |
+| Merchant  | เงินจากการชนะ Round เพิ่ม $6              | ไม่มีรางวัลให้เลือกหลังจบ Round |
+| Trickster | Flush และ Straight ใช้ 4 ใบ              | ถือไพ่ 7 ใบ                 |
+
+สามแบบหลังปลดล็อกด้วย Quest
 
 โอกาสชนะทั้ง Run จากการจำลอง Gambler รับ Contract เสมอเมื่อมีเงินเหลือจากของที่อยากซื้อ
 
@@ -307,6 +312,32 @@ Modifier เปลี่ยนกฎต่อไปนี้ได้ตลอ�
 | Easy บอทอ่อน Sacrifice ทุก Round    | 60%      | 41%     | 60%       |
 
 บอทอ่อนใช้เงินซื้อของก่อนจนแทบไม่ได้รับ Contract จึงเห็นเฉพาะข้อเสียของ Gambler
+
+Class ที่ปลดล็อกด้วย Quest ใช้วิธีจำลองเดียวกัน
+
+| ผู้เล่น                             | Strategist | Merchant | Trickster |
+| --------------------------------- | ---------- | -------- | --------- |
+| Normal บอทเก่ง เลือกจังหวะ Sacrifice | 84%        | 83%      | 88%       |
+| Normal บอทเก่ง Sacrifice ทุก Round  | 67%        | 73%      | 76%       |
+| Normal บอทอ่อน Sacrifice ทุก Round  | 25%        | 17%      | 10%       |
+| Easy บอทอ่อน Sacrifice ทุก Round    | 67%        | 61%      | 50%       |
+
+## Quest
+
+ความคืบหน้าสะสมข้าม Run และแยกตาม Profile แต่ละ Quest สำเร็จและจ่ายเหรียญครั้งเดียว เหรียญเก็บไว้ใช้กับ Relics
+
+| Quest            | เป้าหมาย                             | เหรียญ | ปลดล็อก      |
+| ---------------- | ----------------------------------- | ---- | ---------- |
+| Time to Spare    | ชนะ 5 Round โดยเหลืออย่างน้อย 2 Plays | 20   | Strategist |
+| Regular Customer | ซื้อของในร้าน 15 ชิ้น                    | 20   | Merchant   |
+| Bend the Rules   | ผ่าน 1 Challenge                     | 20   | Trickster  |
+| First Steps      | ชนะ 3 Round                         | 10   | -          |
+| Champion         | ชนะ 1 Run                           | 30   | -          |
+| Worth the Loss   | Sacrifice 10 ครั้ง                    | 15   | -          |
+| A Deal Is a Deal | ทำ Contract สำเร็จ 5 ใบ              | 15   | -          |
+| Strong Hands     | เล่น Straight ขึ้นไป 20 ครั้ง            | 15   | -          |
+| One Big Moment   | ทำ 2,000 คะแนนในมือเดียว              | 20   | -          |
+| Beyond the End   | ชนะ Round 9 ใน Endless              | 30   | -          |
 
 ## Card Lifecycle
 

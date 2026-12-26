@@ -3,6 +3,7 @@ import { createBrowserRouter, Navigate } from 'react-router'
 import { GameplayPage } from '@/features/gameplay/gameplay-page'
 import { MainMenuPage } from '@/features/main-menu/main-menu-page'
 import { ProfilesPage } from '@/features/profiles/profiles-page'
+import { QuestsPage } from '@/features/quests/quests-page'
 import { SettingsPage } from '@/features/settings/settings-page'
 
 export const router = createBrowserRouter(
@@ -10,6 +11,7 @@ export const router = createBrowserRouter(
     { path: '/', element: <MainMenuPage /> },
     { path: '/play', element: <GameplayPage /> },
     { path: '/profiles', element: <ProfilesPage /> },
+    { path: '/quests', element: <QuestsPage /> },
     { path: '/settings', element: <SettingsPage /> },
     { path: '*', element: <Navigate to="/" replace /> },
   ],

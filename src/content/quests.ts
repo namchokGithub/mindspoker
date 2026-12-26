@@ -1,0 +1,134 @@
+import type { ClassId } from '@/content/classes'
+import type { GameEvent, GameState, PokerHandType } from '@/engine'
+import type { Records } from '@/stores/records-store'
+
+/** Counted over every run of a profile, including challenges. */
+export interface PlayStats {
+  roundsWon: number
+  runsWon: number
+  /** Rounds won with at least two plays left. */
+  quickWins: number
+  itemsBought: number
+  sacrifices: number
+  contracts: number
+  /** Straights and stronger hands. */
+  bigHands: number
+  /** The highest score of one hand. */
+  bestHand: number
+}
+
+export const emptyStats: PlayStats = {
+  roundsWon: 0,
+  runsWon: 0,
+  quickWins: 0,
+  itemsBought: 0,
+  sacrifices: 0,
+  contracts: 0,
+  bigHands: 0,
+  bestHand: 0,
+}
+
+export type QuestId =
+  | 'strategist'
+  | 'merchant'
+  | 'trickster'
+  | 'first-wins'
+  | 'champion'
+  | 'sacrifices'
+  | 'contracts'
+  | 'big-hands'
+  | 'best-hand'
+  | 'endless'
+
+/** The name and description are in `src/i18n`. */
+export interface Quest {
+  id: QuestId
+  /** The last two come from records that existed before quests. */
+  stat: keyof PlayStats | 'challenges' | 'bestRound'
+  goal: number
+  coins: number
+  unlocks?: ClassId
+}
+
+export const quests: Quest[] = [
+  { id: 'strategist', stat: 'quickWins', goal: 5, coins: 20, unlocks: 'strategist' },
+  { id: 'merchant', stat: 'itemsBought', goal: 15, coins: 20, unlocks: 'merchant' },
+  { id: 'trickster', stat: 'challenges', goal: 1, coins: 20, unlocks: 'trickster' },
+  { id: 'first-wins', stat: 'roundsWon', goal: 3, coins: 10 },
+  { id: 'champion', stat: 'runsWon', goal: 1, coins: 30 },
+  { id: 'sacrifices', stat: 'sacrifices', goal: 10, coins: 15 },
+  { id: 'contracts', stat: 'contracts', goal: 5, coins: 15 },
+  { id: 'big-hands', stat: 'bigHands', goal: 20, coins: 15 },
+  { id: 'best-hand', stat: 'bestHand', goal: 2000, coins: 20 },
+  { id: 'endless', stat: 'bestRound', goal: 9, coins: 30 },
+]
+
+const bigHandTypes: PokerHandType[] = [
+  'straight',
+  'flush',
+  'fullHouse',
+  'fourOfAKind',
+  'straightFlush',
+  'royalStraightFlush',
+]
+
+/** Adds the events of one action. The state is the one after the action. */
+export function countEvents(stats: PlayStats, events: GameEvent[], state: GameState): PlayStats {
+  const next = { ...stats }
+  for (const event of events) {
+    switch (event.type) {
+      case 'HAND_PLAYED': {
+        const { handType, finalScore } = event.result
+        if (bigHandTypes.includes(handType)) next.bigHands++
+        // Endless scores can pass the largest number that can be saved exactly.
+        next.bestHand = Math.max(next.bestHand, Math.min(finalScore, Number.MAX_SAFE_INTEGER))
+        break
+      }
+      case 'ROUND_WON':
+        next.roundsWon++
+        if (state.playsRemaining >= 2) next.quickWins++
+        break
+      case 'RUN_WON':
+        next.runsWon++
+        break
+      case 'ITEM_BOUGHT':
+        next.itemsBought++
+        break
+      case 'HAND_SACRIFICED':
+        next.sacrifices++
+        break
+      case 'CONTRACT_COMPLETED':
+        next.contracts++
+        break
+    }
+  }
+  return next
+}
+
+/** Never above the goal. */
+export function getProgress(
+  { stat, goal }: Quest,
+  { stats, bestRounds, completedChallenges }: Records,
+): number {
+  const value =
+    stat === 'challenges'
+      ? completedChallenges.length
+      : stat === 'bestRound'
+        ? Math.max(...Object.values(bestRounds))
+        : stats[stat]
+  return Math.min(value, goal)
+}
+
+export function getCompletedQuests(records: Records): Quest[] {
+  return quests.filter((quest) => getProgress(quest, records) === quest.goal)
+}
+
+/** Every completed quest pays once, so the coins never need to be saved. */
+export function getCoins(records: Records): number {
+  return getCompletedQuests(records).reduce((total, { coins }) => total + coins, 0)
+}
+
+export function isClassUnlocked(classId: ClassId, records: Records): boolean {
+  const quest = quests.find(({ unlocks }) => unlocks === classId)
+  return !quest || getProgress(quest, records) === quest.goal
+}

@@ -5,7 +5,7 @@ import { createGameConfig, type Difficulty } from '@/content/game-config'
 import type { GameConfig } from '@/engine'
 
 import { useGameStore } from './game-store'
-import { useRecordsStore } from './records-store'
+import { emptyRecords, useRecordsStore } from './records-store'
 
 const getBest = () => useRecordsStore.getState().bestRounds
 
@@ -19,9 +19,7 @@ function winRound(config: GameConfig, round: number) {
 
 const getCompleted = () => useRecordsStore.getState().completedChallenges
 
-beforeEach(() =>
-  useRecordsStore.setState({ bestRounds: { easy: 0, normal: 0 }, completedChallenges: [] }),
-)
+beforeEach(() => useRecordsStore.setState(emptyRecords))
 
 it.each<Difficulty>(['easy', 'normal'])('keeps the best round of %s on its own', (difficulty) => {
   winRound(createGameConfig(difficulty), 8)
@@ -52,4 +50,26 @@ it('does not complete a challenge by winning a normal run', () => {
   winRound(createGameConfig(), 6)
 
   expect(getCompleted()).toEqual([])
+})
+
+it('reports a quest in the action that completes it, and only once', () => {
+  const getQuests = () => useGameStore.getState().eventBatch!.completedQuests.map(({ id }) => id)
+  const config = createGameConfig()
+  winRound(config, 1)
+  winRound(config, 2)
+  expect(useRecordsStore.getState().stats).toMatchObject({ roundsWon: 2, quickWins: 2 })
+  expect(getQuests()).toEqual([])
+
+  winRound(config, 3)
+  expect(getQuests()).toEqual(['first-wins'])
+  winRound(config, 4)
+  expect(getQuests()).toEqual([])
+})
+
+it('reports a quest that depends on a challenge', () => {
+  winRound(createChallengeConfig('small-hand'), 6)
+  expect(useGameStore.getState().eventBatch!.completedQuests.map(({ id }) => id)).toEqual([
+    'trickster',
+    'champion',
+  ])
 })

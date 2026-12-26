@@ -23,6 +23,9 @@ export const th: Messages = {
     settings: 'ตั้งค่า',
     mostRoundsWon: 'ชนะมากที่สุด (รอบ)',
     profile: (name) => `โปรไฟล์: ${name}`,
+    quests: (count, total) => `ภารกิจ ${count}/${total}`,
+    lockedClass: (name) => `${name} (ยังไม่ปลดล็อก)`,
+    unlockClasses: 'ทำภารกิจเพื่อปลดล็อกอาชีพ',
   },
 
   profiles: {
@@ -283,12 +286,52 @@ export const th: Messages = {
     tribute: '+$3 เมื่อทิ้งไพ่ใบนี้',
   },
 
+  quests: {
+    title: 'ภารกิจ',
+    completed: (count, total) => `ภารกิจที่สำเร็จ ${count}/${total}`,
+    coins: (count) => `${count} เหรียญ`,
+    coinsUse: 'เก็บเหรียญไว้ใช้กับเรลิก ซึ่งจะเพิ่มภายหลัง',
+    done: 'สำเร็จ',
+    reward: (coins) => `+${coins} เหรียญ`,
+    unlocks: (name) => `ปลดล็อก ${name}`,
+    completedQuest: (name) => `ภารกิจสำเร็จ: ${name}`,
+  },
+
+  questNames: {
+    strategist: 'เหลือเฟือ',
+    merchant: 'ลูกค้าประจำ',
+    trickster: 'แหกกฎ',
+    'first-wins': 'ก้าวแรก',
+    champion: 'แชมป์',
+    sacrifices: 'คุ้มที่จะเสีย',
+    contracts: 'คำไหนคำนั้น',
+    'big-hands': 'มือแข็ง',
+    'best-hand': 'ตูมเดียวจบ',
+    endless: 'ไปให้ไกลกว่าเดิม',
+  },
+
+  questDescriptions: {
+    strategist: (goal) => `ชนะ ${goal} รอบโดยเหลือเล่นได้อย่างน้อย 2 ครั้ง`,
+    merchant: (goal) => `ซื้อของในร้าน ${goal} ชิ้น`,
+    trickster: (goal) => `ผ่านชาเลนจ์ ${goal} แบบ`,
+    'first-wins': (goal) => `ชนะ ${goal} รอบ`,
+    champion: (goal) => `ชนะครบทุกรอบ ${goal} เกม`,
+    sacrifices: (goal) => `สละไพ่ ${goal} ครั้ง`,
+    contracts: (goal) => `ทำสัญญาเดิมพันสำเร็จ ${goal} ใบ`,
+    'big-hands': (goal) => `เล่น Straight หรือมือที่ใหญ่กว่า ${goal} ครั้ง`,
+    'best-hand': (goal) => `ทำ ${goal.toLocaleString('en')} คะแนนขึ้นไปในการเล่นครั้งเดียว`,
+    endless: (goal) => `ชนะรอบ ${goal} ในโหมดไม่รู้จบ`,
+  },
+
   classNames: en.classNames,
 
   classRules: {
     wanderer: 'กติกาปกติ เหมาะกับการเล่นครั้งแรก',
     gambler: 'มีสัญญาให้เลือก 3 ใบ และได้คืนเพิ่มใบละ $5 แต่เงินจากการชนะรอบลดลง $2',
     alchemist: 'สละไพ่แล้ววิวัฒน์เพิ่ม 1 ใบ แต่ทิ้งไพ่ได้น้อยลง 1 ครั้งต่อรอบ',
+    strategist: 'ถือไพ่ได้ 9 ใบ และทิ้งไพ่ได้เพิ่ม 1 ครั้ง แต่เล่นได้น้อยลง 1 ครั้งต่อรอบ',
+    merchant: 'เงินจากการชนะรอบเพิ่มขึ้น $6 แต่ไม่มีรางวัลฟรีหลังจบรอบ',
+    trickster: 'Flush และ Straight ใช้ไพ่แค่ 4 ใบ แต่ถือไพ่ได้ 7 ใบ',
   },
 
   contractNames: en.contractNames,

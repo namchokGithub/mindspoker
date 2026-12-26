@@ -12,6 +12,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog'
 import { challengeIds } from '@/content/challenges'
+import { getCompletedQuests, quests } from '@/content/quests'
 import { ProfileNameForm } from '@/features/profiles/profile-name-form'
 import { useMessages } from '@/i18n/use-messages'
 import { canContinueRun } from '@/lib/can-continue-run'
@@ -94,11 +95,13 @@ function ProfileItem({ profile, isActive, data, onRemoved }: ProfileItemProps) {
   const select = useProfilesStore((state) => state.select)
   const game = data?.run?.game ?? null
   const completedCount = data?.records.completedChallenges.length ?? 0
+  const questCount = data ? getCompletedQuests(data.records).length : 0
   const details = [
     t.profiles.className(t.classNames[profile.classId]),
     canContinueRun(game) && t.profiles.runInProgress(game.round),
     data && formatBestRounds(data.records.bestRounds, t),
     completedCount > 0 && t.profiles.challenges(completedCount, challengeIds.length),
+    questCount > 0 && t.quests.completed(questCount, quests.length),
   ].filter((detail) => typeof detail === 'string')
 
   return (

@@ -1,0 +1,79 @@
+import { CircleCheck, Coins } from 'lucide-react'
+
+import { PageLayout } from '@/app/page-layout'
+import { getCoins, getCompletedQuests, getProgress, quests } from '@/content/quests'
+import { useMessages } from '@/i18n/use-messages'
+import { formatNumber } from '@/lib/format-number'
+import { cn } from '@/lib/utils'
+import { useRecordsStore } from '@/stores/records-store'
+
+export function QuestsPage() {
+  const t = useMessages()
+  const records = useRecordsStore()
+
+  return (
+    <PageLayout title={t.quests.title} className="max-w-2xl">
+      <div className="flex flex-col gap-1">
+        <p className="flex flex-wrap justify-between gap-x-4 font-semibold">
+          <span>{t.quests.completed(getCompletedQuests(records).length, quests.length)}</span>
+          <span className="flex items-center gap-1.5 text-primary tabular-nums">
+            <Coins aria-hidden className="size-4" />
+            {t.quests.coins(getCoins(records))}
+          </span>
+        </p>
+        <p className="text-sm text-muted-foreground">{t.quests.coinsUse}</p>
+      </div>
+      <ul className="flex flex-col gap-2">
+        {quests.map((quest) => {
+          const { id, goal, coins, unlocks } = quest
+          const progress = getProgress(quest, records)
+          const isCompleted = progress === goal
+          return (
+            <li key={id} className="flex flex-col gap-2 rounded-lg border bg-card p-4">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <h2 className="font-sans font-semibold">{t.questNames[id]}</h2>
+                  <p className="text-sm text-muted-foreground">{t.questDescriptions[id](goal)}</p>
+                </div>
+                <p
+                  className={cn(
+                    'flex shrink-0 items-center gap-1 text-sm font-medium tabular-nums',
+                    isCompleted && 'text-primary',
+                  )}
+                >
+                  {isCompleted ? (
+                    <>
+                      <CircleCheck aria-hidden className="size-4" />
+                      {t.quests.done}
+                    </>
+                  ) : (
+                    `${formatNumber(progress)}/${formatNumber(goal)}`
+                  )}
+                </p>
+              </div>
+              {/* The numbers above say the same. */}
+              <div aria-hidden className="h-1.5 overflow-hidden rounded-full bg-background">
+                <div
+                  className="h-full origin-left bg-primary"
+                  style={{ transform: `scaleX(${progress / goal})` }}
+                />
+              </div>
+              <p className="text-sm">
+                {t.quests.reward(coins)}
+                {unlocks && (
+                  <>
+                    {' '}
+                    <span className="font-semibold text-primary">
+                      {t.quests.unlocks(t.classNames[unlocks])}
+                    </span>
+                    <span className="block text-muted-foreground">{t.classRules[unlocks]}</span>
+                  </>
+                )}
+              </p>
+            </li>
+          )
+        })}
+      </ul>
+    </PageLayout>
+  )
+}
