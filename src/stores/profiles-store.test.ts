@@ -39,7 +39,7 @@ describe('switching', () => {
     store().select(getId('A'))
     expect(useGameStore.getState().game).toBe(game)
     expect(useRecordsStore.getState()).toMatchObject({
-      bestRounds: { easy: 4, normal: 0 },
+      bestRounds: { easy: 4, normal: 0, hard: 0 },
       completedChallenges: [],
     })
     expect(Object.keys(store().parked)).toEqual([getId('B')])
@@ -93,7 +93,7 @@ describe('removing', () => {
 it('restores the active profile and parks the others', () => {
   const createData = (easy: number): ProfileData => ({
     run: null,
-    records: { ...emptyRecords, bestRounds: { easy, normal: 0 } },
+    records: { ...emptyRecords, bestRounds: { easy, normal: 0, hard: 0 } },
   })
   const profiles = [
     { id: 'a', name: 'A', classId: 'wanderer' as const, ownedRelicIds: [], relicIds: [] },

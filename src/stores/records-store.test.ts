@@ -21,17 +21,20 @@ const getCompleted = () => useRecordsStore.getState().completedChallenges
 
 beforeEach(() => useRecordsStore.setState(emptyRecords))
 
-it.each<Difficulty>(['easy', 'normal'])('keeps the best round of %s on its own', (difficulty) => {
-  winRound(createGameConfig(difficulty), 8)
-  winRound(createGameConfig(difficulty), 3)
+it.each<Difficulty>(['easy', 'normal', 'hard'])(
+  'keeps the best round of %s on its own',
+  (difficulty) => {
+    winRound(createGameConfig(difficulty), 8)
+    winRound(createGameConfig(difficulty), 3)
 
-  expect(getBest()).toEqual({ easy: 0, normal: 0, [difficulty]: 8 })
-})
+    expect(getBest()).toEqual({ easy: 0, normal: 0, hard: 0, [difficulty]: 8 })
+  },
+)
 
 it('ignores runs that do not match a difficulty', () => {
   winRound({ ...createGameConfig(), rounds: [{ targetScore: 1 }] }, 1)
 
-  expect(getBest()).toEqual({ easy: 0, normal: 0 })
+  expect(getBest()).toEqual({ easy: 0, normal: 0, hard: 0 })
 })
 
 it('completes a challenge only by winning its last round, and leaves the best rounds alone', () => {
@@ -43,7 +46,7 @@ it('completes a challenge only by winning its last round, and leaves the best ro
   winRound(config, 6)
   winRound(config, 6)
   expect(getCompleted()).toEqual(['small-hand'])
-  expect(getBest()).toEqual({ easy: 0, normal: 0 })
+  expect(getBest()).toEqual({ easy: 0, normal: 0, hard: 0 })
 })
 
 it('does not complete a challenge by winning a normal run', () => {

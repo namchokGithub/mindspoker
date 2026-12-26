@@ -8,6 +8,8 @@ const count = z.int().check(z.nonnegative())
 const recordsSchema = z.object({
   easy: count,
   normal: count,
+  // Records saved before Hard existed do not have this field.
+  hard: z._default(count, 0),
   // Records saved before challenges existed do not have this field.
   challenges: z._default(z.array(z.string()), []),
   // Records saved before quests existed do not have this field.

@@ -6,7 +6,7 @@ import { createRecordsSave, restoreRecords } from './records-save'
 
 it('restores the saved records', () => {
   const records = {
-    bestRounds: { easy: 9, normal: 0 },
+    bestRounds: { easy: 9, normal: 0, hard: 3 },
     completedChallenges: ['no-discards' as const, 'two-suits' as const],
     stats: { ...emptyStats, roundsWon: 12, bestHand: 480.5 },
   }
@@ -14,16 +14,16 @@ it('restores the saved records', () => {
   expect(restoreRecords(createRecordsSave(records))).toEqual(records)
 })
 
-it('restores records from before challenges and quests, and ignores unknown challenges', () => {
+it('restores records from before challenges, quests, and Hard, and ignores unknown challenges', () => {
   const bestRounds = { easy: 9, normal: 2 }
 
   expect(restoreRecords(bestRounds)).toEqual({
-    bestRounds,
+    bestRounds: { ...bestRounds, hard: 0 },
     completedChallenges: [],
     stats: emptyStats,
   })
   expect(restoreRecords({ ...bestRounds, challenges: ['removed', 'no-shop'] })).toEqual({
-    bestRounds,
+    bestRounds: { ...bestRounds, hard: 0 },
     completedChallenges: ['no-shop'],
     stats: emptyStats,
   })

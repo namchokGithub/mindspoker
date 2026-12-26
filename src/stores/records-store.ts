@@ -21,7 +21,7 @@ interface RecordsState extends Records {
 }
 
 export const emptyRecords: Records = {
-  bestRounds: { easy: 0, normal: 0 },
+  bestRounds: { easy: 0, normal: 0, hard: 0 },
   completedChallenges: [],
   stats: emptyStats,
 }

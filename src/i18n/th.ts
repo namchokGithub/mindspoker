@@ -253,7 +253,7 @@ export const th: Messages = {
     royalStraightFlush: () => '10, J, Q, K และ A ดอกเดียวกัน',
   },
 
-  difficultyNames: { easy: 'ง่าย', normal: 'ปกติ' },
+  difficultyNames: { easy: 'ง่าย', normal: 'ปกติ', hard: 'ยาก' },
 
   challengeNames: {
     'no-discards': 'ห้ามทิ้งไพ่',

@@ -3,7 +3,7 @@ import { expect, it } from 'vitest'
 import { restoreSettings } from './settings-save'
 
 it('restores complete settings and ignores damaged ones', () => {
-  const settings = { language: 'th', sound: false, reducedMotion: true, difficulty: 'normal' }
+  const settings = { language: 'th', sound: false, reducedMotion: true, difficulty: 'hard' }
   expect(restoreSettings(settings)).toEqual(settings)
   expect(restoreSettings({ ...settings, difficulty: 'unknown' })).toBeNull()
   expect(restoreSettings({ ...settings, language: 'unknown' })).toBeNull()

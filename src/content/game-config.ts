@@ -18,11 +18,13 @@ const handTypes: LeveledHandType[] = [
   'straightFlush',
 ]
 
-export type Difficulty = 'easy' | 'normal'
+export type Difficulty = 'easy' | 'normal' | 'hard'
 
 export const difficulties: Record<Difficulty, { targetScores: number[] }> = {
   easy: { targetScores: [200, 300, 500, 900, 1500, 2200] },
   normal: { targetScores: [350, 600, 950, 1550, 2400, 3600] },
+  // Tuned by simulation, so a strong bot with three relics wins about 75% of its runs.
+  hard: { targetScores: [450, 850, 1500, 2700, 4500, 7200] },
 }
 
 /** Undefined for a challenge, or when the targets do not match any difficulty. */

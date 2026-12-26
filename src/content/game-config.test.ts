@@ -3,12 +3,14 @@ import { expect, it } from 'vitest'
 import { createGameConfig } from './game-config'
 
 it('changes only the target scores between difficulties', () => {
-  const easy = createGameConfig('easy')
-  const normal = createGameConfig('normal')
+  const configs = (['easy', 'normal', 'hard'] as const).map(createGameConfig)
 
-  expect(normal).toEqual({ ...easy, rounds: normal.rounds })
-  expect(normal.rounds).toHaveLength(easy.rounds.length)
-  normal.rounds.forEach(({ targetScore }, index) => {
-    expect(targetScore).toBeGreaterThan(easy.rounds[index].targetScore)
-  })
+  for (const [index, harder] of configs.slice(1).entries()) {
+    const easier = configs[index]
+    expect(harder).toEqual({ ...easier, rounds: harder.rounds })
+    expect(harder.rounds).toHaveLength(easier.rounds.length)
+    harder.rounds.forEach(({ targetScore }, round) => {
+      expect(targetScore).toBeGreaterThan(easier.rounds[round].targetScore)
+    })
+  }
 })

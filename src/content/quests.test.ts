@@ -89,7 +89,7 @@ describe('progress', () => {
   it('uses records from before quests', () => {
     const records: Records = {
       ...emptyRecords,
-      bestRounds: { easy: 2, normal: 9 },
+      bestRounds: { easy: 2, normal: 0, hard: 9 },
       completedChallenges: ['no-shop'],
     }
     expect(getCompletedQuests(records).map(({ id }) => id)).toEqual(['trickster', 'endless'])

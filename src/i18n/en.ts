@@ -297,7 +297,10 @@ export const en = {
     royalStraightFlush: () => '10, J, Q, K, and A of one suit.',
   } satisfies Record<PokerHandType, (sizes: HandSizes) => string>,
 
-  difficultyNames: { easy: 'Easy', normal: 'Normal' } satisfies Record<Difficulty, string>,
+  difficultyNames: { easy: 'Easy', normal: 'Normal', hard: 'Hard' } satisfies Record<
+    Difficulty,
+    string
+  >,
 
   challengeNames: {
     'no-discards': 'No Discards',
