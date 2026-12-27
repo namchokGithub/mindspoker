@@ -190,6 +190,10 @@
       'hand' var(--hand-height)
       'actions' calc(5.5rem + var(--stage-gap)) / minmax(0, 1fr);
   }
+  /* Only the wide layout has a line for the hint. In the others, it is between the buttons. */
+  .game-stage > [data-zone='hint'] {
+    display: none;
+  }
   /* The table goes on to the edges of a narrow screen. */
   .game-stage > [data-zone='table'] {
     margin-inline: calc(var(--stage-pad-x) * -1);
@@ -198,12 +202,21 @@
     .game-stage > [data-zone='table'] {
       margin-inline: 0;
     }
+    .game-stage > [data-zone='hint'] {
+      display: block;
+    }
     .game-stage {
       --stage-pad-x: max(1rem, (100vw - 72rem) / 2);
       --hand-card: clamp(3.25rem, 10.5svh, 6rem);
-      grid-template-rows:
-        2.75rem clamp(3rem, 6.5svh, 3.75rem) clamp(3rem, 6.5svh, 3.75rem) minmax(0, 1fr)
-        2.75rem var(--hand-height) 2.75rem;
+      grid-template:
+        'header' 2.75rem
+        'hud' clamp(3rem, 6.5svh, 3.75rem)
+        'status' clamp(3rem, 6.5svh, 3.75rem)
+        'table' minmax(0, 1fr)
+        'hint' 1.25rem
+        'modifiers' 2.75rem
+        'hand' var(--hand-height)
+        'actions' 2.75rem / minmax(0, 1fr);
     }
   }
   @variant phone-landscape {

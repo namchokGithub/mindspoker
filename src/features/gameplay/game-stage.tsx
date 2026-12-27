@@ -2,10 +2,13 @@ import type { ReactNode } from 'react'
 
 import { useMessages } from '@/i18n/use-messages'
 
+/** Must match the `wide` variant in `src/index.css`. */
+export const WIDE = '(min-width: 64rem) and (min-height: 560px)'
+
 /** Must match the `phone-landscape` variant in `src/index.css`. */
 export const PHONE_LANDSCAPE = '(orientation: landscape) and (max-height: 559px)'
 
-const zones = ['header', 'hud', 'status', 'table', 'modifiers', 'hand', 'actions'] as const
+const zones = ['header', 'hud', 'status', 'table', 'hint', 'modifiers', 'hand', 'actions'] as const
 
 /**
  * Puts every part of the game in a fixed place. The sizes are in `.game-stage` in `src/index.css`.

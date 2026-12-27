@@ -23,7 +23,7 @@ Rules for all MindsPoker screens and components. The visual direction describes 
 - Keep Score, Target, Hands, and Discards visible throughout gameplay, except behind an open dialog.
 - The gameplay page is a fixed stage (`GameStage`). The size and place of each zone depend only on the viewport, never on the content or the state of the game. Zones stay mounted and reserve their space when empty, and long content scrolls inside its zone. The sizes are in `.game-stage` in `src/index.css`.
 - Show results, rewards, and the shop as overlays above the stage (`StageOverlay`), one for each `StagePhase`. They ignore taps for 400ms after they open, so a rapid tap cannot confirm anything.
-- The stage has three layouts: narrow, wide, and phone landscape. The narrow layout shows half of a table, whose sides are out of view.
+- The stage has three layouts: narrow, wide, and phone landscape. The narrow layout shows half of a table, whose sides are out of view. The number of selected cards is right below the table in the wide layout, and between the buttons in the others.
 - On mobile, place the hand and primary actions in the lower half of the screen.
 
 ## Animation

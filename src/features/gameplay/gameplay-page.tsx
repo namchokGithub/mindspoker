@@ -8,12 +8,13 @@ import { getChallenge } from '@/content/challenges'
 import { getClass } from '@/content/classes'
 import { getRaise, previewHand, type GameConfig, type GameEvent, type GameState } from '@/engine'
 import { ActionBar } from '@/features/gameplay/action-bar'
-import { GameStage, PHONE_LANDSCAPE } from '@/features/gameplay/game-stage'
+import { GameStage, PHONE_LANDSCAPE, WIDE } from '@/features/gameplay/game-stage'
 import { ModifierBar } from '@/features/gameplay/modifier-bar'
 import { PlayArea } from '@/features/gameplay/play-area'
 import { QuestNotice, type QuestResults } from '@/features/gameplay/quest-notice'
 import { RunHeader } from '@/features/gameplay/run-header'
 import { RunStats } from '@/features/gameplay/run-stats'
+import { SelectionHint } from '@/features/gameplay/selection-hint'
 import { useSelectionStore } from '@/features/gameplay/selection-store'
 import { sortCards, type SortKey } from '@/features/gameplay/sort-cards'
 import { StageOverlay } from '@/features/gameplay/stage-overlay'
@@ -99,6 +100,7 @@ function Game({ game }: { game: GameState }) {
   const dispatch = useGameStore((state) => state.dispatch)
   const startRun = useGameStore((state) => state.startRun)
   const isPhoneLandscape = useMediaQuery(PHONE_LANDSCAPE)
+  const isWide = useMediaQuery(WIDE)
 
   const { config, opponent } = game
   const isPlaying = game.status === 'playing'
@@ -198,6 +200,7 @@ function Game({ game }: { game: GameState }) {
   const shownGame: GameState = isAnimating
     ? { ...game, status: 'playing', drawPile: [...waitingCardIds, ...game.drawPile] }
     : game
+  const hint = <SelectionHint game={shownGame} selectedIds={selectedIds} hintRef={hintRef} />
 
   return (
     <>
@@ -248,6 +251,7 @@ function Game({ game }: { game: GameState }) {
             onSkip={skip}
           />
         }
+        hint={isWide && hint}
         modifiers={
           <ModifierBar
             modifiers={game.modifiers}
@@ -273,7 +277,7 @@ function Game({ game }: { game: GameState }) {
             game={shownGame}
             selectedIds={selectedIds}
             sortKey={sortKey}
-            hintRef={hintRef}
+            hint={!isWide && hint}
             onSort={setSortKey}
             onClear={clear}
             onSubmit={submit}
@@ -281,6 +285,7 @@ function Game({ game }: { game: GameState }) {
               const action = { type: 'sacrificeHand', evolvedCardIds, evolutionId } as const
               if (dispatch({ ...action, cardIds: selectedIds }) === null) clear()
             }}
+            onSacrificeDone={() => hintRef.current?.focus()}
           />
         }
       />
