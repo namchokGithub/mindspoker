@@ -137,8 +137,8 @@ Multi-tab safety: opening the app in a second tab marks the older tab as replace
 
 - **Stores (`src/stores/`):**
   - `game-store.ts`: Holds current `GameState`, replay `actions`, and latest `eventBatch`; syncs events to `records-store`.
-  - `profiles-store.ts`: Active profile and list of up to 5 profiles.
-  - `records-store.ts`: Per-profile stats, best rounds, completed challenges, coins, unlocked/equipped relics.
+  - `profiles-store.ts`: Active profile and list of up to 5 profiles, each with its class and its bought and equipped relics.
+  - `records-store.ts`: Per-profile stats (also counted per class), best rounds, completed challenges, and beaten opponents. Coins, completed quests, and story relics are derived from these.
   - `settings-store.ts`: Shared app settings (language, sound, reduced motion).
   - `tab-store.ts`: Tracks `isReplaced` for multi-tab protection.
   - `next-run-config.ts`: Pending run configuration between menu and gameplay.
@@ -148,7 +148,7 @@ Multi-tab safety: opening the app in a second tab marks the older tab as replace
   - All persisted payloads are validated on read with Zod (`zod/mini`).
 - **Localization (`src/i18n/`):**
   - Supported: `en` (English), `th` (ไทย). Browser language is auto-detected on first visit (`detectLanguage`).
-  - Game term names (poker hands, modifiers, special cards, evolutions, contracts, opponents, classes) stay in English in the Thai UI per `docs/ui-ux-rules.md`.
+  - Game term names (poker hands, modifiers, special cards, evolutions, contracts, opponents, classes, relics) stay in English in the Thai UI per `docs/ui-ux-rules.md`.
 
 ## 9. UI/UX Guidelines (`docs/ui-ux-rules.md`)
 
@@ -158,6 +158,7 @@ Multi-tab safety: opening the app in a second tab marks the older tab as replace
 
 ## 10. Current Focus & Remaining Work (`docs/IMPLEMENTATION_PLAN.md`)
 
+- **Recently Added (Unreleased in `CHANGELOG.md`):** Opponents with three quests; Broken Compass, Echo Crystal, and one relic for each class; class stories, a seventh chapter, and three relics from the story.
 - **Recently Fixed (Unreleased in `CHANGELOG.md`):** Reloading a run with relics preserves progress; multi-tab overwrite protection with takeover button.
 - **Next Up:**
   1. Playwright E2E tests in `e2e/`.

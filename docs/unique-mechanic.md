@@ -187,8 +187,6 @@ Unique Decision
 
 # Out of Scopes
 
-Opponent
-
 เอกลักษณ์ของเกม: Skill Tree
 
 ภาพและเสียง: ยังไม่มีเพลง, foil/holographic และเอฟเฟกต์ particle (PixiJS เป็น optional)
