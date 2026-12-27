@@ -19,6 +19,7 @@ Unfinished runs from 0.4.0-beta cannot be continued. Profiles, coins, relics, an
 - The first targets of rounds 3 and 6 are lower, because opponents can raise them.
 - New colors, buttons, and panels: magenta for main actions, gold for selection and results, and gold frames on dialogs.
 - A new main menu in a magical palace hall, with moving fog, light, sparks, and floating cards. The profile and its class are in one corner, and the settings in the other.
+- The Quests page shows the story as a timeline, with the current quest largest and a button to work on it. Wide screens show the chosen chapter beside the timeline. Completed quests take less space.
 - The Relics page marks relics that only work from the next run, because the run in progress started without them.
 
 ### Fixed

@@ -9,7 +9,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 
 import { RoyalButton } from '@/components/royal-button'
 import { PalaceBackdrop } from '@/components/scene/palace-backdrop'
@@ -20,6 +20,7 @@ import { getCompletedQuests, quests } from '@/content/quests'
 import { RELIC_SLOTS } from '@/content/relics'
 import { ClassPicker } from '@/features/main-menu/class-picker'
 import { GameLogo } from '@/features/main-menu/game-logo'
+import type { MenuState } from '@/features/main-menu/menu-state'
 import { ProfileBadge } from '@/features/main-menu/profile-badge'
 import { useMessages } from '@/i18n/use-messages'
 import { canContinueRun } from '@/lib/can-continue-run'
@@ -41,8 +42,10 @@ export function MainMenuPage() {
   const navigate = useNavigate()
   const game = useGameStore((state) => state.game)
   const startRun = useGameStore((state) => state.startRun)
-  const [choosing, setChoosing] = useState<'difficulty' | 'challenge' | null>(null)
-  const [openedAt, setOpenedAt] = useState(0)
+  const linkState = useLocation().state as MenuState | null
+  const [choosing, setChoosing] = useState(linkState?.choosing ?? null)
+  // A link from another page can open a list too, so the time starts with the page.
+  const [openedAt, setOpenedAt] = useState(() => performance.now())
 
   const records = useRecordsStore()
   const { completedChallenges } = records
@@ -54,7 +57,7 @@ export function MainMenuPage() {
   const profile = useProfilesStore(getActiveProfile)
 
   const canContinue = canContinueRun(game)
-  const openChoices = (choices: 'difficulty' | 'challenge', time: number) => {
+  const openChoices = (choices: MenuState['choosing'], time: number) => {
     setOpenedAt(time)
     setChoosing(choices)
   }

@@ -57,7 +57,8 @@ The creative direction is in `docs/THEME_CONCEPT.md`: a royal casino with arcane
 - **Gold:** Selection, results, progress, and prices (`gold`), and thin trim. Do not use it to fill buttons
 - **Violet:** Magic and evolution only (`arcane`)
 - **Panels:** `panel` for content, and `panel-royal`, with a double gold frame, for dialogs
-- **Scene:** `PalaceBackdrop` puts the palace hall behind a page. Its still picture must look complete alone, because the PixiJS effects do not run with reduced motion or without fast WebGL. Text over it needs a panel or dark shading
+- **Scene:** `PalaceBackdrop` puts the palace hall behind a page. Its still picture must look complete alone, because the PixiJS effects do not run with reduced motion or without fast WebGL. Text over it needs a panel or dark shading. Pages with a lot to read use `isQuiet`, which is darker and has no effects
+- **Stories:** `StoryJournal` shows a timeline. From 768px, the open entry is in a panel beside it. Below that, it opens under its title, and the current quest is always open. Do not nest anything else that opens and closes inside it
 - **Royal buttons:** `RoyalButton`, with a carved gold frame, for the few main actions of a page with a scene. Use one `primary` at most, and `Button` everywhere else
 - **Card face:** Ivory with a gold edge
 - **Special cards:** A magenta badge with an icon for each type. Cards at least 72px wide also show the name, and the accessible name always includes it. A Wild card shows all four suits instead of one

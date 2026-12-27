@@ -10,11 +10,13 @@ interface PageLayoutProps {
   title: string
   /** Buttons on the right of the header. They replace the visible title on narrow screens. */
   actions?: ReactNode
+  /** Short text on the right of the header, next to the title. */
+  status?: ReactNode
   className?: string
   children: ReactNode
 }
 
-export function PageLayout({ title, actions, className, children }: PageLayoutProps) {
+export function PageLayout({ title, actions, status, className, children }: PageLayoutProps) {
   const t = useMessages()
 
   return (
@@ -32,6 +34,7 @@ export function PageLayout({ title, actions, className, children }: PageLayoutPr
         </Button>
         <h1 className={cn('text-xl font-semibold', actions && 'max-sm:sr-only')}>{title}</h1>
         {actions && <div className="ml-auto flex gap-2">{actions}</div>}
+        {status && <div className="ml-auto">{status}</div>}
       </header>
       <main className="flex flex-1 flex-col gap-4 sm:gap-6">{children}</main>
     </div>

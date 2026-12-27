@@ -427,7 +427,10 @@ export const en = {
       'You wake in a quiet forest, with no memory of the life before this one. A slime in a tall hat is waiting for you with a deck of cards.',
     chapter: (number: number, name: string) => `${number}. ${name}`,
     locked: 'Locked',
-    read: 'Story',
+    current: 'Current quest',
+    goal: 'Goal',
+    reward: 'Reward',
+    goToChallenges: 'Go to challenges',
     completedChapter: (number: number, name: string) => `Chapter ${number} completed: ${name}.`,
     readInQuests: 'Read the story in Quests.',
     relic: (name: string) => `Relic: ${name}.`,
@@ -475,6 +478,7 @@ export const en = {
     description:
       'Each class is someone from the city. Play a class to hear what they saw. Challenges do not count.',
     completed: (className: string, scene: string) => `${className}: ${scene}.`,
+    scenes: (count: number, total: number) => `${count}/${total} scenes`,
     firstGoal: (goal: number, className: string) => `Win ${goal} rounds as ${className}.`,
     secondGoals: {
       wanderer: (goal: number) => `Win ${goal} full ${goal === 1 ? 'run' : 'runs'} as Wanderer.`,

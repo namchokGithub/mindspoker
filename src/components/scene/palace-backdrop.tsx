@@ -4,15 +4,21 @@ import { useEffect, useRef } from 'react'
 import { PalaceDrapes } from '@/components/scene/palace-drapes'
 import { PalaceHall } from '@/components/scene/palace-hall'
 
+interface PalaceBackdropProps {
+  /** Dark and without moving effects, for pages with a lot to read. */
+  isQuiet?: boolean
+}
+
 /** A palace hall behind the content of a page. The page must not have its own background. */
-export function PalaceBackdrop() {
+export function PalaceBackdrop({ isQuiet = false }: PalaceBackdropProps) {
   const isStill = useReducedMotionConfig() === true
 
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
       <PalaceHall />
-      {!isStill && <PalaceEffects />}
+      {!isStill && !isQuiet && <PalaceEffects />}
       <PalaceDrapes />
+      {isQuiet && <div className="absolute inset-0 bg-background/80" />}
     </div>
   )
 }

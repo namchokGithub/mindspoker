@@ -85,7 +85,7 @@ src/
     main-menu/      #   Menu, logo with magic ring, profile badge, class picker
     gameplay/       #   Poker table, play area, shop, rewards, contracts, sacrifice, dialogs
     profiles/       #   Profile management (up to 5) and first-visit welcome screen
-    quests/         #   Quests, progress bars, 7-chapter story viewer
+    quests/         #   Story timeline, class stories, side quests
     relics/         #   Relic shop & 3-slot loadout
     settings/       #   Language, audio, reduced motion, version info
   persistence/      # Dexie DB, Zod-validated save/load modules, multi-tab claim logic
