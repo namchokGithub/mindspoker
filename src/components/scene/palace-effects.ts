@@ -9,6 +9,7 @@ import {
   loop,
   paintDot,
   paintFog,
+  paintRay,
   paintSpot,
   TURN,
   wave,
@@ -238,27 +239,7 @@ const painters = {
     context.fill()
     return context
   },
-  ray() {
-    const context = createContext(128, 256)
-    const across = context.createLinearGradient(0, 0, 128, 0)
-    across.addColorStop(0, 'rgb(255 255 255 / 0)')
-    across.addColorStop(0.5, 'white')
-    across.addColorStop(1, 'rgb(255 255 255 / 0)')
-    context.fillStyle = across
-    context.beginPath()
-    context.moveTo(52, 0)
-    context.lineTo(76, 0)
-    context.lineTo(128, 256)
-    context.lineTo(0, 256)
-    context.fill()
-    const down = context.createLinearGradient(0, 0, 0, 256)
-    down.addColorStop(0, 'white')
-    down.addColorStop(1, 'rgb(255 255 255 / 0)')
-    context.globalCompositeOperation = 'destination-in'
-    context.fillStyle = down
-    context.fillRect(0, 0, 128, 256)
-    return context
-  },
+  ray: paintRay,
   arc() {
     const context = createContext(512, 512)
     const gradient = context.createConicGradient(0, 256, 256)

@@ -11,10 +11,14 @@ import {
   TURN,
   wave,
 } from '@/components/scene/effects-scene'
+import { createMagicCircle, paintStarSeal, paintSuitBand } from '@/components/scene/magic-circle'
+import { createTableEnergy } from '@/components/scene/table-energy'
 import type { TableBurst } from '@/components/scene/table-effects-layer'
 
 const MIST_COUNT = 4
-const EMBER_COUNT = 16
+const DUST_COUNT = 44
+/** The parts of both trails of light on the edge. */
+const ENERGY_COUNT = 56
 /** The pools hold one large burst and the small ones just before it. Newer bursts take the oldest. */
 const SPARK_COUNT = 64
 const RING_COUNT = 4
@@ -106,15 +110,22 @@ function paintStreak(): CanvasRenderingContext2D {
   return context
 }
 
+export interface TableEffects {
+  burst(size: TableBurst['size']): void
+  /** Sends light around the edge of the table. */
+  flow(): void
+  /** Shows a magic circle under the cards. Null lets it fade. */
+  awaken(cards: HTMLElement | null): void
+  destroy(): void
+}
+
 /**
- * Draws faint mist, slow embers, and bursts of sparks on a transparent canvas inside the container.
- * Everything stays inside the ellipse that fits the container, which is inside the shape of the table. A
- * table in the middle of a narrow screen can be wider than the screen. Then sparks and embers use
- * the part that shows.
+ * Draws faint mist, golden dust, a magic circle, light on the edge, and bursts of sparks on a
+ * transparent canvas inside the container, which has the shape of the table and cuts off the rest. A
+ * table in the middle of a narrow screen can be wider than the screen. Then sparks and dust use the
+ * part that shows.
  */
-export async function createTableEffects(
-  container: HTMLElement,
-): Promise<{ burst(size: TableBurst['size']): void; destroy(): void }> {
+export async function createTableEffects(container: HTMLElement): Promise<TableEffects> {
   const { stage, addTexture, start } = await createEffectsScene(container)
   const dot = addTexture(paintDot())
   const fog = addTexture(paintFog())
@@ -145,7 +156,18 @@ export async function createTableEffects(
     }))
 
   const mist = addMotes(MIST_COUNT, 'arcane', fog)
-  const embers = addMotes(EMBER_COUNT, 'gold')
+  const [glow, band, seal] = [
+    addSprites(1)[0],
+    addSprites(1, addTexture(paintSuitBand()))[0],
+    addSprites(1, addTexture(paintStarSeal()))[0],
+  ]
+  for (const sprite of [glow, band]) sprite.tint = tints.get('arcane')!
+  seal.tint = tints.get('gold')!
+  const magicCircle = createMagicCircle(stage, { glow, band, seal })
+  const dust = [...addMotes(DUST_COUNT / 2, 'gold'), ...addMotes(DUST_COUNT / 2, 'gold-light')]
+  const energySprites = addSprites(ENERGY_COUNT)
+  for (const sprite of energySprites) sprite.tint = tints.get('gold-light')!
+  const energy = createTableEnergy(energySprites)
   const rings = addPool(RING_COUNT, ring)
   const sparks = addPool(SPARK_COUNT, streak)
   let nextRing = 0
@@ -168,16 +190,18 @@ export async function createTableEffects(
       sprite.setSize(halfWidth * 1.1, halfHeight * 1.3)
       sprite.alpha = 0.055 * (0.5 + 0.5 * wave(time * 0.05 + c))
     })
-    embers.forEach(({ sprite, a, b, c }, index) => {
-      // Text is in the middle of the table, so the embers rise beside it.
-      const side = index % 2 ? 1 : -1
-      const x = side * (0.6 + a * 0.32) + Math.sin(time * 0.4 + b * TURN) * 0.02
-      const part = loop(b + time * (0.025 + c * 0.025))
-      const y = Math.sqrt(1 - x * x) * 0.9 * (1 - part * 2)
-      sprite.position.set(halfWidth + x * halfVisible, halfHeight * (1 + y))
-      sprite.setSize(4 + c * 5)
-      sprite.alpha = 0.85 * fade(part) * (0.5 + 0.5 * wave(time * 0.4 + a))
+    dust.forEach(({ sprite, a, b, c }) => {
+      // Drifts up and to one side, and comes back at the other end of the table.
+      const x = loop(a + time * (c - 0.5) * 0.014) * 2 - 1 + Math.sin(time * 0.25 + b * TURN) * 0.03
+      const part = loop(b + time * (0.008 + c * 0.012))
+      sprite.position.set(halfWidth + x * halfVisible, halfHeight * 2 * (1 - part))
+      sprite.setSize(3 + a * b * 9)
+      // Fainter in the middle, where the text is.
+      const clearance = 0.35 + 0.65 * Math.min(Math.abs(x) * 1.6, 1)
+      sprite.alpha = 0.9 * clearance * fade(part) * (0.3 + 0.7 * wave(time * (0.1 + c * 0.15) + a))
     })
+    magicCircle.draw(time)
+    energy.draw(time)
     for (const { sprite, style, bornAt } of rings) {
       const part = (time - bornAt) / style.duration
       sprite.visible = part < 1
@@ -208,6 +232,8 @@ export async function createTableEffects(
     resize(width, height) {
       halfWidth = width / 2
       halfHeight = height / 2
+      energy.resize(container, width, height)
+      magicCircle.place(container)
     },
     draw,
     isLively: () => time < livelyUntil,
@@ -219,7 +245,20 @@ export async function createTableEffects(
     particle.bornAt = time
   }
 
+  const stayLively = (duration: number) => {
+    livelyUntil = Math.max(livelyUntil, time + duration)
+  }
+
   return {
+    flow() {
+      if (document.hidden) return
+      energy.start(time)
+      stayLively(energy.duration)
+    },
+    awaken(cards) {
+      magicCircle.awaken(container, cards, time)
+      stayLively(magicCircle.duration)
+    },
     burst(size) {
       // Time stands still on a hidden page, so its bursts would all play when it comes back.
       if (document.hidden) return
@@ -235,7 +274,7 @@ export async function createTableEffects(
         spark.angle = side + (Math.random() * 2 - 1) * SPARK_SPREAD
         spark.speed = Math.random()
       }
-      livelyUntil = Math.max(livelyUntil, time + style.duration)
+      stayLively(style.duration)
     },
     destroy,
   }

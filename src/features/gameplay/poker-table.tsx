@@ -1,10 +1,9 @@
 import type { ReactNode } from 'react'
 
-import { TableEffects, type TableBurst } from '@/components/scene/table-effects-layer'
+import { TableEffects, type TableEffectsProps } from '@/components/scene/table-effects-layer'
 import { cn } from '@/lib/utils'
 
-interface PokerTableProps {
-  burst: TableBurst | null
+interface PokerTableProps extends TableEffectsProps {
   children: ReactNode
 }
 
@@ -13,7 +12,7 @@ interface PokerTableProps {
  * of the player: the far end is round, and the near edge is straight. The shapes are in `.table-top`
  * in `src/index.css`.
  */
-export function PokerTable({ burst, children }: PokerTableProps) {
+export function PokerTable({ children, ...effects }: PokerTableProps) {
   return (
     <div className="@container-size relative flex size-full items-center overflow-hidden">
       <div className="table-top absolute top-1/2 left-1/2 -translate-1/2">
@@ -26,7 +25,7 @@ export function PokerTable({ burst, children }: PokerTableProps) {
           <ChipPile className="right-[calc(var(--unit)*9)] -scale-x-100" />
         </div>
         <div className="table-oval overflow-hidden [--inset:6]">
-          <TableEffects burst={burst} />
+          <TableEffects {...effects} />
         </div>
       </div>
       {/* In the near corners of the half table, which the score leaves empty. */}

@@ -68,6 +68,29 @@ export function paintFog(): CanvasRenderingContext2D {
   return context
 }
 
+/** A beam that gets wider and fainter from its top to its bottom. */
+export function paintRay(): CanvasRenderingContext2D {
+  const context = createContext(128, 256)
+  const across = context.createLinearGradient(0, 0, 128, 0)
+  across.addColorStop(0, 'rgb(255 255 255 / 0)')
+  across.addColorStop(0.5, 'white')
+  across.addColorStop(1, 'rgb(255 255 255 / 0)')
+  context.fillStyle = across
+  context.beginPath()
+  context.moveTo(52, 0)
+  context.lineTo(76, 0)
+  context.lineTo(128, 256)
+  context.lineTo(0, 256)
+  context.fill()
+  const down = context.createLinearGradient(0, 0, 0, 256)
+  down.addColorStop(0, 'white')
+  down.addColorStop(1, 'rgb(255 255 255 / 0)')
+  context.globalCompositeOperation = 'destination-in'
+  context.fillStyle = down
+  context.fillRect(0, 0, 128, 256)
+  return context
+}
+
 interface SceneContent {
   /** Runs before the next draw when the container has a new size. */
   resize(width: number, height: number): void
@@ -87,9 +110,13 @@ interface EffectsScene {
 
 /**
  * Prepares a transparent canvas for moving effects inside the container. Fails when the browser
- * cannot do this quickly, so the page keeps its still picture.
+ * cannot do this quickly, so the page keeps its still picture. The resolution is in canvas pixels for
+ * each CSS pixel.
  */
-export async function createEffectsScene(container: HTMLElement): Promise<EffectsScene> {
+export async function createEffectsScene(
+  container: HTMLElement,
+  resolution = Math.min(window.devicePixelRatio, MAX_RESOLUTION),
+): Promise<EffectsScene> {
   // Drawing WebGL without a graphics card would slow down the whole game.
   if (!isWebGLSupported(true)) throw new Error('Fast WebGL is not available')
 
@@ -97,7 +124,7 @@ export async function createEffectsScene(container: HTMLElement): Promise<Effect
   await renderer.init({
     width: container.clientWidth,
     height: container.clientHeight,
-    resolution: Math.min(window.devicePixelRatio, MAX_RESOLUTION),
+    resolution,
     autoDensity: true,
     backgroundAlpha: 0,
     powerPreference: 'low-power',

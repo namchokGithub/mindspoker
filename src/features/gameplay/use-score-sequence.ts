@@ -42,8 +42,8 @@ export function useScoreSequence(batch: EventBatch | null, isInstant: boolean) {
     !played || index === Infinity
       ? null
       : step
-        ? { id: `${batchId}-${index}`, size: 'small' }
-        : { id: `${batchId}-final`, size: 'large' }
+        ? { id: `${batchId}-${index}`, size: 'small', isFirst: index === 0 }
+        : { id: `${batchId}-final`, size: 'large', isFirst: false }
 
   return {
     played,

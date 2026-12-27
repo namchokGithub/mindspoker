@@ -1,5 +1,5 @@
 import { motion } from 'motion/react'
-import type { ReactNode } from 'react'
+import { useRef, type ReactNode, type RefObject } from 'react'
 
 import { CardFace } from '@/components/cards/card-face'
 import { getCardEffectName, getCardName } from '@/components/cards/card-name'
@@ -159,6 +159,10 @@ export function PlayArea(props: PlayAreaProps) {
   const t = useMessages()
   const { game, preview, lastPlayed, lastSacrifice, step, burst, onSkip } = props
   const shown = preview ?? lastPlayed
+  const cardsRef = useRef<HTMLUListElement>(null)
+  // A high card is what is left when the cards make nothing. After the scoring, the magic is used up.
+  const handType = (preview || step) && shown?.result.handType
+  const awakenedBy = handType && handType !== 'highCard' ? handType : null
   const { label, score, contributions = [] } = getTableText(props, t)
   const activeCardId =
     step?.type === 'card' || step?.type === 'retrigger'
@@ -169,9 +173,10 @@ export function PlayArea(props: PlayAreaProps) {
 
   return (
     <section aria-label={t.table.label} aria-live={step ? 'off' : 'polite'} className="h-full">
-      <PokerTable burst={burst}>
+      <PokerTable burst={burst} awakenedBy={awakenedBy} cardsRef={cardsRef}>
         <div className="table-rows">
           <TableCards
+            listRef={cardsRef}
             label={preview ? t.table.selectedCards : t.table.playedCards}
             cards={((shown ?? lastSacrifice)?.cardIds ?? []).map((cardId) =>
               game.deck.find(({ id }) => id === cardId)!,
@@ -212,6 +217,7 @@ export function PlayArea(props: PlayAreaProps) {
 }
 
 interface TableCardsProps {
+  listRef: RefObject<HTMLUListElement | null>
   label: string
   cards: Card[]
   /** Empty slots show how many cards can be selected. */
@@ -224,6 +230,7 @@ interface TableCardsProps {
 }
 
 function TableCards({
+  listRef,
   label,
   cards,
   slotCount,
@@ -234,7 +241,7 @@ function TableCards({
   const t = useMessages()
   return (
     // Not announced, because the hand buttons and the score already are.
-    <ul aria-label={label} aria-live="off" className="flex gap-[min(1.6cqw,0.75rem)]">
+    <ul ref={listRef} aria-label={label} aria-live="off" className="flex gap-[min(1.6cqw,0.75rem)]">
       {cards.map((card) => (
         <li
           key={card.id}

@@ -86,7 +86,7 @@ export function GameplayPage() {
 
   return (
     <>
-      <PalaceBackdrop isQuiet />
+      <PalaceBackdrop isQuiet hasWindowLight />
       {game && <Game key={game.runId} game={game} />}
     </>
   )
