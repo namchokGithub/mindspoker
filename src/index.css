@@ -14,6 +14,9 @@
 @custom-variant wide (@media (min-width: 64rem) and (min-height: 560px));
 @custom-variant phone-landscape (@media (orientation: landscape) and (max-height: 559px));
 
+/* The table zone has room for the long shape of the table. */
+@custom-variant long-table (@container (min-aspect-ratio: 7/4));
+
 @theme inline {
   /* Cinzel has no Thai letters, so the browser takes Thai headings from Chakra Petch. */
   --font-heading: 'Cinzel Variable', 'Chakra Petch', ui-serif, Georgia, serif;
@@ -221,7 +224,11 @@
   }
   /* The rows on the felt. Their container is the table zone, so they also depend on the viewport. */
   .table-rows {
-    --table-card: clamp(2.5rem, min(15cqw, 24cqh), 6rem);
+    --table-card: clamp(2.5rem, min(15cqw, 19cqh), 6rem);
+
+    @variant long-table {
+      --table-card: clamp(2.5rem, min(15cqw, 24cqh), 6rem);
+    }
 
     display: grid;
     width: 100%;

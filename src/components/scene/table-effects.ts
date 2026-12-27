@@ -108,7 +108,7 @@ function paintStreak(): CanvasRenderingContext2D {
 
 /**
  * Draws faint mist, slow embers, and bursts of sparks on a transparent canvas inside the container.
- * Everything stays inside the ellipse that fits the container, which is the shape of the table. A
+ * Everything stays inside the ellipse that fits the container, which is inside the shape of the table. A
  * table in the middle of a narrow screen can be wider than the screen. Then sparks and embers use
  * the part that shows.
  */
