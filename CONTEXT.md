@@ -86,7 +86,7 @@ src/
     gameplay/       #   Poker table, play area, shop, rewards, contracts, sacrifice, dialogs
     profiles/       #   Profile management (up to 5) and first-visit welcome screen
     quests/         #   Story timeline, class stories, side quests
-    relics/         #   Relic shop & 3-slot loadout
+    relics/         #   Loadout with 3 slots, collection with filters
     settings/       #   Language, audio, reduced motion, version info
   persistence/      # Dexie DB, Zod-validated save/load modules, multi-tab claim logic
   stores/           # Shared Zustand stores (game, profiles, records, settings, tab, next-run-config)

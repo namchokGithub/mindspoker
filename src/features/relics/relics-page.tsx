@@ -1,22 +1,23 @@
-import { CircleCheck, Coins } from 'lucide-react'
-import { useRef } from 'react'
+import { Coins } from 'lucide-react'
+import { useRef, useState } from 'react'
 import { Link } from 'react-router'
 
 import { PageLayout } from '@/app/page-layout'
+import { PalaceBackdrop } from '@/components/scene/palace-backdrop'
 import { Button } from '@/components/ui/button'
-import { chapters, isClassUnlocked } from '@/content/quests'
 import {
-  getRelics,
-  isStoryRelic,
-  RELIC_SLOTS,
-  relicIds,
-  relics,
-  worksWithClass,
-  type RelicId,
-} from '@/content/relics'
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { classIds, type ClassId } from '@/content/classes'
+import { getRelics, RELIC_SLOTS, relicIds, worksWithClass, type RelicId } from '@/content/relics'
+import { Loadout } from '@/features/relics/loadout'
+import { RelicCard } from '@/features/relics/relic-card'
 import { useMessages } from '@/i18n/use-messages'
 import { canContinueRun } from '@/lib/can-continue-run'
-import { cn } from '@/lib/utils'
 import { useGameStore } from '@/stores/game-store'
 import {
   getActiveProfile,
@@ -30,131 +31,141 @@ import { useRecordsStore } from '@/stores/records-store'
 /** Long enough to ignore the second tap of a double tap. */
 const DOUBLE_TAP_MS = 400
 
+const statusFilters = ['all', 'owned', 'missing'] as const
+type StatusFilter = (typeof statusFilters)[number]
+
 export function RelicsPage() {
   const t = useMessages()
   const records = useRecordsStore()
   const profile = useProfilesStore(getActiveProfile)
   const game = useGameStore((state) => state.game)
   const { buyRelic, toggleRelic } = useProfilesStore()
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all')
+  // Null until the player chooses, which shows the class of the profile.
+  const [chosenClass, setChosenClass] = useState<ClassId | 'all' | null>(null)
   const changedAt = useRef(-Infinity)
+  const loadoutRef = useRef<HTMLHeadingElement>(null)
+  const collectionRef = useRef<HTMLHeadingElement>(null)
   if (!profile) return null
 
-  const { classId: activeClassId } = profile
-  const ownedRelicIds = getOwnedRelicIds(profile, records)
+  const classFilter = chosenClass ?? profile.classId
+  const ownedIds = getOwnedRelicIds(profile, records)
   const usedIds = getUsedRelicIds(profile)
   const balance = getBalance(profile, records)
-  // Null without a run in progress. A run keeps the relics it started with.
-  const runRelicIds = canContinueRun(game) ? getRelics(game.config) : null
-  const isFull = usedIds.length >= RELIC_SLOTS
+  const shownIds = relicIds.filter(
+    (id) =>
+      (classFilter === 'all' || worksWithClass(id, classFilter)) &&
+      (statusFilter === 'all' || ownedIds.includes(id) === (statusFilter === 'owned')),
+  )
 
-  // The same button buys and then removes, so a double tap must only buy.
-  const change = (id: RelicId, time: number) => {
+  // A change moves or replaces the buttons, so a double tap must only change one relic.
+  const change = (action: () => void, time: number) => {
     if (time - changedAt.current < DOUBLE_TAP_MS) return
     changedAt.current = time
-    if (ownedRelicIds.includes(id)) toggleRelic(id)
-    else buyRelic(id)
+    action()
   }
-
-  const renderRelic = (id: RelicId) => {
-    const { price, classId } = relics[id]
-    const name = t.relicNames[id]
-    const isOwned = ownedRelicIds.includes(id)
-    const isUsed = usedIds.includes(id)
-    const missing = isOwned ? 0 : price - balance
-    const isLocked = classId !== undefined && !isClassUnlocked(classId, records)
-    const isOtherClass = !worksWithClass(id, activeClassId)
-    const isMissingStory = isStoryRelic(id) && !isOwned
-    const chapterNumber = chapters.findIndex(({ relicId }) => relicId === id) + 1
-    const isDisabled =
-      isLocked || isMissingStory || missing > 0 || (isOwned && !isUsed && (isFull || isOtherClass))
-    const getLabel = () => {
-      if (isUsed) return t.relics.remove
-      if (classId && isLocked) return t.relics.unlockFirst(t.classNames[classId])
-      if (isMissingStory) return t.relics.completeChapter(chapterNumber)
-      if (missing > 0) return t.relics.needCoins(missing)
-      if (!isOwned) return t.relics.buy(price)
-      if (classId && isOtherClass) return t.relics.onlyFor(t.classNames[classId])
-      return isFull ? t.relics.slotsFull : t.relics.use
-    }
-    const label = getLabel()
-    return (
-      <li
-        key={id}
-        className={cn(
-          'flex flex-col justify-between gap-3 rounded-lg panel p-4',
-          isUsed && 'border-gold ring-1 ring-gold',
-        )}
-      >
-        <div>
-          <div className="flex items-start justify-between gap-3">
-            <h3 className="font-sans font-semibold">{name}</h3>
-            <p className="flex shrink-0 items-center gap-1 text-sm font-medium text-gold tabular-nums">
-              {isUsed && <CircleCheck aria-hidden className="size-4" />}
-              {isUsed
-                ? runRelicIds && !runRelicIds.includes(id)
-                  ? t.relics.fromNextRun
-                  : t.relics.inUse
-                : isOwned
-                  ? t.relics.owned
-                  : !isMissingStory && t.quests.coins(price)}
-            </p>
-          </div>
-          {classId && <p className="text-xs font-medium text-gold">{t.classNames[classId]}</p>}
-          <p className="text-sm text-muted-foreground">{t.relicDescriptions[id]}</p>
-        </div>
-        <Button
-          variant={isUsed ? 'outline' : 'secondary'}
-          className="h-11"
-          aria-label={`${name}: ${label}`}
-          disabled={isDisabled}
-          onClick={(event) => change(id, event.timeStamp)}
-        >
-          {label}
-        </Button>
-      </li>
-    )
-  }
+  // The pressed button goes away, so the keyboard focus moves to the heading above it.
+  const remove = (id: RelicId, time: number) =>
+    change(() => {
+      toggleRelic(id)
+      loadoutRef.current?.focus({ preventScroll: true })
+    }, time)
+  const choose = (id: RelicId, time: number) =>
+    change(() => {
+      if (ownedIds.includes(id)) toggleRelic(id)
+      else buyRelic(id)
+      collectionRef.current?.focus({ preventScroll: true })
+    }, time)
 
   return (
-    <PageLayout title={t.relics.title} className="max-w-2xl">
-      <div className="flex flex-col gap-1">
-        <p aria-live="polite" className="flex flex-wrap justify-between gap-x-4 font-semibold">
-          <span>{t.relics.used(usedIds.length, RELIC_SLOTS)}</span>
-          <span className="flex items-center gap-1.5 text-gold tabular-nums">
-            <Coins aria-hidden className="size-4" />
-            {t.quests.coins(balance)}
-          </span>
-        </p>
-        <p className="text-sm text-muted-foreground">{t.relics.description}</p>
-        <Link
-          to="/quests"
-          className="flex min-h-11 items-center self-start rounded-lg text-sm text-gold underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring"
+    <PageLayout
+      title={t.relics.title}
+      status={
+        <p
+          aria-live="polite"
+          className="flex items-center gap-1.5 font-semibold text-gold tabular-nums"
         >
-          {t.relics.earnCoins}
-        </Link>
-      </div>
-      {[
-        {
-          title: t.relics.general,
-          ids: relicIds.filter((id) => !relics[id].classId && !isStoryRelic(id)),
-        },
-        {
-          title: t.relics.classOnly,
-          description: t.relics.classOnlyDescription,
-          ids: relicIds.filter((id) => relics[id].classId),
-        },
-        {
-          title: t.relics.fromStory,
-          description: t.relics.fromStoryDescription,
-          ids: relicIds.filter(isStoryRelic),
-        },
-      ].map(({ title, description, ids }) => (
-        <section key={title} aria-label={title} className="flex flex-col gap-2">
-          <h2 className="text-lg font-semibold">{title}</h2>
-          {description && <p className="text-sm text-muted-foreground">{description}</p>}
-          <ul className="grid gap-2 sm:grid-cols-2">{ids.map(renderRelic)}</ul>
-        </section>
-      ))}
+          <Coins aria-hidden className="size-4" />
+          {t.quests.coins(balance)}
+        </p>
+      }
+    >
+      <PalaceBackdrop isQuiet />
+      <Loadout
+        headingRef={loadoutRef}
+        usedIds={usedIds}
+        runRelicIds={canContinueRun(game) ? getRelics(game.config) : null}
+        onRemove={remove}
+      />
+      <section aria-labelledby="collection-heading" className="flex flex-col gap-3 border-t pt-4">
+        <div className="flex flex-wrap items-center justify-between gap-x-4">
+          <h2
+            ref={collectionRef}
+            id="collection-heading"
+            tabIndex={-1}
+            className="text-lg font-semibold outline-none"
+          >
+            {t.relics.collection}
+          </h2>
+          <Link
+            to="/quests"
+            className="flex min-h-11 items-center rounded-lg text-sm text-gold underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring"
+          >
+            {t.relics.earnCoins}
+          </Link>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div role="group" aria-label={t.relics.statusFilter} className="flex gap-1">
+            {statusFilters.map((filter) => (
+              <Button
+                key={filter}
+                variant="ghost"
+                aria-pressed={filter === statusFilter}
+                className="h-11 px-4 aria-pressed:border-gold aria-pressed:bg-accent aria-pressed:text-gold"
+                onClick={() => setStatusFilter(filter)}
+              >
+                {t.relics.filters[filter]}
+              </Button>
+            ))}
+          </div>
+          <Select
+            value={classFilter}
+            onValueChange={(value) => setChosenClass(value as ClassId | 'all')}
+          >
+            <SelectTrigger aria-label={t.relics.classFilter} className="max-sm:w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent className="max-h-80">
+              {classIds.map((id) => (
+                <SelectItem key={id} value={id}>
+                  {id === profile.classId ? t.relics.yourClass(t.classNames[id]) : t.classNames[id]}
+                </SelectItem>
+              ))}
+              <SelectItem value="all">{t.relics.everyClass}</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        {shownIds.length > 0 ? (
+          <ul className="grid gap-2 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3">
+            {shownIds.map((id) => (
+              <RelicCard
+                key={id}
+                id={id}
+                isOwned={ownedIds.includes(id)}
+                isUsed={usedIds.includes(id)}
+                isFull={usedIds.length >= RELIC_SLOTS}
+                balance={balance}
+                activeClassId={profile.classId}
+                onChoose={choose}
+              />
+            ))}
+          </ul>
+        ) : (
+          <p className="rounded-lg panel p-4 text-center text-muted-foreground">
+            {t.relics.noneFound}
+          </p>
+        )}
+      </section>
     </PageLayout>
   )
 }

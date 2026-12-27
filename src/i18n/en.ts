@@ -535,27 +535,30 @@ export const en = {
 
   relics: {
     title: 'Relics',
-    used: (count: number, slots: number) => `Relics in use: ${count}/${slots}`,
     description:
       'Relics work in every new run except challenges. They do not change a run in progress.',
     earnCoins: 'Earn coins with quests',
     buy: (price: number) => `Buy for ${price} coins`,
-    needCoins: (count: number) => `Need ${count} more ${count === 1 ? 'coin' : 'coins'}`,
     owned: 'Owned',
     inUse: 'In use',
     fromNextRun: 'From next run',
     use: 'Use',
     remove: 'Stop using',
     slotsFull: 'All slots are full',
-    general: 'For every class',
-    classOnly: 'For one class',
-    classOnlyDescription:
-      'Each works only with its own class. Switch the class when you start a new run.',
     onlyFor: (className: string) => `Only works with ${className}`,
     unlockFirst: (className: string) => `Unlock ${className} first`,
     fromStory: 'From the story',
-    fromStoryDescription: 'Cannot be bought. Each comes from a chapter of the story.',
     completeChapter: (chapter: number) => `Complete chapter ${chapter} first`,
+    loadout: 'Relics in use',
+    emptySlot: 'Empty slot',
+    collection: 'Relic collection',
+    statusFilter: 'Show relics',
+    filters: { all: 'All', owned: 'Owned', missing: 'Not owned' },
+    classFilter: 'Class',
+    yourClass: (className: string) => `${className} (your class)`,
+    everyClass: 'All classes',
+    noneFound: 'No relics here.',
+    needCoins: (price: number, missing: number) => `${price} coins, need ${missing} more`,
   },
 
   relicNames: {
