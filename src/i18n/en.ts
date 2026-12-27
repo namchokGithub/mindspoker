@@ -75,10 +75,7 @@ export const en = {
     save: 'Save',
     nameRule: (maximum: number) => `Use 1 to ${maximum} characters.`,
     nameTaken: 'Another profile has this name.',
-    className: (name: string) => `Class: ${name}`,
-    noRecords: 'No records yet',
     runInProgress: (round: number) => `Run in progress: round ${round}`,
-    challenges: (count: number, total: number) => `Challenges completed: ${count}/${total}`,
   },
 
   settings: {

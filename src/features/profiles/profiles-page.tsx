@@ -1,7 +1,9 @@
-import { CircleCheck, Pencil, Trash2 } from 'lucide-react'
+import { CircleCheck, Gem, Pencil, ScrollText, Trash2, Trophy } from 'lucide-react'
 import { useRef, useState } from 'react'
 
 import { PageLayout } from '@/app/page-layout'
+import { ClassMedallion } from '@/components/class-medallion'
+import { PalaceBackdrop } from '@/components/scene/palace-backdrop'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -13,33 +15,40 @@ import {
 } from '@/components/ui/dialog'
 import { challengeIds } from '@/content/challenges'
 import { getCompletedQuests, quests } from '@/content/quests'
+import { RELIC_SLOTS } from '@/content/relics'
 import { ProfileNameForm } from '@/features/profiles/profile-name-form'
 import { useMessages } from '@/i18n/use-messages'
 import { canContinueRun } from '@/lib/can-continue-run'
 import { formatBestRounds } from '@/lib/format-best-rounds'
+import { cn } from '@/lib/utils'
 import { useGameStore } from '@/stores/game-store'
 import {
+  getUsedRelicIds,
   MAX_PROFILES,
   useProfilesStore,
   type Profile,
   type ProfileData,
 } from '@/stores/profiles-store'
-import { useRecordsStore } from '@/stores/records-store'
+import { emptyRecords, useRecordsStore } from '@/stores/records-store'
 
 /** Long enough to ignore the second tap of a double tap. */
 const DOUBLE_TAP_MS = 400
 
 export function ProfilesPage() {
   const t = useMessages()
-  const { profiles, activeId, parked, create } = useProfilesStore()
+  const { profiles, activeId, parked, create, select } = useProfilesStore()
   const game = useGameStore((state) => state.game)
   const actions = useGameStore((state) => state.actions)
   const records = useRecordsStore()
   const headingRef = useRef<HTMLHeadingElement>(null)
 
+  // The pressed button is gone after a change, so the focus needs a new place.
+  const focusHeading = () => headingRef.current?.focus({ preventScroll: true })
+
   return (
-    <PageLayout title={t.profiles.title} className="max-w-md">
-      <section aria-labelledby="profile-list" className="flex flex-col gap-2">
+    <PageLayout title={t.profiles.title}>
+      <PalaceBackdrop isQuiet />
+      <section aria-labelledby="profile-list" className="flex flex-col gap-3">
         <h2
           id="profile-list"
           ref={headingRef}
@@ -48,7 +57,7 @@ export function ProfilesPage() {
         >
           {t.profiles.count(profiles.length, MAX_PROFILES)}
         </h2>
-        <ul className="flex flex-col gap-2">
+        <ul className="grid gap-2 sm:gap-3 md:grid-cols-2">
           {profiles.map((profile) => (
             <ProfileItem
               key={profile.id}
@@ -59,25 +68,29 @@ export function ProfilesPage() {
                   ? { run: game && { game, actions }, records }
                   : parked[profile.id]
               }
-              // The button that opened the dialog is gone, so the focus needs a new place.
-              onRemoved={() => requestAnimationFrame(() => headingRef.current?.focus())}
+              onSelect={() => {
+                select(profile.id)
+                focusHeading()
+              }}
+              // Waits for the dialog to close, because it moves the focus too.
+              onRemoved={() => requestAnimationFrame(focusHeading)}
             />
           ))}
+          {profiles.length < MAX_PROFILES && (
+            <li className="rounded-lg panel border-dashed border-input p-4">
+              <ProfileNameForm
+                label={t.profiles.newProfile}
+                submitLabel={t.profiles.create}
+                others={profiles}
+                onSubmit={create}
+              />
+            </li>
+          )}
         </ul>
+        {profiles.length >= MAX_PROFILES && (
+          <p className="text-center text-sm text-muted-foreground">{t.profiles.full}</p>
+        )}
       </section>
-
-      {profiles.length < MAX_PROFILES ? (
-        <section className="rounded-lg panel p-4">
-          <ProfileNameForm
-            label={t.profiles.newProfile}
-            submitLabel={t.profiles.create}
-            others={profiles}
-            onSubmit={create}
-          />
-        </section>
-      ) : (
-        <p className="text-center text-sm text-muted-foreground">{t.profiles.full}</p>
-      )}
     </PageLayout>
   )
 }
@@ -87,46 +100,88 @@ interface ProfileItemProps {
   isActive: boolean
   /** Missing when the profile has not been played yet. */
   data: ProfileData | undefined
+  onSelect: () => void
   onRemoved: () => void
 }
 
-function ProfileItem({ profile, isActive, data, onRemoved }: ProfileItemProps) {
+function ProfileItem({ profile, isActive, data, onSelect, onRemoved }: ProfileItemProps) {
   const t = useMessages()
-  const select = useProfilesStore((state) => state.select)
   const game = data?.run?.game ?? null
-  const completedCount = data?.records.completedChallenges.length ?? 0
-  const questCount = data ? getCompletedQuests(data.records).length : 0
-  const details = [
-    t.profiles.className(t.classNames[profile.classId]),
+  const records = data?.records ?? emptyRecords
+  const notes = [
     canContinueRun(game) && t.profiles.runInProgress(game.round),
-    data && formatBestRounds(data.records.bestRounds, t),
-    completedCount > 0 && t.profiles.challenges(completedCount, challengeIds.length),
-    questCount > 0 && t.quests.completed(questCount, quests.length),
-  ].filter((detail) => typeof detail === 'string')
+    formatBestRounds(records.bestRounds, t),
+  ].filter((note) => typeof note === 'string')
+  // The same three as on the main menu.
+  const stats = [
+    {
+      Icon: Trophy,
+      label: t.menu.challenges,
+      count: records.completedChallenges.length,
+      total: challengeIds.length,
+    },
+    {
+      Icon: ScrollText,
+      label: t.menu.quests,
+      count: getCompletedQuests(records).length,
+      total: quests.length,
+    },
+    {
+      Icon: Gem,
+      label: t.menu.relics,
+      count: getUsedRelicIds(profile).length,
+      total: RELIC_SLOTS,
+    },
+  ]
 
   return (
-    <li className="flex flex-col gap-2 rounded-lg panel p-4">
-      <div className="flex items-start justify-between gap-2">
-        <h3 className="min-w-0 font-semibold wrap-anywhere">{profile.name}</h3>
-        {isActive && (
-          <p className="flex shrink-0 items-center gap-1 text-sm font-medium text-gold">
+    <li
+      className={cn(
+        'flex flex-col gap-3 rounded-lg panel p-4',
+        isActive && 'border-gold ring-1 ring-gold',
+      )}
+    >
+      <div className="flex items-center gap-3">
+        <ClassMedallion classId={profile.classId} />
+        <div className="min-w-0">
+          <h3 className="font-sans text-lg leading-tight font-semibold wrap-anywhere">
+            {profile.name}
+          </h3>
+          <p className="text-sm text-gold">{t.classNames[profile.classId]}</p>
+        </div>
+      </div>
+      <dl className="grid grid-cols-3 gap-2 text-center">
+        {stats.map(({ Icon, label, count, total }) => (
+          <div
+            key={label}
+            className="flex flex-col items-center gap-0.5 rounded-lg bg-background/60 px-1 py-2"
+          >
+            <Icon aria-hidden className="size-5 text-gold" />
+            <dt className="text-xs text-muted-foreground">{label}</dt>
+            <dd className="font-score font-bold tabular-nums">
+              {count}/{total}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      {notes.length > 0 && (
+        <ul className="text-sm text-muted-foreground">
+          {notes.map((note) => (
+            <li key={note}>{note}</li>
+          ))}
+        </ul>
+      )}
+      <div className="mt-auto grid grid-cols-2 gap-2">
+        {isActive ? (
+          <p className="col-span-2 flex h-11 items-center justify-center gap-1.5 rounded-lg bg-background/60 text-sm font-medium text-gold select-none">
             <CircleCheck aria-hidden className="size-4" />
             {t.profiles.active}
           </p>
-        )}
-      </div>
-      <ul className="text-sm text-muted-foreground">
-        {(details.length > 1 ? details : [...details, t.profiles.noRecords]).map((detail) => (
-          <li key={detail}>{detail}</li>
-        ))}
-      </ul>
-      <div className="flex gap-2">
-        {!isActive && (
+        ) : (
           <Button
-            variant="secondary"
-            className="h-11 flex-1"
+            className="col-span-2 h-11"
             aria-label={t.profiles.selectProfile(profile.name)}
-            onClick={() => select(profile.id)}
+            onClick={onSelect}
           >
             {t.profiles.select}
           </Button>
@@ -148,7 +203,7 @@ function RenameDialog({ profile }: { profile: Profile }) {
       <DialogTrigger asChild>
         <Button
           variant="outline"
-          className="h-11 flex-1"
+          className="h-11"
           aria-label={t.profiles.renameProfile(profile.name)}
         >
           <Pencil aria-hidden />
@@ -196,7 +251,7 @@ function DeleteDialog({ profile, onRemoved }: { profile: Profile; onRemoved: () 
       <DialogTrigger asChild>
         <Button
           variant="outline"
-          className="h-11 flex-1"
+          className="h-11"
           aria-label={t.profiles.deleteProfile(profile.name)}
           onClick={(event) => setOpenedAt(event.timeStamp)}
         >

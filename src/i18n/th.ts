@@ -58,10 +58,7 @@ export const th: Messages = {
     save: 'บันทึก',
     nameRule: (maximum) => `ใช้ได้ 1 ถึง ${maximum} ตัวอักษร`,
     nameTaken: 'มีโปรไฟล์ที่ใช้ชื่อนี้แล้ว',
-    className: (name) => `อาชีพ: ${name}`,
-    noRecords: 'ยังไม่มีสถิติ',
     runInProgress: (round) => `เล่นค้างที่รอบ ${round}`,
-    challenges: (count, total) => `ชาเลนจ์ที่ผ่าน ${count}/${total}`,
   },
 
   settings: {

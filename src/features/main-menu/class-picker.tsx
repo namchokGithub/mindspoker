@@ -1,29 +1,12 @@
-import {
-  Brain,
-  Coins,
-  Compass,
-  Dices,
-  Drama,
-  FlaskConical,
-  Lock,
-  type LucideIcon,
-} from 'lucide-react'
+import { Lock } from 'lucide-react'
 import { Link } from 'react-router'
 
+import { classIcons } from '@/components/class-medallion'
 import { classIds, type ClassId } from '@/content/classes'
 import { isClassUnlocked } from '@/content/quests'
 import { useMessages } from '@/i18n/use-messages'
 import { cn } from '@/lib/utils'
 import { useRecordsStore } from '@/stores/records-store'
-
-export const classIcons: Record<ClassId, LucideIcon> = {
-  wanderer: Compass,
-  gambler: Dices,
-  alchemist: FlaskConical,
-  strategist: Brain,
-  merchant: Coins,
-  trickster: Drama,
-}
 
 interface ClassPickerProps {
   value: ClassId
