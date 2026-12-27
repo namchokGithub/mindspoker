@@ -187,6 +187,12 @@ function Game({ game }: { game: GameState }) {
   const shownMoney =
     isAnimating && eventBatch ? game.money - getPlayMoney(eventBatch.events) : game.money
 
+  // New cards also wait for the animation, because drawing them shows that the round goes on.
+  const waitingCardIds =
+    isAnimating && eventBatch
+      ? eventBatch.events.flatMap((event) => (event.type === 'CARDS_DRAWN' ? event.cardIds : []))
+      : []
+
   return (
     <>
       <QuestNotice
@@ -195,7 +201,7 @@ function Game({ game }: { game: GameState }) {
       />
       <GameStage
         header={
-          <RunHeader game={game}>
+          <RunHeader game={{ ...game, drawPile: [...waitingCardIds, ...game.drawPile] }}>
             {!isPhoneLandscape && (
               <p className="flex flex-col leading-tight wide:flex-row wide:items-baseline wide:gap-3">
                 <span className="truncate text-sm font-semibold text-gold wide:text-base">
@@ -247,7 +253,7 @@ function Game({ game }: { game: GameState }) {
         hand={
           <CardHand
             cards={sortCards(
-              game.deck.filter(({ id }) => game.hand.includes(id)),
+              game.deck.filter(({ id }) => game.hand.includes(id) && !waitingCardIds.includes(id)),
               sortKey,
             )}
             selectedIds={selectedIds}

@@ -33,7 +33,7 @@ Unfinished runs from 0.4.0-beta cannot be continued. Profiles, coins, relics, an
 
 ### Fixed
 
-- Money from a won round appears after the scoring, so it no longer gives away the result.
+- Money from a won round and new cards after a play appear after the scoring, so they no longer give away the result.
 - A run with relics can be continued after the page is reloaded. Before, it was lost.
 - Opening the game in a second tab stops the first one, which can take over again with one button. Before, the tabs overwrote each other's progress.
 
