@@ -23,10 +23,10 @@ export function GameStage(props: Record<(typeof zones)[number], ReactNode>) {
       {/* The same light as behind the logo, around the table and behind all zones. */}
       <div
         aria-hidden
-        className="@container-size -z-10 hidden place-items-center wide:grid"
+        className="@container-size -z-10 -mx-(--stage-pad-x) grid grid-cols-[100%] grid-rows-[100%] place-items-center racetrack:mx-0"
         style={{ gridArea: 'table' }}
       >
-        <div className="table-top table-glow rounded-full motion-safe:animate-glow" />
+        <div className="table-top table-glow motion-safe:animate-glow" />
       </div>
       {zones.map((zone) => (
         <div key={zone} data-zone={zone} className="min-h-0 min-w-0" style={{ gridArea: zone }}>

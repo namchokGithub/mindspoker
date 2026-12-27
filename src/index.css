@@ -276,10 +276,24 @@
       inset 0 calc(var(--unit) * -1.5) calc(var(--unit) * 1.5) calc(var(--unit) * -0.5)
         color-mix(in oklch, var(--foreground) 14%, transparent);
   }
+  /* Has the outline of the table. The light is smaller on phones, which have less room around it. */
   .table-glow {
+    border-radius: 50% 50% 0 0;
     box-shadow:
-      0 0.5rem 2.5rem 0.25rem color-mix(in oklch, var(--candle) 60%, transparent),
-      0 1rem 6rem 1.5rem color-mix(in oklch, var(--primary) 65%, transparent);
+      0 0 1.5rem 0.125rem color-mix(in oklch, var(--candle) 60%, transparent),
+      0 0 3.5rem 0.75rem color-mix(in oklch, var(--primary) 65%, transparent);
+  }
+  @variant racetrack {
+    .table-glow {
+      border-radius: 50cqh;
+    }
+  }
+  @variant wide {
+    .table-glow {
+      box-shadow:
+        0 0.5rem 2.5rem 0.25rem color-mix(in oklch, var(--candle) 60%, transparent),
+        0 1rem 6rem 1.5rem color-mix(in oklch, var(--primary) 65%, transparent);
+    }
   }
   /* The rows on the felt. Their container is the table zone, so they also depend on the viewport. */
   .table-rows {
