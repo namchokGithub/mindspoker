@@ -1,0 +1,13 @@
+{
+  "source_lang": "en",
+  "target_lang": "th",
+  "profile": "app",
+  "layouts": [{ "source": "l10n/locales/en.json", "target": "l10n/locales/{lang}.json" }],
+  "exclude": ["**/node_modules/**", "**/.git/**"],
+  "glossary": "l10n/glossary.csv",
+  "state_dir": "l10n",
+  "extra_tokens": [],
+  "max_length_ratio": 1.6,
+  "dont_translate_keys": [],
+  "qa_ignore": []
+}

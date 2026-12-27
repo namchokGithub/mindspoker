@@ -43,6 +43,18 @@ pnpm install
 pnpm dev
 ```
 
+## Localization & Glossary
+
+All UI and game text lives in [`src/i18n/`](src/i18n/) (`en.ts` and `th.ts`). This repository includes the [`glossary-forge`](https://github.com/AppleBoiy/glossary-forge) skill locally at `.agents/skills/glossary-forge/` (configured in [`.l10n.json`](.l10n.json)) to mine recurring terms and check Thai translation consistency.
+
+```bash
+python3 -B .agents/skills/glossary-forge/scripts/glossary.py mine    # Mine candidates → l10n/glossary.csv
+python3 -B .agents/skills/glossary-forge/scripts/glossary.py check   # Check inconsistent term usage
+python3 -B .agents/skills/glossary-forge/scripts/glossary.py report  # Generate l10n/glossary.html
+```
+
+Generated term base and review report live in [`l10n/glossary.csv`](l10n/glossary.csv) and [`l10n/glossary.html`](l10n/glossary.html).
+
 ## Deployment
 
 The demo is a static site on GitHub Pages: <https://namchokgithub.github.io/mindspoker/>
