@@ -29,7 +29,7 @@ export function InfoDialog({ label, icon: Icon, title, description, children }: 
     <Dialog>
       <DialogTrigger asChild>
         <Button variant="outline" className="h-11 max-sm:px-2">
-          <Icon className="max-sm:hidden" />
+          <Icon aria-hidden className="max-sm:hidden" />
           {label}
         </Button>
       </DialogTrigger>

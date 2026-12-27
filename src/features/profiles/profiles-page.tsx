@@ -151,7 +151,7 @@ function RenameDialog({ profile }: { profile: Profile }) {
           className="h-11 flex-1"
           aria-label={t.profiles.renameProfile(profile.name)}
         >
-          <Pencil />
+          <Pencil aria-hidden />
           {t.profiles.rename}
         </Button>
       </DialogTrigger>
@@ -200,7 +200,7 @@ function DeleteDialog({ profile, onRemoved }: { profile: Profile; onRemoved: () 
           aria-label={t.profiles.deleteProfile(profile.name)}
           onClick={(event) => setOpenedAt(event.timeStamp)}
         >
-          <Trash2 />
+          <Trash2 aria-hidden />
           {t.profiles.delete}
         </Button>
       </DialogTrigger>
@@ -216,8 +216,12 @@ function DeleteDialog({ profile, onRemoved }: { profile: Profile; onRemoved: () 
               {t.profiles.cancel}
             </Button>
           </DialogClose>
-          <Button className="h-11" onClick={(event) => remove(event.timeStamp)}>
-            <Trash2 />
+          <Button
+            variant="destructive"
+            className="h-11"
+            onClick={(event) => remove(event.timeStamp)}
+          >
+            <Trash2 aria-hidden />
             {t.profiles.confirmDelete}
           </Button>
         </div>

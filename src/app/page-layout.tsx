@@ -20,7 +20,7 @@ export function PageLayout({ title, actions, className, children }: PageLayoutPr
   return (
     <div
       className={cn(
-        'mx-auto flex min-h-dvh w-full max-w-5xl flex-col gap-4 p-4 sm:gap-6 sm:p-6',
+        'mx-auto flex min-h-dvh w-full max-w-5xl flex-col gap-4 pt-[max(1rem,env(safe-area-inset-top))] pr-[max(1rem,env(safe-area-inset-right))] pb-[max(1rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] sm:gap-6 sm:pt-[max(1.5rem,env(safe-area-inset-top))] sm:pr-[max(1.5rem,env(safe-area-inset-right))] sm:pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pl-[max(1.5rem,env(safe-area-inset-left))]',
         className,
       )}
     >

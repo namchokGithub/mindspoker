@@ -1,20 +1,53 @@
+import { lazy, Suspense, type ComponentType } from 'react'
 import { createBrowserRouter, Navigate } from 'react-router'
 
-import { GameplayPage } from '@/features/gameplay/gameplay-page'
-import { MainMenuPage } from '@/features/main-menu/main-menu-page'
-import { ProfilesPage } from '@/features/profiles/profiles-page'
-import { QuestsPage } from '@/features/quests/quests-page'
-import { RelicsPage } from '@/features/relics/relics-page'
-import { SettingsPage } from '@/features/settings/settings-page'
+function lazyPage(loader: () => Promise<{ default: ComponentType }>) {
+  const Page = lazy(loader)
+  return (
+    <Suspense fallback={null}>
+      <Page />
+    </Suspense>
+  )
+}
 
 export const router = createBrowserRouter(
   [
-    { path: '/', element: <MainMenuPage /> },
-    { path: '/play', element: <GameplayPage /> },
-    { path: '/profiles', element: <ProfilesPage /> },
-    { path: '/quests', element: <QuestsPage /> },
-    { path: '/relics', element: <RelicsPage /> },
-    { path: '/settings', element: <SettingsPage /> },
+    {
+      path: '/',
+      element: lazyPage(() =>
+        import('@/features/main-menu/main-menu-page').then((m) => ({ default: m.MainMenuPage })),
+      ),
+    },
+    {
+      path: '/play',
+      element: lazyPage(() =>
+        import('@/features/gameplay/gameplay-page').then((m) => ({ default: m.GameplayPage })),
+      ),
+    },
+    {
+      path: '/profiles',
+      element: lazyPage(() =>
+        import('@/features/profiles/profiles-page').then((m) => ({ default: m.ProfilesPage })),
+      ),
+    },
+    {
+      path: '/quests',
+      element: lazyPage(() =>
+        import('@/features/quests/quests-page').then((m) => ({ default: m.QuestsPage })),
+      ),
+    },
+    {
+      path: '/relics',
+      element: lazyPage(() =>
+        import('@/features/relics/relics-page').then((m) => ({ default: m.RelicsPage })),
+      ),
+    },
+    {
+      path: '/settings',
+      element: lazyPage(() =>
+        import('@/features/settings/settings-page').then((m) => ({ default: m.SettingsPage })),
+      ),
+    },
     { path: '*', element: <Navigate to="/" replace /> },
   ],
   // The app may be served from a subfolder, such as /mindspoker/ on GitHub Pages.

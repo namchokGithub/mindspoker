@@ -33,7 +33,7 @@ export function ShopPanel({ game, shop, onAction }: ShopPanelProps) {
         >
           {t.shop.title}
         </h2>
-        <p aria-live="polite" className="font-semibold text-primary tabular-nums">
+        <p aria-live="polite" className="font-score font-bold text-primary tabular-nums">
           {t.game.money}: ${game.money}
         </p>
       </div>
@@ -55,7 +55,7 @@ export function ShopPanel({ game, shop, onAction }: ShopPanelProps) {
                     <div className="flex-1">
                       <p className="flex justify-between text-xs text-primary">
                         {kind}
-                        <span className="text-sm font-semibold tabular-nums">${price}</span>
+                        <span className="font-score text-sm font-bold tabular-nums">${price}</span>
                       </p>
                       <h3 className="font-medium">{name}</h3>
                       <p className="text-sm text-muted-foreground">{description}</p>
@@ -89,7 +89,7 @@ export function ShopPanel({ game, shop, onAction }: ShopPanelProps) {
           disabled={!canDo(reroll)}
           onClick={() => onAction(reroll)}
         >
-          <RefreshCw />
+          <RefreshCw aria-hidden />
           {canDo(reroll)
             ? t.shop.newItems(shop.rerollPrice)
             : t.shop.withReason(

@@ -174,7 +174,7 @@ function SacrificeForm({ game, cardIds, preview, onSacrifice }: SacrificeFormPro
                       aria-label={getCardName(card, t)}
                       aria-pressed={isSelected}
                       onClick={() => toggle(cardId)}
-                      className="block w-full cursor-pointer rounded-lg outline-none focus-visible:ring-4 focus-visible:ring-ring"
+                      className="block w-full cursor-pointer rounded-lg transition-transform outline-none focus-visible:ring-4 focus-visible:ring-ring active:scale-[0.97] motion-reduce:transition-none"
                     >
                       {face}
                     </button>
@@ -201,7 +201,7 @@ function SacrificeForm({ game, cardIds, preview, onSacrifice }: SacrificeFormPro
                   aria-pressed={id === evolutionId}
                   onClick={() => setEvolutionId(id)}
                   className={cn(
-                    'flex min-h-11 cursor-pointer flex-col rounded-lg border bg-card px-3 py-2 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring',
+                    'flex min-h-11 cursor-pointer flex-col rounded-lg border bg-card px-3 py-2 text-left transition-colors outline-none hover:border-primary/60 hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring active:scale-[0.98] motion-reduce:transition-none',
                     id === evolutionId && 'border-primary ring-2 ring-primary',
                   )}
                 >
@@ -225,7 +225,7 @@ function SacrificeForm({ game, cardIds, preview, onSacrifice }: SacrificeFormPro
             disabled={missingCount > 0 || !evolutionId}
             onClick={() => evolutionId && onSacrifice(evolvedIds, evolutionId)}
           >
-            <Flame />
+            <Flame aria-hidden />
             {t.sacrifice.confirm}
           </Button>
         </DialogClose>

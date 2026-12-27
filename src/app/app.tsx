@@ -21,6 +21,14 @@ export function App() {
     document.documentElement.lang = language
   }, [language])
 
+  useEffect(() => {
+    if (reducedMotion) {
+      document.documentElement.dataset.reducedMotion = 'true'
+    } else {
+      delete document.documentElement.dataset.reducedMotion
+    }
+  }, [reducedMotion])
+
   return (
     <MotionConfig reducedMotion={reducedMotion ? 'always' : 'user'}>
       {isReplaced ? (

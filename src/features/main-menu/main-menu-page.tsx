@@ -138,7 +138,7 @@ export function MainMenuPage() {
           {canContinue && (
             <Button asChild className="h-12 text-base">
               <Link to="/play">
-                <Play />
+                <Play aria-hidden />
                 {t.menu.continueRun(game.round)}
               </Link>
             </Button>
@@ -148,7 +148,7 @@ export function MainMenuPage() {
             className="h-12 text-base"
             onClick={(event) => openChoices('difficulty', event.timeStamp)}
           >
-            {canContinue ? <RotateCcw /> : <Play />}
+            {canContinue ? <RotateCcw aria-hidden /> : <Play aria-hidden />}
             {t.menu.newRun}
           </Button>
           <Button
@@ -156,30 +156,30 @@ export function MainMenuPage() {
             className="h-12 text-base"
             onClick={(event) => openChoices('challenge', event.timeStamp)}
           >
-            <Trophy />
+            <Trophy aria-hidden />
             {t.menu.challenges}
           </Button>
           <Button asChild variant="outline" className="h-12 text-base">
             <Link to="/quests">
-              <ScrollText />
+              <ScrollText aria-hidden />
               {t.menu.quests(completedQuestCount, quests.length)}
             </Link>
           </Button>
           <Button asChild variant="outline" className="h-12 text-base">
             <Link to="/relics">
-              <Gem />
+              <Gem aria-hidden />
               {t.menu.relics(profile?.relicIds.length ?? 0, RELIC_SLOTS)}
             </Link>
           </Button>
           <Button asChild variant="outline" className="h-12 text-base">
             <Link to="/profiles">
-              <UserRound />
+              <UserRound aria-hidden />
               <span className="truncate">{t.menu.profile(profile?.name ?? '')}</span>
             </Link>
           </Button>
           <Button asChild variant="outline" className="h-12 text-base">
             <Link to="/settings">
-              <Settings />
+              <Settings aria-hidden />
               {t.menu.settings}
             </Link>
           </Button>

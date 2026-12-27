@@ -71,7 +71,7 @@ export function RewardPicker({ game, onChoose }: RewardPickerProps) {
                 aria-pressed={index === selectedIndex}
                 onClick={() => setSelectedIndex(index)}
                 className={cn(
-                  'min-h-11 cursor-pointer rounded-lg border bg-card p-3 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring',
+                  'min-h-11 cursor-pointer rounded-lg border bg-card p-3 text-left transition-colors outline-none hover:border-primary/60 hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring active:scale-[0.98] motion-reduce:transition-none',
                   index === selectedIndex && 'border-primary ring-2 ring-primary',
                 )}
               >

@@ -57,7 +57,7 @@ export function ClassPicker({ value, onChange, isDoubleTap }: ClassPickerProps) 
                 if (!isDoubleTap(event.timeStamp)) onChange(id)
               }}
               className={cn(
-                'flex min-h-14 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border bg-card text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring disabled:cursor-not-allowed disabled:border-dashed disabled:text-muted-foreground',
+                'flex min-h-14 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border bg-card text-sm font-medium outline-none transition-colors hover:border-primary/60 hover:bg-muted/60 active:scale-[0.98] focus-visible:ring-3 focus-visible:ring-ring disabled:cursor-not-allowed disabled:border-dashed disabled:text-muted-foreground disabled:hover:border-border disabled:hover:bg-card disabled:active:scale-100 motion-reduce:transition-none',
                 id === value && 'border-primary text-primary ring-2 ring-primary',
               )}
             >

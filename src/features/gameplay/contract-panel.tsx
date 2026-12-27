@@ -86,7 +86,7 @@ export function ContractPanel({ game, onAction }: ContractPanelProps) {
               <div>
                 <h3 className="font-medium">{t.contractNames[id]}</h3>
                 <p className="text-sm text-muted-foreground">{t.contractRules[id]}</p>
-                <p className="text-sm font-semibold text-primary tabular-nums">
+                <p className="font-score text-sm font-bold text-primary tabular-nums">
                   {t.contract.terms(stake, payout)}
                 </p>
               </div>

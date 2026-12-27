@@ -41,7 +41,7 @@ export function ModifierBar({ modifiers, canReorder, onReorder }: ModifierBarPro
               aria-controls="modifier-details"
               onClick={() => setOpenId(id === openId ? null : id)}
               className={cn(
-                'min-h-11 w-full cursor-pointer rounded-lg border bg-card px-0.5 py-1 text-xs leading-tight font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring sm:text-sm',
+                'min-h-11 w-full cursor-pointer rounded-lg border bg-card px-0.5 py-1 text-xs leading-tight font-medium transition-colors outline-none hover:border-primary/60 hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring active:scale-[0.98] motion-reduce:transition-none sm:text-sm',
                 id === openId && 'border-primary ring-1 ring-primary',
               )}
             >
@@ -70,7 +70,7 @@ export function ModifierBar({ modifiers, canReorder, onReorder }: ModifierBarPro
               disabled={!canReorder || openIndex === 0}
               onClick={() => move(-1)}
             >
-              <ArrowLeft />
+              <ArrowLeft aria-hidden />
             </Button>
             <Button
               variant="outline"
@@ -80,7 +80,7 @@ export function ModifierBar({ modifiers, canReorder, onReorder }: ModifierBarPro
               disabled={!canReorder || openIndex === modifiers.length - 1}
               onClick={() => move(1)}
             >
-              <ArrowRight />
+              <ArrowRight aria-hidden />
             </Button>
           </div>
         )}
