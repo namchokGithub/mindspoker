@@ -58,6 +58,11 @@ it('only uses known relics that are owned, and never more than the slots', () =>
   })
 })
 
+it('keeps a used relic from the story, which is never bought', () => {
+  const profile = { ...profiles[0], relicIds: ['slimes-hat', 'royal-crown'] }
+  expect(restoreProfiles({ activeId: 'a', profiles: [profile] })?.profiles).toEqual([profile])
+})
+
 it('ignores damaged profiles', () => {
   for (const value of [
     undefined,

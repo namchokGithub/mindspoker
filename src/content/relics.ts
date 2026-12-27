@@ -20,6 +20,9 @@ export const relicIds = [
   'war-table',
   'golden-ledger',
   'jesters-mask',
+  'stopped-watch',
+  'slimes-hat',
+  'book-of-names',
 ] as const
 export type RelicId = (typeof relicIds)[number]
 
@@ -28,7 +31,7 @@ export const RELIC_SLOTS = 3
 
 /** The name and description are in `src/i18n`. */
 interface Relic {
-  /** In coins of the profile. */
+  /** In coins of the profile. Zero for a relic that only a chapter of the story gives. */
   price: number
   /** Only works with this class. */
   classId?: ClassId
@@ -158,6 +161,31 @@ export const relics: Record<RelicId, Relic> = {
       },
     ],
   },
+  'stopped-watch': {
+    price: 0,
+    change: ({ opponentDefinitions }) => ({
+      opponentDefinitions: opponentDefinitions.map((opponent) => ({
+        ...opponent,
+        raisePercent: Math.ceil(opponent.raisePercent / 2),
+      })),
+    }),
+  },
+  'slimes-hat': {
+    price: 0,
+    change: ({ rules }) => ({ rules: { ...rules, handSize: rules.handSize + 1 } }),
+  },
+  'book-of-names': {
+    price: 0,
+    change: ({ sacrificeEvolutions, maxSelectedCards }) => ({
+      // A hand that cannot be sacrificed stays that way.
+      sacrificeEvolutions: Object.fromEntries(
+        Object.entries(sacrificeEvolutions).map(([handType, count]) => [
+          handType,
+          count > 0 ? Math.min(count + 1, maxSelectedCards) : 0,
+        ]),
+      ) as GameConfig['sacrificeEvolutions'],
+    }),
+  },
 }
 
 export function isRelicId(id: string): id is RelicId {
@@ -183,6 +211,11 @@ export function applyRelics(config: GameConfig, ids: readonly RelicId[]): GameCo
     ],
     startingModifierIds: [...changed.startingModifierIds, ...ids],
   }
+}
+
+/** Cannot be bought. */
+export function isStoryRelic(id: RelicId): boolean {
+  return relics[id].price === 0
 }
 
 export function worksWithClass(id: RelicId, classId: ClassId): boolean {

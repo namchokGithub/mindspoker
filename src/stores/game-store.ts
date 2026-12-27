@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 
 import { getChallenge } from '@/content/challenges'
+import { getCompletedClassChapters, type ClassChapter } from '@/content/class-stories'
 import { getDifficulty } from '@/content/game-config'
 import {
   getCompletedChapters,
@@ -30,6 +31,7 @@ interface GameStore {
     events: GameEvent[]
     completedQuests: Quest[]
     completedChapters: Chapter[]
+    completedClassChapters: ClassChapter[]
   } | null
   /** Uses a random seed unless one is given. */
   startRun: (options: { seed?: string; config: GameConfig }) => void
@@ -41,11 +43,13 @@ export const useGameStore = create<GameStore>()((set, get) => {
     events: GameEvent[],
     completedQuests: Quest[] = [],
     completedChapters: Chapter[] = [],
+    completedClassChapters: ClassChapter[] = [],
   ) => ({
     id: (get().eventBatch?.id ?? 0) + 1,
     events,
     completedQuests,
     completedChapters,
+    completedClassChapters,
   })
 
   return {
@@ -71,6 +75,7 @@ export const useGameStore = create<GameStore>()((set, get) => {
 
       const records = useRecordsStore.getState()
       const completedBefore = getCompletedQuests(records)
+      const classChaptersBefore = getCompletedClassChapters(records.classStats)
       const chapterCountBefore = getCompletedChapters(records).length
       records.recordEvents(result.events, result.state)
       const difficulty = getDifficulty(game.config)
@@ -87,10 +92,18 @@ export const useGameStore = create<GameStore>()((set, get) => {
         (quest) => !completedBefore.includes(quest),
       )
       const completedChapters = getCompletedChapters(newRecords).slice(chapterCountBefore)
+      const completedClassChapters = getCompletedClassChapters(newRecords.classStats).filter(
+        (chapter) => !classChaptersBefore.includes(chapter),
+      )
       set({
         game: result.state,
         actions: [...actions, action],
-        eventBatch: nextBatch(result.events, completedQuests, completedChapters),
+        eventBatch: nextBatch(
+          result.events,
+          completedQuests,
+          completedChapters,
+          completedClassChapters,
+        ),
       })
       return null
     },

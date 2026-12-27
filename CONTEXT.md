@@ -85,7 +85,7 @@ src/
     main-menu/      #   Menu, Lottie logo, class picker
     gameplay/       #   Poker table, play area, shop, rewards, contracts, sacrifice, dialogs
     profiles/       #   Profile management (up to 5) and first-visit welcome screen
-    quests/         #   Quests, progress bars, 6-chapter story viewer
+    quests/         #   Quests, progress bars, 7-chapter story viewer
     relics/         #   Relic shop & 3-slot loadout
     settings/       #   Language, audio, reduced motion, version info
   persistence/      # Dexie DB, Zod-validated save/load modules, multi-tab claim logic
@@ -109,7 +109,7 @@ docs/               # Requirements, implementation plan, UI/UX rules, unique mec
 | `/`         | `MainMenuPage` | Start/continue run, difficulty/challenge, class |
 | `/play`     | `GameplayPage` | Active run, scoring, rewards, shop, contracts   |
 | `/profiles` | `ProfilesPage` | Create/switch/manage up to 5 local profiles     |
-| `/quests`   | `QuestsPage`   | Cross-run quests and 6-chapter story            |
+| `/quests`   | `QuestsPage`   | Cross-run quests and 7-chapter story            |
 | `/relics`   | `RelicsPage`   | Buy relics with coins and equip up to 3 slots   |
 | `/settings` | `SettingsPage` | Language, sound, reduced motion, app version    |
 | `*`         | Redirect `/`   | Fallback to main menu                           |
@@ -129,8 +129,8 @@ Multi-tab safety: opening the app in a second tab marks the older tab as replace
 - **Poker Contracts (`src/content/contracts.ts`):** 5 between-round risk/reward bets (`perfectionist`, `swift`, `overkill`, `martyr`, `last-stand`), choosing from 2 (base).
 - **Opponents (`src/content/opponents.ts`):** 4 opponents (`gatekeeper`, `moneylender`, `gravedigger` in round 3, `past-self` in round 6) that reveal a card after each play or sacrifice that does not win the round, which may raise the target. Every 3rd round in Endless. None in Challenges.
 - **Classes (`src/content/classes.ts`):** 6 classes modifying `GameConfig`: `wanderer`, `gambler`, `alchemist`, plus 3 quest-unlocked classes (`strategist`, `merchant`, `trickster`). Ignored in Challenges.
-- **Relics (`src/content/relics.ts`):** 16 permanent profile items (`royal-crown`, `old-key`, `merchants-coin`, `lost-hourglass`, `loaded-dice`, `blood-chalice`, `cursed-mirror`, `last-candle`, `broken-compass`, `echo-crystal`, plus one for each class: `travelers-map`, `high-rollers-ring`, `philosophers-stone`, `war-table`, `golden-ledger`, `jesters-mask`), bought with coins; up to `RELIC_SLOTS = 3` equipped per run. Applied as starting modifiers + config changes. Ignored in Challenges.
-- **Quests & Story (`src/content/quests.ts`):** 13 cross-run quests (paying coins; 3 unlock classes) + 6 sequential story chapters (`awakening`, `sacrifice`, `promise`, `ruined-city`, `past-life`, `last-bet`).
+- **Relics (`src/content/relics.ts`):** 19 permanent profile items (`royal-crown`, `old-key`, `merchants-coin`, `lost-hourglass`, `loaded-dice`, `blood-chalice`, `cursed-mirror`, `last-candle`, `broken-compass`, `echo-crystal`, plus one for each class: `travelers-map`, `high-rollers-ring`, `philosophers-stone`, `war-table`, `golden-ledger`, `jesters-mask`), bought with coins, and three given by the story: `stopped-watch`, `slimes-hat`, `book-of-names`; up to `RELIC_SLOTS = 3` equipped per run. Applied as starting modifiers + config changes. Ignored in Challenges.
+- **Quests & Story (`src/content/quests.ts`):** 13 cross-run quests (paying coins; 3 unlock classes) + 12 class story scenes (`src/content/class-stories.ts`) + 7 sequential story chapters (`awakening`, `sacrifice`, `promise`, `ruined-city`, `past-life`, `last-bet`, `other-chair`), three of which give a relic.
 - **Challenges (`src/content/challenges.ts`):** 4 rule-altering 6-round runs (`no-discards`, `small-hand`, `no-shop`, `two-suits`). No endless mode, no classes, no relics.
 
 ## 8. State, Persistence & Localization
@@ -164,7 +164,7 @@ Multi-tab safety: opening the app in a second tab marks the older tab as replace
   2. Foil and Holographic card effects (CSS/SVG while keeping rank/suit readable).
   3. Card flip and fan hand layout (Motion + reduced motion).
   4. Background music via Howler (separate toggle from SFX).
-- **Unique Mechanic Backlog:** Character art and story for opponents; story illustrations, class quests, story relics; Races.
+- **Unique Mechanic Backlog:** Character art and story for opponents; story illustrations; Races.
 - **Later / Optional:** PixiJS, `dnd-kit`, PWA, Tauri, Cloud Save.
 
 ## 11. Documentation Index

@@ -188,6 +188,21 @@ describe('relics', () => {
     expect(getRelics(createNextRunConfig())).toEqual(['old-key', 'royal-crown', 'last-candle'])
   })
 
+  it('cannot buy a relic from the story, and uses it after its chapter', () => {
+    store().create('A')
+    earn(99)
+    store().buyRelic('stopped-watch')
+    store().toggleRelic('stopped-watch')
+    expect(getProfile()).toMatchObject({ ownedRelicIds: [], relicIds: [] })
+
+    const { stats } = useRecordsStore.getState()
+    useRecordsStore.setState({ stats: { ...stats, roundsWon: 1, sacrifices: 3, contracts: 2 } })
+    const before = balance()
+    store().toggleRelic('stopped-watch')
+    expect(getRelics(createNextRunConfig())).toEqual(['stopped-watch'])
+    expect(balance()).toBe(before)
+  })
+
   it('does not sell the relic of a locked class', () => {
     store().create('A')
     earn(99)

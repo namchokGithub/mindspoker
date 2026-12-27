@@ -1,6 +1,8 @@
+import { classChapters, getCompletedClassChapters } from '@/content/class-stories'
 import type { ClassId } from '@/content/classes'
 import { difficulties } from '@/content/game-config'
 import { opponentIds, type OpponentId } from '@/content/opponents'
+import type { RelicId } from '@/content/relics'
 import type { GameEvent, GameState, PokerHandType } from '@/engine'
 import type { Records } from '@/stores/records-store'
 
@@ -19,6 +21,9 @@ export interface PlayStats {
   bestHand: number
   /** Wins against Past Self without any raise of the target. */
   calmDuels: number
+  cardsEvolved: number
+  /** Includes straight flushes. */
+  straightsAndFlushes: number
 }
 
 export const emptyStats: PlayStats = {
@@ -31,6 +36,8 @@ export const emptyStats: PlayStats = {
   bigHands: 0,
   bestHand: 0,
   calmDuels: 0,
+  cardsEvolved: 0,
+  straightsAndFlushes: 0,
 }
 
 export type QuestId =
@@ -49,8 +56,9 @@ export type QuestId =
   | 'calm-duel'
 
 interface Goal {
-  /** The last four come from other records of the profile. */
-  stat: keyof PlayStats | 'challenges' | 'opponents' | 'bestRound' | 'bestHardRound'
+  /** The others come from other records of the profile. */
+  stat:
+    keyof PlayStats | 'challenges' | 'opponents' | 'classChapters' | 'bestRound' | 'bestHardRound'
   goal: number
   coins: number
 }
@@ -78,11 +86,13 @@ export const quests: Quest[] = [
 ]
 
 export type ChapterId =
-  'awakening' | 'sacrifice' | 'promise' | 'ruined-city' | 'past-life' | 'last-bet'
+  'awakening' | 'sacrifice' | 'promise' | 'ruined-city' | 'past-life' | 'last-bet' | 'other-chair'
 
 /** The name, description, and story are in `src/i18n`. */
 export interface Chapter extends Goal {
   id: ChapterId
+  /** Given for free. The only way to get this relic. */
+  relicId?: RelicId
 }
 
 /** The main quest. A chapter is only completed after the ones before it. */
@@ -90,7 +100,7 @@ export const chapters: Chapter[] = [
   { id: 'awakening', stat: 'roundsWon', goal: 1, coins: 10 },
   { id: 'sacrifice', stat: 'sacrifices', goal: 3, coins: 10 },
   { id: 'promise', stat: 'contracts', goal: 2, coins: 15 },
-  { id: 'ruined-city', stat: 'runsWon', goal: 1, coins: 20 },
+  { id: 'ruined-city', stat: 'runsWon', goal: 1, coins: 20, relicId: 'stopped-watch' },
   { id: 'past-life', stat: 'challenges', goal: 2, coins: 25 },
   // Winning every round of Hard wins the run.
   {
@@ -98,6 +108,14 @@ export const chapters: Chapter[] = [
     stat: 'bestHardRound',
     goal: difficulties.hard.targetScores.length,
     coins: 50,
+    relicId: 'slimes-hat',
+  },
+  {
+    id: 'other-chair',
+    stat: 'classChapters',
+    goal: classChapters.length,
+    coins: 50,
+    relicId: 'book-of-names',
   },
 ]
 
@@ -110,6 +128,13 @@ const bigHandTypes: PokerHandType[] = [
   'royalStraightFlush',
 ]
 
+const straightAndFlushTypes: PokerHandType[] = [
+  'straight',
+  'flush',
+  'straightFlush',
+  'royalStraightFlush',
+]
+
 /** Adds the events of one action. The state is the one after the action. */
 export function countEvents(stats: PlayStats, events: GameEvent[], state: GameState): PlayStats {
   const next = { ...stats }
@@ -118,6 +143,7 @@ export function countEvents(stats: PlayStats, events: GameEvent[], state: GameSt
       case 'HAND_PLAYED': {
         const { handType, finalScore } = event.result
         if (bigHandTypes.includes(handType)) next.bigHands++
+        if (straightAndFlushTypes.includes(handType)) next.straightsAndFlushes++
         // Endless scores can pass the largest number that can be saved exactly.
         next.bestHand = Math.max(next.bestHand, Math.min(finalScore, Number.MAX_SAFE_INTEGER))
         break
@@ -134,6 +160,7 @@ export function countEvents(stats: PlayStats, events: GameEvent[], state: GameSt
         break
       case 'HAND_SACRIFICED':
         next.sacrifices++
+        next.cardsEvolved += event.evolvedCardIds.length
         break
       case 'CONTRACT_COMPLETED':
         next.contracts++
@@ -151,18 +178,20 @@ export function countEvents(stats: PlayStats, events: GameEvent[], state: GameSt
 /** Never above the goal. */
 export function getProgress(
   { stat, goal }: Goal,
-  { stats, bestRounds, completedChallenges, beatenOpponents }: Records,
+  { stats, classStats, bestRounds, completedChallenges, beatenOpponents }: Records,
 ): number {
   const value =
     stat === 'challenges'
       ? completedChallenges.length
       : stat === 'opponents'
         ? beatenOpponents.length
-        : stat === 'bestRound'
-          ? Math.max(...Object.values(bestRounds))
-          : stat === 'bestHardRound'
-            ? bestRounds.hard
-            : stats[stat]
+        : stat === 'classChapters'
+          ? getCompletedClassChapters(classStats).length
+          : stat === 'bestRound'
+            ? Math.max(...Object.values(bestRounds))
+            : stat === 'bestHardRound'
+              ? bestRounds.hard
+              : stats[stat]
   return Math.min(value, goal)
 }
 
@@ -176,15 +205,21 @@ export function getCompletedChapters(records: Records): Chapter[] {
   return current === -1 ? chapters : chapters.slice(0, current)
 }
 
+/** Relics from completed chapters. They follow from the records, like coins. */
+export function getStoryRelicIds(records: Records): RelicId[] {
+  return getCompletedChapters(records).flatMap(({ relicId }) => relicId ?? [])
+}
+
 /** Paid for every won run, on top of quests. */
 export const RUN_WIN_COINS = 10
 
 /** All coins ever earned. They follow from the records, so they never need to be saved. */
 export function getEarnedCoins(records: Records): number {
-  const questCoins = [...getCompletedQuests(records), ...getCompletedChapters(records)].reduce(
-    (total, { coins }) => total + coins,
-    0,
-  )
+  const questCoins = [
+    ...getCompletedQuests(records),
+    ...getCompletedChapters(records),
+    ...getCompletedClassChapters(records.classStats),
+  ].reduce((total, { coins }) => total + coins, 0)
   return questCoins + records.stats.runsWon * RUN_WIN_COINS
 }
 

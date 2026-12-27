@@ -1,7 +1,7 @@
 import * as z from 'zod/mini'
 
 import { classIds } from '@/content/classes'
-import { isRelicId, RELIC_SLOTS } from '@/content/relics'
+import { isRelicId, isStoryRelic, RELIC_SLOTS } from '@/content/relics'
 import type { Profile } from '@/stores/profiles-store'
 
 // Missing in profiles from before relics.
@@ -39,7 +39,11 @@ export function restoreProfiles(value: unknown): ProfilesSave | null {
       return {
         ...profile,
         ownedRelicIds,
-        relicIds: ownedRelicIds.filter((id) => profile.relicIds.includes(id)).slice(0, RELIC_SLOTS),
+        // Relics from the story are not in the list of bought ones.
+        relicIds: [...new Set(profile.relicIds)]
+          .filter(isRelicId)
+          .filter((id) => ownedRelicIds.includes(id) || isStoryRelic(id))
+          .slice(0, RELIC_SLOTS),
       }
     }),
   }

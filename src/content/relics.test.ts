@@ -26,11 +26,12 @@ it('adds the changes of every relic', () => {
     roundMoney: normal.roundMoney + 2,
     discardsPerRound: normal.discardsPerRound + 1,
     sacrificesPerRound: 2,
-    rules: { handSize: 7 },
+    // Cursed Mirror and Slime's Hat cancel each other out.
+    rules: { handSize: 8 },
     playsPerRound: normal.playsPerRound - 1,
     rewardChoices: normal.rewardChoices + 1,
     moneyPerPlayLeft: normal.moneyPerPlayLeft + 2,
-    sacrificeEvolutions: { ...normal.sacrificeEvolutions, highCard: 1 },
+    sacrificeEvolutions: { highCard: 2, pair: 2, straight: 4 },
   })
   expect(config.shop).toMatchObject({ rerollPrice: 0, rerollPriceIncrease: 3 })
   // High Roller's Ring also doubles the bonus of Loaded Dice.
@@ -47,6 +48,16 @@ it('changes something with every relic', () => {
     const { ruleChanges, effects, change } = relics[id]
     expect(ruleChanges ?? effects ?? change).toBeDefined()
   }
+})
+
+it('applies the relics from the story', () => {
+  const config = applyRelics(createClassConfig('normal', 'alchemist'), ['book-of-names'])
+  // Never more than the cards of a hand.
+  expect(config.sacrificeEvolutions).toMatchObject({ highCard: 0, pair: 3, straight: 5 })
+
+  const { opponentDefinitions } = applyRelics(normal, ['stopped-watch'])
+  expect(opponentDefinitions.map(({ raisePercent }) => raisePercent)).toEqual([10, 7, 9, 13])
+  expect(applyRelics(normal, ['slimes-hat']).rules.handSize).toBe(9)
 })
 
 it('gives the same rules in any order, and keeps the order of the modifiers', () => {

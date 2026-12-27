@@ -1,6 +1,8 @@
 import { create } from 'zustand'
 
 import type { ChallengeId } from '@/content/challenges'
+import type { ClassStats } from '@/content/class-stories'
+import { classIds, getClass } from '@/content/classes'
 import type { Difficulty } from '@/content/game-config'
 import { opponentIds, type OpponentId } from '@/content/opponents'
 import { countEvents, emptyStats, type PlayStats } from '@/content/quests'
@@ -13,6 +15,8 @@ export interface Records {
   beatenOpponents: OpponentId[]
   /** Used by quests. */
   stats: PlayStats
+  /** The same counts, but only for runs with each class. Used by the stories of the classes. */
+  classStats: ClassStats
 }
 
 interface RecordsState extends Records {
@@ -27,6 +31,7 @@ export const emptyRecords: Records = {
   completedChallenges: [],
   beatenOpponents: [],
   stats: emptyStats,
+  classStats: Object.fromEntries(classIds.map((id) => [id, emptyStats])) as ClassStats,
 }
 
 /** Records of the active profile. Saved by src/persistence. */
@@ -45,12 +50,16 @@ export const useRecordsStore = create<RecordsState>()((set, get) => ({
     }
   },
   recordEvents: (events, state) => {
-    const { stats, beatenOpponents } = get()
+    const { stats, classStats, beatenOpponents } = get()
+    const classId = getClass(state.config)
     const isBeaten = (id: OpponentId) =>
       beatenOpponents.includes(id) ||
       events.some((event) => event.type === 'OPPONENT_BEATEN' && event.definitionId === id)
     set({
       stats: countEvents(stats, events, state),
+      classStats: classId
+        ? { ...classStats, [classId]: countEvents(classStats[classId], events, state) }
+        : classStats,
       beatenOpponents: opponentIds.filter(isBeaten),
     })
   },

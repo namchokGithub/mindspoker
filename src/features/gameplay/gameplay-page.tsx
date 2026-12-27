@@ -234,6 +234,7 @@ function Game({ game }: { game: GameState }) {
         noticeId={eventBatch?.id}
         quests={(!isAnimating && eventBatch?.completedQuests) || []}
         completedChapters={(!isAnimating && eventBatch?.completedChapters) || []}
+        completedClassChapters={(!isAnimating && eventBatch?.completedClassChapters) || []}
         hasWonRun={!isAnimating && !!eventBatch?.events.some(({ type }) => type === 'RUN_WON')}
       />
       <div className="sticky top-0 z-10 overflow-hidden rounded-xl border bg-card">

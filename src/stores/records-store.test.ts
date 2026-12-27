@@ -2,6 +2,7 @@ import { beforeEach, expect, it } from 'vitest'
 
 import { createChallengeConfig } from '@/content/challenges'
 import { createGameConfig, type Difficulty } from '@/content/game-config'
+import { createClassConfig } from '@/content/classes'
 import type { GameConfig } from '@/engine'
 
 import { useGameStore } from './game-store'
@@ -99,4 +100,25 @@ it('remembers each beaten opponent once', () => {
 
   winRound({ ...config, rounds: [{ targetScore: 1, opponentIds: ['gatekeeper'] }] }, 1)
   expect(getBeaten()).toEqual(['gatekeeper', 'past-self'])
+})
+
+it('counts for the class of the run, but not in a challenge', () => {
+  const getRounds = () => {
+    const { wanderer, gambler } = useRecordsStore.getState().classStats
+    return [wanderer.roundsWon, gambler.roundsWon]
+  }
+  const getScenes = () =>
+    useGameStore.getState().eventBatch!.completedClassChapters.map(({ id }) => id)
+  winRound(createChallengeConfig('small-hand'), 1)
+  expect(getRounds()).toEqual([0, 0])
+
+  const config = createClassConfig('hard', 'gambler')
+  winRound(config, 1)
+  winRound(config, 2)
+  expect(getScenes()).toEqual([])
+  winRound(config, 4)
+  expect(getRounds()).toEqual([0, 3])
+  expect(getScenes()).toEqual(['gambler-1'])
+  winRound(config, 5)
+  expect(getScenes()).toEqual([])
 })

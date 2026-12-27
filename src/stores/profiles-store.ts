@@ -1,8 +1,8 @@
 import { create } from 'zustand'
 
 import type { ClassId } from '@/content/classes'
-import { getEarnedCoins, isClassUnlocked } from '@/content/quests'
-import { RELIC_SLOTS, relics, worksWithClass, type RelicId } from '@/content/relics'
+import { getEarnedCoins, getStoryRelicIds, isClassUnlocked } from '@/content/quests'
+import { isStoryRelic, RELIC_SLOTS, relics, worksWithClass, type RelicId } from '@/content/relics'
 import type { GameAction, GameState } from '@/engine'
 import { createRandomId } from '@/lib/random-id'
 import { useGameStore } from '@/stores/game-store'
@@ -16,6 +16,7 @@ export interface Profile {
   name: string
   /** Used by the next new run that is not a challenge. */
   classId: ClassId
+  /** Only the relics that were bought. Use getOwnedRelicIds to include the ones from the story. */
   ownedRelicIds: RelicId[]
   /**
    * Always owned, and at most RELIC_SLOTS. May contain relics of another class, which return when
@@ -79,6 +80,10 @@ export function getActiveProfile({
   return profiles.find(({ id }) => id === activeId)
 }
 
+export function getOwnedRelicIds({ ownedRelicIds }: Profile, records: Records): RelicId[] {
+  return [...ownedRelicIds, ...getStoryRelicIds(records)]
+}
+
 /** Relics of the next new run that is not a challenge. */
 export function getUsedRelicIds({ relicIds, classId }: Profile): RelicId[] {
   return relicIds.filter((id) => worksWithClass(id, classId))
@@ -107,10 +112,11 @@ export const useProfilesStore = create<ProfilesState>()((set, get) => {
     const data = { ...previouslyParked }
     if (previousId) {
       const { game, actions } = useGameStore.getState()
-      const { bestRounds, completedChallenges, beatenOpponents, stats } = useRecordsStore.getState()
+      const { bestRounds, completedChallenges, beatenOpponents, stats, classStats } =
+        useRecordsStore.getState()
       data[previousId] = {
         run: game && { game, actions },
-        records: { bestRounds, completedChallenges, beatenOpponents, stats },
+        records: { bestRounds, completedChallenges, beatenOpponents, stats, classStats },
       }
     }
     const next = activeId ? data[activeId] : undefined
@@ -184,6 +190,7 @@ export const useProfilesStore = create<ProfilesState>()((set, get) => {
         const { ownedRelicIds } = profile
         const { price, classId } = relics[id]
         const records = useRecordsStore.getState()
+        if (isStoryRelic(id)) return {}
         if (ownedRelicIds.includes(id) || price > getBalance(profile, records)) return {}
         if (classId && !isClassUnlocked(classId, records)) return {}
         return {
@@ -194,7 +201,8 @@ export const useProfilesStore = create<ProfilesState>()((set, get) => {
 
     toggleRelic: (id) =>
       updateActive((profile) => {
-        const { ownedRelicIds, relicIds } = profile
+        const { relicIds } = profile
+        const ownedRelicIds = getOwnedRelicIds(profile, useRecordsStore.getState())
         if (getUsedRelicIds(profile).includes(id)) {
           return { relicIds: relicIds.filter((used) => used !== id) }
         }

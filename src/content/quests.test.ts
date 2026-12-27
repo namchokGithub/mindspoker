@@ -3,9 +3,11 @@ import { describe, expect, it } from 'vitest'
 import { startRun, type GameEvent, type GameState } from '@/engine'
 import { emptyRecords, type Records } from '@/stores/records-store'
 
+import { classChapters, getCompletedClassChapters, type ClassStats } from './class-stories'
 import { classIds } from './classes'
 import { createGameConfig } from './game-config'
 import { opponentIds } from './opponents'
+import { isStoryRelic, relicIds, relics } from './relics'
 import {
   countEvents,
   chapters,
@@ -14,6 +16,7 @@ import {
   getEarnedCoins,
   getCompletedQuests,
   getProgress,
+  getStoryRelicIds,
   isClassUnlocked,
   quests,
   type PlayStats,
@@ -40,7 +43,12 @@ describe('counting', () => {
 
   it('counts strong hands and keeps the best score', () => {
     const events = [playHand('pair', 500), playHand('straight', 200), playHand('fullHouse', 300)]
-    expect(count(events)).toEqual({ ...emptyStats, bigHands: 2, bestHand: 500 })
+    expect(count(events)).toEqual({
+      ...emptyStats,
+      bigHands: 2,
+      straightsAndFlushes: 1,
+      bestHand: 500,
+    })
     expect(count([playHand('pair', Infinity)]).bestHand).toBe(Number.MAX_SAFE_INTEGER)
   })
 
@@ -57,15 +65,19 @@ describe('counting', () => {
       'RUN_WON',
       'ITEM_BOUGHT',
       'ITEM_BOUGHT',
-      'HAND_SACRIFICED',
       'CONTRACT_COMPLETED',
       'CONTRACT_FAILED',
     ].map((type) => ({ type }) as GameEvent)
-    expect(count(events)).toEqual({
+    const sacrifice = {
+      type: 'HAND_SACRIFICED',
+      evolvedCardIds: ['a', 'b'],
+    } as unknown as GameEvent
+    expect(count([...events, sacrifice])).toEqual({
       ...emptyStats,
       runsWon: 1,
       itemsBought: 2,
       sacrifices: 1,
+      cardsEvolved: 2,
       contracts: 1,
     })
   })
@@ -115,6 +127,39 @@ describe('progress', () => {
   })
 })
 
+/** The same value for every count of every class. */
+function createClassStats(value: number): ClassStats {
+  const stats = Object.fromEntries(Object.keys(emptyStats).map((key) => [key, value]))
+  return Object.fromEntries(classIds.map((id) => [id, stats])) as unknown as ClassStats
+}
+
+describe('class stories', () => {
+  const getIds = (classStats: ClassStats) =>
+    getCompletedClassChapters(classStats).map(({ id }) => id)
+
+  it('need the first scene before the second one', () => {
+    const { classStats } = emptyRecords
+    const contracts = { ...emptyStats, contracts: 5 }
+    expect(getIds(classStats)).toEqual([])
+    expect(getIds({ ...classStats, gambler: contracts })).toEqual([])
+    expect(getIds({ ...classStats, gambler: { ...contracts, roundsWon: 3 } })).toEqual([
+      'gambler-1',
+      'gambler-2',
+    ])
+    expect(getIds(createClassStats(20))).toEqual(classChapters.map(({ id }) => id))
+  })
+
+  it('pay for the relic of the class', () => {
+    for (const classId of classIds) {
+      const coins = classChapters
+        .filter((chapter) => chapter.classId === classId)
+        .reduce((total, chapter) => total + chapter.coins, 0)
+      const relicId = relicIds.find((id) => relics[id].classId === classId)!
+      expect(coins).toBe(relics[relicId].price)
+    }
+  })
+})
+
 describe('chapters', () => {
   const getIds = (records: Records) => getCompletedChapters(records).map(({ id }) => id)
 
@@ -127,7 +172,7 @@ describe('chapters', () => {
     ])
   })
 
-  it('end with a won run in Hard, and all pay coins', () => {
+  it('give relics, and end with the stories of every class', () => {
     const records: Records = {
       ...withStats({ roundsWon: 1, sacrifices: 3, contracts: 2, runsWon: 1 }),
       completedChallenges: ['no-shop', 'small-hand'],
@@ -136,8 +181,15 @@ describe('chapters', () => {
     expect(getIds(records)).toEqual(chapters.slice(0, 5).map(({ id }) => id))
 
     const finished = { ...records, bestRounds: { ...records.bestRounds, hard: 6 } }
-    expect(getIds(finished)).toEqual(chapters.map(({ id }) => id))
+    expect(getIds(finished)).toEqual(chapters.slice(0, 6).map(({ id }) => id))
     expect(getEarnedCoins(finished) - getEarnedCoins(records)).toBe(50)
+    expect(getStoryRelicIds(records)).toEqual(['stopped-watch'])
+    expect(getStoryRelicIds(finished)).toEqual(['stopped-watch', 'slimes-hat'])
+
+    const done = { ...finished, classStats: createClassStats(20) }
+    expect(getIds(done)).toEqual(chapters.map(({ id }) => id))
+    expect(getStoryRelicIds(done)).toEqual(relicIds.filter(isStoryRelic))
+    expect(getEarnedCoins(done) - getEarnedCoins(finished)).toBe(50 + 6 * 30)
   })
 })
 

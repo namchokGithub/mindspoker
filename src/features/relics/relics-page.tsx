@@ -4,13 +4,21 @@ import { Link } from 'react-router'
 
 import { PageLayout } from '@/app/page-layout'
 import { Button } from '@/components/ui/button'
-import { isClassUnlocked } from '@/content/quests'
-import { RELIC_SLOTS, relicIds, relics, worksWithClass, type RelicId } from '@/content/relics'
+import { chapters, isClassUnlocked } from '@/content/quests'
+import {
+  isStoryRelic,
+  RELIC_SLOTS,
+  relicIds,
+  relics,
+  worksWithClass,
+  type RelicId,
+} from '@/content/relics'
 import { useMessages } from '@/i18n/use-messages'
 import { cn } from '@/lib/utils'
 import {
   getActiveProfile,
   getBalance,
+  getOwnedRelicIds,
   getUsedRelicIds,
   useProfilesStore,
 } from '@/stores/profiles-store'
@@ -27,7 +35,8 @@ export function RelicsPage() {
   const changedAt = useRef(-Infinity)
   if (!profile) return null
 
-  const { ownedRelicIds, classId: activeClassId } = profile
+  const { classId: activeClassId } = profile
+  const ownedRelicIds = getOwnedRelicIds(profile, records)
   const usedIds = getUsedRelicIds(profile)
   const balance = getBalance(profile, records)
   const isFull = usedIds.length >= RELIC_SLOTS
@@ -48,10 +57,14 @@ export function RelicsPage() {
     const missing = isOwned ? 0 : price - balance
     const isLocked = classId !== undefined && !isClassUnlocked(classId, records)
     const isOtherClass = !worksWithClass(id, activeClassId)
-    const isDisabled = isLocked || missing > 0 || (isOwned && !isUsed && (isFull || isOtherClass))
+    const isMissingStory = isStoryRelic(id) && !isOwned
+    const chapterNumber = chapters.findIndex(({ relicId }) => relicId === id) + 1
+    const isDisabled =
+      isLocked || isMissingStory || missing > 0 || (isOwned && !isUsed && (isFull || isOtherClass))
     const getLabel = () => {
       if (isUsed) return t.relics.remove
       if (classId && isLocked) return t.relics.unlockFirst(t.classNames[classId])
+      if (isMissingStory) return t.relics.completeChapter(chapterNumber)
       if (missing > 0) return t.relics.needCoins(missing)
       if (!isOwned) return t.relics.buy(price)
       if (classId && isOtherClass) return t.relics.onlyFor(t.classNames[classId])
@@ -71,7 +84,11 @@ export function RelicsPage() {
             <h3 className="font-sans font-semibold">{name}</h3>
             <p className="flex shrink-0 items-center gap-1 text-sm font-medium text-primary tabular-nums">
               {isUsed && <CircleCheck aria-hidden className="size-4" />}
-              {isUsed ? t.relics.inUse : isOwned ? t.relics.owned : t.quests.coins(price)}
+              {isUsed
+                ? t.relics.inUse
+                : isOwned
+                  ? t.relics.owned
+                  : !isMissingStory && t.quests.coins(price)}
             </p>
           </div>
           {classId && <p className="text-xs font-medium text-primary">{t.classNames[classId]}</p>}
@@ -109,11 +126,19 @@ export function RelicsPage() {
         </Link>
       </div>
       {[
-        { title: t.relics.general, ids: relicIds.filter((id) => !relics[id].classId) },
+        {
+          title: t.relics.general,
+          ids: relicIds.filter((id) => !relics[id].classId && !isStoryRelic(id)),
+        },
         {
           title: t.relics.classOnly,
           description: t.relics.classOnlyDescription,
           ids: relicIds.filter((id) => relics[id].classId),
+        },
+        {
+          title: t.relics.fromStory,
+          description: t.relics.fromStoryDescription,
+          ids: relicIds.filter(isStoryRelic),
         },
       ].map(({ title, description, ids }) => (
         <section key={title} aria-label={title} className="flex flex-col gap-2">

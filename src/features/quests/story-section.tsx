@@ -22,7 +22,7 @@ export function StorySection() {
       <p className="text-sm text-muted-foreground">{t.story.intro}</p>
       <ol className="flex flex-col gap-2">
         {chapters.map((chapter, index) => {
-          const { id, goal, coins } = chapter
+          const { id, goal, coins, relicId } = chapter
           const isCompleted = index < completedCount
           const isLocked = index > completedCount
           const progress = getProgress(chapter, records)
@@ -70,7 +70,20 @@ export function StorySection() {
                 <>
                   <p className="text-sm text-muted-foreground">{t.chapterGoals[id](goal)}</p>
                   <ProgressBar progress={progress} goal={goal} />
-                  <p className="text-sm">{t.quests.reward(coins)}</p>
+                  <p className="text-sm">
+                    {t.quests.reward(coins)}
+                    {relicId && (
+                      <>
+                        {' '}
+                        <span className="font-semibold text-primary">
+                          {t.story.relic(t.relicNames[relicId])}
+                        </span>
+                        <span className="block text-muted-foreground">
+                          {t.relicDescriptions[relicId]}
+                        </span>
+                      </>
+                    )}
+                  </p>
                 </>
               )}
             </li>

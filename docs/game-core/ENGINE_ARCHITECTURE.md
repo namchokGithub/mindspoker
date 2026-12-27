@@ -35,6 +35,7 @@ src/
     evolutions.ts       # ข้อมูลของเส้นทางวิวัฒนาการ
     classes.ts          # Class ซึ่งแทนค่าบางส่วนของการตั้งค่า Run
     relics.ts           # Relics ซึ่งเป็น Modifier ตั้งต้นและแทนค่าบางส่วนของการตั้งค่า Run
+    class-stories.ts    # Class Quest ของแต่ละ Class
     quests.ts           # Quest, บทของเนื้อเรื่อง และการนับความคืบหน้าจาก Events
     contracts.ts        # ข้อมูลของ Contract
     opponents.ts        # ข้อมูลของ Opponent
@@ -342,6 +343,7 @@ interface GameStore {
 | `records:<id>` | สถิติของ Profile                     |
 
 - สลับ Profile ด้วย `profiles-store` ซึ่งเก็บข้อมูลของ Profile เดิมไว้ในหน่วยความจำ แล้วโหลดของ Profile ใหม่เข้า Store
+- Relics จากเนื้อเรื่องคำนวณจากบทที่จบแล้ว จึงไม่อยู่ในรายการ Relics ที่ซื้อ
 - Quest ที่สำเร็จและจำนวนเหรียญคำนวณจากสถิติ ลบด้วยราคาของ Relics ที่มี จึงไม่บันทึกแยก
 - ลบ Profile แล้ว Run และสถิติถูกลบด้วย ถ้าไม่เหลือ Profile ให้ตั้งชื่อใหม่ก่อนเข้าหน้าอื่น
 - ฐานข้อมูลรุ่น 2 ลบ Run และสถิติจากก่อนมี Profile

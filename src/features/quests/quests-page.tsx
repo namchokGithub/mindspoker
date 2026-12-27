@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 
 import { PageLayout } from '@/app/page-layout'
 import { getCompletedQuests, getProgress, quests, RUN_WIN_COINS } from '@/content/quests'
+import { ClassStories } from '@/features/quests/class-stories'
 import { ProgressBar } from '@/features/quests/progress-bar'
 import { StorySection } from '@/features/quests/story-section'
 import { useMessages } from '@/i18n/use-messages'
@@ -35,6 +36,7 @@ export function QuestsPage() {
         </Link>
       </div>
       <StorySection />
+      <ClassStories />
       <section aria-labelledby="side-heading" className="flex flex-col gap-2">
         <h2 id="side-heading" className="text-lg font-semibold">
           {t.quests.side}

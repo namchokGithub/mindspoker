@@ -1,4 +1,5 @@
 import type { ChallengeId } from '@/content/challenges'
+import type { ClassChapterId } from '@/content/class-stories'
 import type { ClassId } from '@/content/classes'
 import type { ContractId } from '@/content/contracts'
 import type { EnhancementId } from '@/content/enhancements'
@@ -429,6 +430,7 @@ export const en = {
     read: 'Story',
     completedChapter: (number: number, name: string) => `Chapter ${number} completed: ${name}.`,
     readInQuests: 'Read the story in Quests.',
+    relic: (name: string) => `Relic: ${name}.`,
   },
 
   chapterNames: {
@@ -438,6 +440,7 @@ export const en = {
     'ruined-city': 'The Ruined City',
     'past-life': 'A Past Life',
     'last-bet': 'The Last Bet',
+    'other-chair': 'The Other Chair',
   } satisfies Record<ChapterId, string>,
 
   chapterGoals: {
@@ -447,6 +450,7 @@ export const en = {
     'ruined-city': (goal: number) => `Win ${goal} full ${goal === 1 ? 'run' : 'runs'}.`,
     'past-life': (goal: number) => `Complete ${goal} different challenges.`,
     'last-bet': (goal: number) => `Win a full run of ${goal} rounds in Hard.`,
+    'other-chair': (goal: number) => `Finish all ${goal} scenes of the class stories.`,
   } satisfies Record<ChapterId, (goal: number) => string>,
 
   chapterStories: {
@@ -462,7 +466,68 @@ export const en = {
       'The memory comes back all at once: the table, the crowd, and one more hand. It was you. You bet the city, and you lost. The souls in this deck are the people who trusted you. “I kept them safe,” says the slime, “and waited for you to come back.”',
     'last-bet':
       'You sit in the same chair, and this time you know the price. The last hand lands, and the deck grows light. One by one, the souls leave the cards and walk home, and the clocks begin to move. The slime tips its hat and shuffles a new deck. “Another game?” it asks. “Only for fun this time.”',
+    'other-chair':
+      'You lay the stories of all six on the table: a river, blank cards, a hand turned face down, and one hat. You look at the chair across from you. For the first time, the slime takes off its hat. “You asked me to win,” it says. “And not to tell you, if you chose to forget.” You ask why it waited alone for so long. It slides the old book to you. The last page never had a name. Now it has yours. “Because someone had to remember.”',
   } satisfies Record<ChapterId, string>,
+
+  classStory: {
+    title: 'Class stories',
+    description:
+      'Each class is someone from the city. Play a class to hear what they saw. Challenges do not count.',
+    completed: (className: string, scene: string) => `${className}: ${scene}.`,
+    firstGoal: (goal: number, className: string) => `Win ${goal} rounds as ${className}.`,
+    secondGoals: {
+      wanderer: (goal: number) => `Win ${goal} full ${goal === 1 ? 'run' : 'runs'} as Wanderer.`,
+      gambler: (goal: number) => `Complete ${goal} contracts as Gambler.`,
+      alchemist: (goal: number) => `Evolve ${goal} cards as Alchemist.`,
+      strategist: (goal: number) => `Win ${goal} rounds with 2 or more plays left as Strategist.`,
+      merchant: (goal: number) => `Buy ${goal} items in the shop as Merchant.`,
+      trickster: (goal: number) =>
+        `Play ${goal} hands that are a Straight, Flush, or Straight Flush as Trickster.`,
+    } satisfies Record<ClassId, (goal: number) => string>,
+  },
+
+  classChapterNames: {
+    'wanderer-1': 'The Stranger',
+    'wanderer-2': 'The Waterline',
+    'gambler-1': 'The Next Seat',
+    'gambler-2': 'The Hand You Hid',
+    'alchemist-1': 'Ink and Paper',
+    'alchemist-2': 'Blank Cards',
+    'strategist-1': 'The Map on the Table',
+    'strategist-2': 'The Last Move',
+    'merchant-1': 'The Ledger',
+    'merchant-2': 'One Hat',
+    'trickster-1': 'Faster Hands',
+    'trickster-2': 'The Honest Game',
+  } satisfies Record<ClassChapterId, string>,
+
+  classChapterStories: {
+    'wanderer-1':
+      '“I am not from this city,” says a voice in the cards. “I only stopped for one night. That night never ended.”',
+    'wanderer-2':
+      'He remembers why he was in such a hurry. Behind him, the river was rising. In every village it passed, the people were still there, but nobody knew their own name. “I came to warn the city,” he says. “Only one person believed me. You.”',
+    'gambler-1':
+      '“I sat next to you that night,” she laughs. “You cost me everything, and it is still the most beautiful game I ever saw.”',
+    'gambler-2':
+      'She stops laughing. “I saw your cards. You had the winning hand. Then you turned it face down.”',
+    'alchemist-1':
+      'The smell of ink rises from the cards. “I made this deck,” says an old man, proudly. “I only forget who ordered it.”',
+    'alchemist-2':
+      'Now he remembers the order. Fifty-two blank cards, thick enough for a soul to live in, and no water may get through. It was signed seven days before the bet. The handwriting is yours.',
+    'strategist-1':
+      '“The walls are too low. There are not enough boats.” She is still counting, even though she no longer knows what for.',
+    'strategist-2':
+      'Every number said that only half the city could be saved. You asked if there was a way without choosing. There was one, she said, and whoever did it would be hated forever. You thanked her, and walked to the card table.',
+    'merchant-1':
+      '“I forget faces, but never a number,” he says. He opens the page of the last night. There is one line he cannot read.',
+    'merchant-2':
+      'One tall hat. The buyer was very small and wet from head to toe. It said it had to look its best, because tonight it would sit at the most important table in the city.',
+    'trickster-1':
+      'A card moves while you look away. “I have cheated this whole city,” whispers a young man. “Except for one game.”',
+    'trickster-2':
+      'He stood there and waited to catch a cheater, but nobody cheated. One player was trying hard to lose without being noticed. The other one cried when it won. “I never told anyone,” he says. “Who would believe me?”',
+  } satisfies Record<ClassChapterId, string>,
 
   relics: {
     title: 'Relics',
@@ -483,6 +548,9 @@ export const en = {
       'Each works only with its own class. Switch the class when you start a new run.',
     onlyFor: (className: string) => `Only works with ${className}`,
     unlockFirst: (className: string) => `Unlock ${className} first`,
+    fromStory: 'From the story',
+    fromStoryDescription: 'Cannot be bought. Each comes from a chapter of the story.',
+    completeChapter: (chapter: number) => `Complete chapter ${chapter} first`,
   },
 
   relicNames: {
@@ -502,6 +570,9 @@ export const en = {
     'war-table': 'War Table',
     'golden-ledger': 'Golden Ledger',
     'jesters-mask': "Jester's Mask",
+    'stopped-watch': 'Stopped Watch',
+    'slimes-hat': "Slime's Hat",
+    'book-of-names': 'Book of Names',
   } satisfies Record<RelicId, string>,
 
   relicDescriptions: {
@@ -522,6 +593,9 @@ export const en = {
     'golden-ledger':
       'The first new items in each shop are free. Each time after that costs $3 more.',
     'jesters-mask': '+3 multiplier on every Straight, Flush, and Straight Flush.',
+    'stopped-watch': 'Opponents raise the target by only half as much.',
+    'slimes-hat': 'Hold 1 more card.',
+    'book-of-names': 'A sacrifice evolves 1 more card.',
   } satisfies Record<RelicId, string>,
 
   classNames: {
