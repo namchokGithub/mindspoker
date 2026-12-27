@@ -1,5 +1,6 @@
 import { CircleCheck, Lock } from 'lucide-react'
 
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { chapters, getCompletedChapters, getProgress } from '@/content/quests'
 import { ProgressBar } from '@/features/quests/progress-bar'
 import { useMessages } from '@/i18n/use-messages'
@@ -58,12 +59,12 @@ export function StorySection() {
                 </p>
               </div>
               {isCompleted && (
-                <details open={index === completedCount - 1}>
-                  <summary className="flex min-h-11 cursor-pointer items-center rounded-lg text-sm text-primary underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring">
-                    {t.story.read}
-                  </summary>
-                  <p className="leading-relaxed">{t.chapterStories[id]}</p>
-                </details>
+                <Collapsible defaultOpen={index === completedCount - 1}>
+                  <CollapsibleTrigger>{t.story.read}</CollapsibleTrigger>
+                  <CollapsibleContent>
+                    <p className="leading-relaxed">{t.chapterStories[id]}</p>
+                  </CollapsibleContent>
+                </Collapsible>
               )}
               {index === completedCount && (
                 <>

@@ -1,6 +1,7 @@
 import { useId, useState, type ReactNode } from 'react'
 
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { useMessages } from '@/i18n/use-messages'
 import { getNameProblem, MAX_NAME_LENGTH, type Profile } from '@/stores/profiles-store'
 
@@ -45,7 +46,7 @@ export function ProfileNameForm({
       <label htmlFor={id} className="font-medium">
         {label}
       </label>
-      <input
+      <Input
         id={id}
         value={name}
         autoFocus={autoFocus}
@@ -55,7 +56,6 @@ export function ProfileNameForm({
         aria-invalid={isWrong}
         aria-describedby={`${id}-hint`}
         onChange={(event) => setName(event.target.value)}
-        className="h-11 w-full rounded-lg border border-input bg-card px-3 text-base outline-none focus-visible:ring-3 focus-visible:ring-ring aria-invalid:border-primary"
       />
       <p
         id={`${id}-hint`}
