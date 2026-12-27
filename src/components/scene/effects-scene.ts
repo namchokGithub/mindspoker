@@ -87,13 +87,9 @@ interface EffectsScene {
 
 /**
  * Prepares a transparent canvas for moving effects inside the container. Fails when the browser
- * cannot do this quickly, so the page keeps its still picture. The resolution is in canvas pixels for
- * each CSS pixel.
+ * cannot do this quickly, so the page keeps its still picture.
  */
-export async function createEffectsScene(
-  container: HTMLElement,
-  resolution = Math.min(window.devicePixelRatio, MAX_RESOLUTION),
-): Promise<EffectsScene> {
+export async function createEffectsScene(container: HTMLElement): Promise<EffectsScene> {
   // Drawing WebGL without a graphics card would slow down the whole game.
   if (!isWebGLSupported(true)) throw new Error('Fast WebGL is not available')
 
@@ -101,7 +97,7 @@ export async function createEffectsScene(
   await renderer.init({
     width: container.clientWidth,
     height: container.clientHeight,
-    resolution,
+    resolution: Math.min(window.devicePixelRatio, MAX_RESOLUTION),
     autoDensity: true,
     backgroundAlpha: 0,
     powerPreference: 'low-power',

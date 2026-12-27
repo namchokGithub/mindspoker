@@ -28,12 +28,13 @@ export function SelectionHint({ game, selectedIds, hintRef }: SelectionHintProps
       className="self-center text-center text-xs leading-tight text-balance text-muted-foreground outline-none min-[24rem]:text-sm min-[24rem]:leading-tight phone-landscape:order-first phone-landscape:col-span-2 phone-landscape:text-xs"
     >
       {status === 'playing' && (
-        <>
+        // The scene behind the text is bright in places.
+        <span className="inline-block rounded-lg bg-background/60 px-2 py-px">
           {t.game.selectedCount(selectedIds.length, selectedIds.length === config.maxSelectedCards)}{' '}
           {errors.length > 0 && (
             <span id="action-hint">{getErrorMessage(errors[0], config, t)}</span>
           )}
-        </>
+        </span>
       )}
     </p>
   )

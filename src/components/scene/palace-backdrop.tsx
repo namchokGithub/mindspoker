@@ -7,12 +7,12 @@ import { useEffects } from '@/components/scene/use-effects'
 interface PalaceBackdropProps {
   /** Dark and without moving effects, for pages with a lot to read. */
   isQuiet?: boolean
-  /** Slowly changing light from the window, for a quiet page. */
-  hasWindowLight?: boolean
+  /** Slowly changing light from the window, and floating cards on wide screens. */
+  hasPlayEffects?: boolean
 }
 
 /** A palace hall behind the content of a page. The page must not have its own background. */
-export function PalaceBackdrop({ isQuiet = false, hasWindowLight = false }: PalaceBackdropProps) {
+export function PalaceBackdrop({ isQuiet = false, hasPlayEffects = false }: PalaceBackdropProps) {
   const isStill = useReducedMotionConfig() === true
 
   return (
@@ -20,9 +20,9 @@ export function PalaceBackdrop({ isQuiet = false, hasWindowLight = false }: Pala
       <PalaceHall />
       {!isStill && !isQuiet && <Effects load={loadPalaceEffects} />}
       <PalaceDrapes />
-      {isQuiet && <div className="absolute inset-0 bg-background/80" />}
+      {isQuiet && <div className="absolute inset-0 bg-background/40" />}
       {/* Above the dark layer, which would hide it. */}
-      {!isStill && hasWindowLight && <Effects load={loadWindowLight} />}
+      {!isStill && hasPlayEffects && <Effects load={loadPlayEffects} />}
     </div>
   )
 }
@@ -30,8 +30,8 @@ export function PalaceBackdrop({ isQuiet = false, hasWindowLight = false }: Pala
 const loadPalaceEffects = () =>
   import('@/components/scene/palace-effects').then((module) => module.createPalaceEffects)
 
-const loadWindowLight = () =>
-  import('@/components/scene/window-light').then((module) => module.createWindowLight)
+const loadPlayEffects = () =>
+  import('@/components/scene/play-effects').then((module) => module.createPlayEffects)
 
 function Effects({ load }: { load: typeof loadPalaceEffects }) {
   const { containerRef } = useEffects(load)

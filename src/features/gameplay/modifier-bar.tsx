@@ -38,7 +38,7 @@ export function ModifierBar({
     <section aria-label={t.modifierBar.label} className="h-full">
       {modifiers.length === 0 ? (
         <p className="flex h-full items-center justify-center text-center text-xs text-muted-foreground">
-          {t.modifierBar.empty}
+          <span className="rounded-lg bg-background/60 px-2 py-0.5">{t.modifierBar.empty}</span>
         </p>
       ) : (
         <ul
