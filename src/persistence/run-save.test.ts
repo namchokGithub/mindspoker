@@ -36,6 +36,16 @@ describe('restoreRun', () => {
     expect(restoreRun(relicSave)).toEqual({ game: run.state, actions: run.actions })
   })
 
+  it('restores a run with an opponent', () => {
+    const run = playCheckedRun('duel', {
+      ...config,
+      rounds: [{ targetScore: 9999, opponentIds: ['past-self'] }],
+    })
+    expect(run.state.opponent!.revealedCards.length).toBeGreaterThan(0)
+    const duelSave = JSON.parse(JSON.stringify(createRunSave(run.state, run.actions)))
+    expect(restoreRun(duelSave)).toEqual({ game: run.state, actions: run.actions })
+  })
+
   it('restores a run that has just started', () => {
     expect(restoreRun({ ...save, actions: [] })?.game).toMatchObject({ round: 1, score: 0 })
   })
@@ -72,6 +82,20 @@ describe('restoreRun', () => {
           modifierDefinitions: [
             ...config.modifierDefinitions,
             { id: 'removed', ruleChanges: [], retriggers: [], effects: [] },
+          ],
+        },
+      },
+    ],
+    [
+      'uses an opponent that no longer exists',
+      {
+        ...save,
+        actions: [],
+        config: {
+          ...config,
+          opponentDefinitions: [
+            ...config.opponentDefinitions,
+            { ...config.opponentDefinitions[0], id: 'removed' },
           ],
         },
       },

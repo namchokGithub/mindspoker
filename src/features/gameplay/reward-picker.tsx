@@ -3,7 +3,13 @@ import { useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { getContract } from '@/content/contracts'
-import { getContractDefinition, getRoundMoney, type GameState } from '@/engine'
+import { getOpponent } from '@/content/opponents'
+import {
+  getContractDefinition,
+  getOpponentDefinition,
+  getRoundMoney,
+  type GameState,
+} from '@/engine'
 import { describeReward } from '@/features/gameplay/describe-reward'
 import { useMessages } from '@/i18n/use-messages'
 import { formatNumber } from '@/lib/format-number'
@@ -22,7 +28,7 @@ interface RewardPickerProps {
 export function RewardPicker({ game, onChoose }: RewardPickerProps) {
   const t = useMessages()
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null)
-  const { config, contract } = game
+  const { config, contract, opponent } = game
   const headingRef = useRef<HTMLHeadingElement>(null)
 
   return (
@@ -47,6 +53,14 @@ export function RewardPicker({ game, onChoose }: RewardPickerProps) {
             {t.reward.summary(game.round, formatNumber(game.score))}
             {getRoundMoney(game) > 0 && ` ${t.reward.earned(getRoundMoney(game))}`}
           </DialogDescription>
+          {opponent && (
+            <p className="text-sm font-semibold text-primary">
+              {t.opponent.beaten(
+                t.opponentNames[getOpponent(opponent.definitionId).id],
+                getOpponentDefinition(config, opponent.definitionId).money,
+              )}
+            </p>
+          )}
           {contract && (
             <p
               className={cn(

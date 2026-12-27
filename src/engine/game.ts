@@ -2,6 +2,7 @@ import { createDeck, getEvolution } from './card'
 import { validateConfig } from './config'
 import { getContractDefinition, isBroken, isConditionMet, isOfferable } from './contract'
 import { runEffects, type EffectContext } from './effects'
+import { createOpponent, getOpponentDefinition, pickOpponent, revealCard } from './opponent'
 import { createRngState, shuffle } from './rng'
 import { getActiveRules, getRoundMoney, getTargetScore } from './rules'
 import { evaluateSacrifice, scoreHand } from './score'
@@ -23,10 +24,10 @@ import type {
 } from './types'
 
 /** Increase when the shape of GameState changes. */
-const SCHEMA_VERSION = 10
+const SCHEMA_VERSION = 11
 
 /** Increase when the same input gives a different result. */
-export const ENGINE_VERSION = 11
+export const ENGINE_VERSION = 12
 
 interface PendingTrigger {
   trigger: EffectTrigger
@@ -101,6 +102,7 @@ function beginRound(turn: Turn, round: number) {
     status: 'playing',
     round,
     score: 0,
+    targetScore: getTargetScore(config, round),
     shop: null,
     contractOffers: [],
     // An accepted contract starts now. The result of an earlier one is no longer needed.
@@ -114,8 +116,44 @@ function beginRound(turn: Turn, round: number) {
     discardPile: [],
     rng: { ...state.rng, shuffle: rng },
   } satisfies Partial<GameState>)
-  events.push({ type: 'ROUND_STARTED', round, targetScore: getTargetScore(config, round) })
+  seatOpponent(state)
+  events.push({ type: 'ROUND_STARTED', round, targetScore: state.targetScore })
   runTriggers(turn, drawCards(turn, getActiveRules(state).handSize, 'roundStart'))
+}
+
+function chooseNextOpponent(state: GameState, round: number) {
+  const { id, rng } = pickOpponent(state.config, round, state.rng.opponent)
+  state.nextOpponentId = id
+  state.rng = { ...state.rng, opponent: rng }
+}
+
+/** The chosen opponent takes the seat with new cards. */
+function seatOpponent(state: GameState) {
+  const { config, nextOpponentId } = state
+  state.nextOpponentId = null
+  state.opponent = null
+  if (nextOpponentId === null) return
+  const { opponent, rng } = createOpponent(config, nextOpponentId, state.rng.opponent)
+  state.opponent = opponent
+  state.rng = { ...state.rng, opponent: rng }
+}
+
+/** The opponent answers a play that did not win the round. */
+function answerPlay({ state, events }: Turn) {
+  if (!state.opponent || state.opponent.hiddenCards.length === 0) return
+  const { revealed, opponent, targetScore } = revealCard(state)
+  Object.assign(state, { opponent, targetScore } satisfies Partial<GameState>)
+  const { definitionId } = opponent
+  events.push({ type: 'OPPONENT_REVEALED', definitionId, card: revealed, targetScore })
+}
+
+function beatOpponent({ state, events }: Turn) {
+  if (!state.opponent) return
+  const { definitionId, revealedCards } = state.opponent
+  const { money } = getOpponentDefinition(state.config, definitionId)
+  const raises = revealedCards.filter(({ isRaise }) => isRaise).length
+  state.money += money
+  events.push({ type: 'OPPONENT_BEATEN', definitionId, raises, money })
 }
 
 function winRound(turn: Turn) {
@@ -125,11 +163,13 @@ function winRound(turn: Turn) {
   events.push({ type: 'ROUND_WON', round: state.round, score: state.score })
   runTriggers(turn, [{ trigger: 'roundEnded', context: {} }])
   settleContract(turn)
+  beatOpponent(turn)
   if (isFinalRound) events.push({ type: 'RUN_WON' })
   else prepareNextRound(turn)
 }
 
 function prepareNextRound(turn: Turn) {
+  chooseNextOpponent(turn.state, turn.state.round + 1)
   earnMoney(turn)
   offerReward(turn)
   if (turn.state.rewardOptions.length === 0) openShop(turn)
@@ -354,13 +394,17 @@ function playHand(turn: Turn, cardIds: string[]) {
     ...scoringEvents,
   )
 
-  if (state.score >= getTargetScore(state.config, state.round)) {
+  if (state.score >= state.targetScore) {
     winRound(turn)
     return
   }
   checkContract(turn)
-  if (state.playsRemaining === 0) loseRun(turn)
-  else refillHand(turn, [])
+  if (state.playsRemaining === 0) {
+    loseRun(turn)
+    return
+  }
+  answerPlay(turn)
+  refillHand(turn, [])
 }
 
 function earnFromDiscards({ state, events }: Turn, cardIds: string[]) {
@@ -414,6 +458,7 @@ function sacrificeHand(
     evolutionId,
   })
   checkContract(turn)
+  answerPlay(turn)
   refillHand(turn, [])
 }
 
@@ -533,6 +578,9 @@ export function startRun(options: { runId: string; seed: string; config: GameCon
       status: 'playing',
       round: 1,
       score: 0,
+      targetScore: 0,
+      opponent: null,
+      nextOpponentId: null,
       playsRemaining: 0,
       discardsRemaining: 0,
       sacrificesRemaining: 0,
@@ -564,10 +612,12 @@ export function startRun(options: { runId: string; seed: string; config: GameCon
         reward: createRngState(seed, 'reward'),
         shop: createRngState(seed, 'shop'),
         contract: createRngState(seed, 'contract'),
+        opponent: createRngState(seed, 'opponent'),
       },
     },
     events: [{ type: 'RUN_STARTED', runId, seed }],
   }
+  chooseNextOpponent(turn.state, 1)
   beginRound(turn, 1)
   return turn
 }

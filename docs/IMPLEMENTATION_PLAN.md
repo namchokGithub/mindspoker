@@ -4,9 +4,9 @@
 
 ## Unique Mechanic
 
-แนวคิดอยู่ใน `docs/unique-mechanic.md` แกนของเกมคือ Sacrifice + Card Evolution และเน้นความลุ้น งานที่ 1 (Sacrifice + Evolution), 2 (Poker Contracts), 3 (Evolution เพิ่มเส้นทาง), 4 (Profile), 5 (Class), 6 (Quest + Profile Currency), Relics 3 Slots, ระดับ Hard และ Main Quest กับ Story เสร็จแล้ว ดู `CHANGELOG.md` ส่วนที่ยังไม่มี:
+แนวคิดอยู่ใน `docs/unique-mechanic.md` แกนของเกมคือ Sacrifice + Card Evolution และเน้นความลุ้น งานที่ 1 (Sacrifice + Evolution), 2 (Poker Contracts), 3 (Evolution เพิ่มเส้นทาง), 4 (Profile), 5 (Class), 6 (Quest + Profile Currency), Relics 3 Slots, ระดับ Hard, Main Quest กับ Story และ Opponent เสร็จแล้ว ดู `CHANGELOG.md` ส่วนที่ยังไม่มี:
 
-- ยังไม่ทำ Opponent โดยใช้ Target Score เป็นคู่ต่อสู้เดียว จึงยังไม่มี Quest ที่ต้องเอาชนะ Opponent
+- Opponent ยังใช้ไอคอนแทนภาพตัวละคร และยังไม่อยู่ในเนื้อเรื่อง
 - Relics ในแนวคิดที่ยังไม่มีคือ Broken Compass (ข้าม Rank ใน Straight), Echo Crystal (โบนัสเมื่อเล่นมือเดิมติดกัน) และแบบเฉพาะ Class สองชิ้นแรกต้องเพิ่มความสามารถใน Engine
 - เนื้อเรื่องยังไม่มีภาพประกอบ, Class Quest และ Relic จากเนื้อเรื่อง
 - ยังไม่ทำ Race เพราะยังไม่มีผลต่อการเล่น

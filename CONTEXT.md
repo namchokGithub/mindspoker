@@ -54,7 +54,7 @@ pnpm test:e2e       # Run Playwright E2E tests (install chromium first)
    - Cannot call `Math.random()`.
    - External code must import from `@/engine` (public barrel `src/engine/index.ts`) only, never internal engine modules (except `@/engine/testing` in tests).
 2. **Deterministic:** Seeded RNG (`sfc32` + `cyrb128` in `src/engine/rng.ts`) guarantees identical results and exact replays (`replayRun`) for the same seed, config, and action sequence.
-3. **Data-Driven:** Game content (modifiers, enhancements, evolutions, contracts, classes, relics, quests, challenges, targets) is defined as data in `src/content/` and passed into the engine via `GameConfig`.
+3. **Data-Driven:** Game content (modifiers, enhancements, evolutions, contracts, opponents, classes, relics, quests, challenges, targets) is defined as data in `src/content/` and passed into the engine via `GameConfig`.
 4. **Modular UI:** UI components display engine state/results and dispatch `GameAction`s through `useGameStore`. Use `previewHand`, `previewSacrifice`, and `ActionError` instead of duplicating rules in UI.
 5. **Translated:** All user-facing text (including accessible names and content titles/descriptions) lives in `src/i18n/`. `en.ts` defines the `Messages` type; missing translations fail type checking.
 6. **Local-First & Web-First:** Runs entirely in the browser with no backend or accounts. Use `@/` for `src/` imports and prefix `public/` asset URLs with `import.meta.env.BASE_URL`.
@@ -70,7 +70,7 @@ src/app, src/features ──> src/stores ──> src/engine (public index)
 ### Engine Public API (`src/engine/index.ts`)
 
 - Lifecycle & Actions: `startRun`, `applyAction`, `previewHand`, `previewSacrifice`, `replayRun`, `ENGINE_VERSION`
-- Config & Rules Helpers: `createDefaultConfig`, `getContractDefinition`, `getActiveRules`, `getHandBase`, `getRoundMoney`, `getTargetScore`
+- Config & Rules Helpers: `createDefaultConfig`, `getContractDefinition`, `getOpponentDefinition`, `getRaise`, `getMaxTargetScore`, `getActiveRules`, `getHandBase`, `getRoundMoney`, `getTargetScore`
 - Types: re-exported from `src/engine/types.ts`
 
 ## 5. Repository Structure
@@ -127,9 +127,10 @@ Multi-tab safety: opening the app in a second tab marks the older tab as replace
 - **Special Cards / Enhancements (`src/content/enhancements.ts`):** 5 types (`bonus`, `power`, `crystal`, `echo`, `wild`). Sold in shop; deck removal allowed down to `minDeckSize: 40`.
 - **Sacrifice & Evolutions (`src/content/evolutions.ts`):** Once per round (base), sacrifice a hand to evolve cards for the rest of the run: `power` (+40 chips on score), `resonance` (x1.75 mult on matching rank), `vigil` (x1.3 mult while held), `tribute` (+3 money on discard).
 - **Poker Contracts (`src/content/contracts.ts`):** 5 between-round risk/reward bets (`perfectionist`, `swift`, `overkill`, `martyr`, `last-stand`), choosing from 2 (base).
+- **Opponents (`src/content/opponents.ts`):** 4 opponents (`gatekeeper`, `moneylender`, `gravedigger` in round 3, `past-self` in round 6) that reveal a card after each play or sacrifice that does not win the round, which may raise the target. Every 3rd round in Endless. None in Challenges.
 - **Classes (`src/content/classes.ts`):** 6 classes modifying `GameConfig`: `wanderer`, `gambler`, `alchemist`, plus 3 quest-unlocked classes (`strategist`, `merchant`, `trickster`). Ignored in Challenges.
 - **Relics (`src/content/relics.ts`):** 8 permanent profile items (`royal-crown`, `old-key`, `merchants-coin`, `lost-hourglass`, `loaded-dice`, `blood-chalice`, `cursed-mirror`, `last-candle`), bought with coins; up to `RELIC_SLOTS = 3` equipped per run. Applied as starting modifiers + config changes. Ignored in Challenges.
-- **Quests & Story (`src/content/quests.ts`):** 10 cross-run quests (paying coins; 3 unlock classes) + 6 sequential story chapters (`awakening`, `sacrifice`, `promise`, `ruined-city`, `past-life`, `last-bet`).
+- **Quests & Story (`src/content/quests.ts`):** 13 cross-run quests (paying coins; 3 unlock classes) + 6 sequential story chapters (`awakening`, `sacrifice`, `promise`, `ruined-city`, `past-life`, `last-bet`).
 - **Challenges (`src/content/challenges.ts`):** 4 rule-altering 6-round runs (`no-discards`, `small-hand`, `no-shop`, `two-suits`). No endless mode, no classes, no relics.
 
 ## 8. State, Persistence & Localization
@@ -147,7 +148,7 @@ Multi-tab safety: opening the app in a second tab marks the older tab as replace
   - All persisted payloads are validated on read with Zod (`zod/mini`).
 - **Localization (`src/i18n/`):**
   - Supported: `en` (English), `th` (ไทย). Browser language is auto-detected on first visit (`detectLanguage`).
-  - Game term names (poker hands, modifiers, special cards, evolutions, contracts, classes) stay in English in the Thai UI per `docs/ui-ux-rules.md`.
+  - Game term names (poker hands, modifiers, special cards, evolutions, contracts, opponents, classes) stay in English in the Thai UI per `docs/ui-ux-rules.md`.
 
 ## 9. UI/UX Guidelines (`docs/ui-ux-rules.md`)
 
@@ -163,7 +164,7 @@ Multi-tab safety: opening the app in a second tab marks the older tab as replace
   2. Foil and Holographic card effects (CSS/SVG while keeping rank/suit readable).
   3. Card flip and fan hand layout (Motion + reduced motion).
   4. Background music via Howler (separate toggle from SFX).
-- **Unique Mechanic Backlog:** Opponents (currently Target Score only); additional Relics requiring engine additions (`Broken Compass`, `Echo Crystal`, class-specific relics); story illustrations, class quests, story relics; Races.
+- **Unique Mechanic Backlog:** Character art and story for opponents; additional Relics requiring engine additions (`Broken Compass`, `Echo Crystal`, class-specific relics); story illustrations, class quests, story relics; Races.
 - **Later / Optional:** PixiJS, `dnd-kit`, PWA, Tauri, Cloud Save.
 
 ## 11. Documentation Index

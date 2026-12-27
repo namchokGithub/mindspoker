@@ -1,5 +1,6 @@
 import type { ClassId } from '@/content/classes'
 import { difficulties } from '@/content/game-config'
+import { opponentIds, type OpponentId } from '@/content/opponents'
 import type { GameEvent, GameState, PokerHandType } from '@/engine'
 import type { Records } from '@/stores/records-store'
 
@@ -16,6 +17,8 @@ export interface PlayStats {
   bigHands: number
   /** The highest score of one hand. */
   bestHand: number
+  /** Wins against Past Self without any raise of the target. */
+  calmDuels: number
 }
 
 export const emptyStats: PlayStats = {
@@ -27,6 +30,7 @@ export const emptyStats: PlayStats = {
   contracts: 0,
   bigHands: 0,
   bestHand: 0,
+  calmDuels: 0,
 }
 
 export type QuestId =
@@ -40,10 +44,13 @@ export type QuestId =
   | 'big-hands'
   | 'best-hand'
   | 'endless'
+  | 'first-duel'
+  | 'all-duels'
+  | 'calm-duel'
 
 interface Goal {
-  /** The last three come from other records of the profile. */
-  stat: keyof PlayStats | 'challenges' | 'bestRound' | 'bestHardRound'
+  /** The last four come from other records of the profile. */
+  stat: keyof PlayStats | 'challenges' | 'opponents' | 'bestRound' | 'bestHardRound'
   goal: number
   coins: number
 }
@@ -65,6 +72,9 @@ export const quests: Quest[] = [
   { id: 'big-hands', stat: 'bigHands', goal: 20, coins: 15 },
   { id: 'best-hand', stat: 'bestHand', goal: 2000, coins: 20 },
   { id: 'endless', stat: 'bestRound', goal: 9, coins: 30 },
+  { id: 'first-duel', stat: 'opponents', goal: 1, coins: 10 },
+  { id: 'all-duels', stat: 'opponents', goal: opponentIds.length, coins: 30 },
+  { id: 'calm-duel', stat: 'calmDuels', goal: 1, coins: 20 },
 ]
 
 export type ChapterId =
@@ -128,6 +138,11 @@ export function countEvents(stats: PlayStats, events: GameEvent[], state: GameSt
       case 'CONTRACT_COMPLETED':
         next.contracts++
         break
+      case 'OPPONENT_BEATEN': {
+        const pastSelf: OpponentId = 'past-self'
+        if (event.definitionId === pastSelf && event.raises === 0) next.calmDuels++
+        break
+      }
     }
   }
   return next
@@ -136,16 +151,18 @@ export function countEvents(stats: PlayStats, events: GameEvent[], state: GameSt
 /** Never above the goal. */
 export function getProgress(
   { stat, goal }: Goal,
-  { stats, bestRounds, completedChallenges }: Records,
+  { stats, bestRounds, completedChallenges, beatenOpponents }: Records,
 ): number {
   const value =
     stat === 'challenges'
       ? completedChallenges.length
-      : stat === 'bestRound'
-        ? Math.max(...Object.values(bestRounds))
-        : stat === 'bestHardRound'
-          ? bestRounds.hard
-          : stats[stat]
+      : stat === 'opponents'
+        ? beatenOpponents.length
+        : stat === 'bestRound'
+          ? Math.max(...Object.values(bestRounds))
+          : stat === 'bestHardRound'
+            ? bestRounds.hard
+            : stats[stat]
   return Math.min(value, goal)
 }
 

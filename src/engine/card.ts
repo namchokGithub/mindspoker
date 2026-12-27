@@ -5,7 +5,7 @@ export function createDeck(config: GameConfig): Card[] {
   return config.deck.map(({ rank, suit }, index) => ({ id: `card-${index}`, rank, suit }))
 }
 
-export function hasSuit(card: Card, suit: Suit, config: GameConfig): boolean {
+export function hasSuit(card: Omit<Card, 'id'>, suit: Suit, config: GameConfig): boolean {
   if (card.suit === suit) return true
   return config.enhancementDefinitions.some(
     ({ id, anySuit }) => anySuit && id === card.enhancementId,

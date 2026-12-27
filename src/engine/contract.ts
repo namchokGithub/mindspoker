@@ -1,4 +1,3 @@
-import { getTargetScore } from './rules'
 import type { ContractDefinition, ContractStat, GameConfig, GameState } from './types'
 
 export function getContractDefinition(config: GameConfig, id: string): ContractDefinition {
@@ -19,7 +18,7 @@ function getStat(state: GameState, stat: ContractStat): number {
     case 'sacrificesUsed':
       return config.sacrificesPerRound - sacrificesRemaining
     case 'scorePercent':
-      return (state.score / getTargetScore(config, state.round)) * 100
+      return (state.score / state.targetScore) * 100
   }
 }
 

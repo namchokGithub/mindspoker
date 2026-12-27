@@ -12,9 +12,9 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import { getOpponent } from '@/content/opponents'
 import { evolutions, type EvolutionId } from '@/content/evolutions'
 import {
-  getTargetScore,
   previewHand,
   previewSacrifice,
   type ActionError,
@@ -138,10 +138,15 @@ function SacrificeForm({ game, cardIds, preview, onSacrifice }: SacrificeFormPro
         <p className="font-semibold text-primary tabular-nums">
           {t.sacrifice.cost(
             formatNumber(lostScore),
-            formatNumber(getTargetScore(game.config, game.round) - game.score),
+            formatNumber(game.targetScore - game.score),
             game.playsRemaining - 1,
           )}
         </p>
+        {game.opponent && game.opponent.hiddenCards.length > 0 && (
+          <p className="text-sm">
+            {t.opponent.afterSacrifice(t.opponentNames[getOpponent(game.opponent.definitionId).id])}
+          </p>
+        )}
       </div>
 
       <div className="-m-1 flex flex-col gap-4 overflow-y-auto p-1">

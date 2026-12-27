@@ -4,6 +4,7 @@ import { contracts } from '@/content/contracts'
 import { enhancements } from '@/content/enhancements'
 import { evolutions } from '@/content/evolutions'
 import { modifiers } from '@/content/modifiers'
+import { opponents } from '@/content/opponents'
 import { isRelicId } from '@/content/relics'
 import {
   ENGINE_VERSION,
@@ -61,6 +62,7 @@ export function restoreRun(value: unknown): { game: GameState; actions: GameActi
       enhancementDefinitions,
       evolutionDefinitions,
       contractDefinitions,
+      opponentDefinitions,
     } = state.config
     const hasUnknownContent =
       // Relics are saved with the modifiers of the run.
@@ -69,7 +71,8 @@ export function restoreRun(value: unknown): { game: GameState; actions: GameActi
       ) ||
       enhancementDefinitions.some(({ id }) => !enhancements.some((item) => item.id === id)) ||
       evolutionDefinitions.some(({ id }) => !evolutions.some((item) => item.id === id)) ||
-      contractDefinitions.some(({ id }) => !contracts.some((item) => item.id === id))
+      contractDefinitions.some(({ id }) => !contracts.some((item) => item.id === id)) ||
+      opponentDefinitions.some(({ id }) => !opponents.some((item) => item.id === id))
     return hasUnknownContent ? null : { game: state, actions: save.data.actions }
   } catch {
     return null

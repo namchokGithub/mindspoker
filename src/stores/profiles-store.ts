@@ -84,10 +84,10 @@ export const useProfilesStore = create<ProfilesState>()((set, get) => {
     const data = { ...previouslyParked }
     if (previousId) {
       const { game, actions } = useGameStore.getState()
-      const { bestRounds, completedChallenges, stats } = useRecordsStore.getState()
+      const { bestRounds, completedChallenges, beatenOpponents, stats } = useRecordsStore.getState()
       data[previousId] = {
         run: game && { game, actions },
-        records: { bestRounds, completedChallenges, stats },
+        records: { bestRounds, completedChallenges, beatenOpponents, stats },
       }
     }
     const next = activeId ? data[activeId] : undefined

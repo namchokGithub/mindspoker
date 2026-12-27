@@ -177,6 +177,25 @@ export interface Contract {
   status: 'active' | 'completed' | 'failed'
 }
 
+// Opponents
+
+export interface OpponentDefinition {
+  id: string
+  /** A revealed card that matches raises the target. */
+  raisedBy: Extract<Condition, { type: 'cardSuit' | 'cardRank' }>
+  /** Added for each matching card, as a percentage of the first target of the round. */
+  raisePercent: number
+  /** Earned by winning the round. */
+  money: number
+}
+
+export interface OpponentState {
+  definitionId: string
+  /** Index 0 is revealed next. The player must not see these cards. */
+  hiddenCards: { rank: Rank; suit: Suit }[]
+  revealedCards: { rank: Rank; suit: Suit; isRaise: boolean }[]
+}
+
 // Rewards
 
 export type Reward =
@@ -217,9 +236,13 @@ export interface GameConfig {
   pokerHands: Record<PokerHandType, ScoreValue>
   /** Added to the base values for each level above 1. */
   handLevelGains: Record<LeveledHandType, ScoreValue>
-  rounds: { targetScore: number }[]
+  /** One of the opponents is chosen at random. A round without them has no opponent. */
+  rounds: { targetScore: number; opponentIds?: string[] }[]
   /** Multiplies the target of each round after the last one. Null turns endless mode off. */
   endlessGrowth: number | null
+  opponentDefinitions: OpponentDefinition[]
+  /** In endless mode, every round divisible by this has any opponent. Zero means none. */
+  endlessOpponentInterval: number
   modifierDefinitions: ModifierDefinition[]
   /** Definition IDs. May contain duplicates. */
   startingModifierIds: string[]
@@ -320,6 +343,12 @@ export interface GameState {
   round: number
 
   score: number
+  /** The score that wins the current round. An opponent can raise it. */
+  targetScore: number
+  /** The opponent of the current round. It stays until the next round starts. */
+  opponent: OpponentState | null
+  /** Known after a round is won, so the player can prepare. */
+  nextOpponentId: string | null
   playsRemaining: number
   discardsRemaining: number
   sacrificesRemaining: number
@@ -345,7 +374,13 @@ export interface GameState {
   contractOffers: string[]
   /** The accepted contract. It keeps its result until the next round starts. */
   contract: Contract | null
-  rng: { shuffle: RngState; reward: RngState; shop: RngState; contract: RngState }
+  rng: {
+    shuffle: RngState
+    reward: RngState
+    shop: RngState
+    contract: RngState
+    opponent: RngState
+  }
 }
 
 // Actions
@@ -425,6 +460,16 @@ export type GameEvent =
         | { type: 'addMoney'; amount: number }
     }
   | { type: 'EFFECT_LIMIT_REACHED'; source: EffectSource }
+  /** After a play or a sacrifice that did not win the round. */
+  | {
+      type: 'OPPONENT_REVEALED'
+      definitionId: string
+      card: OpponentState['revealedCards'][number]
+      /** After the change. */
+      targetScore: number
+    }
+  /** The number of cards that raised the target. */
+  | { type: 'OPPONENT_BEATEN'; definitionId: string; raises: number; money: number }
   | { type: 'ROUND_WON'; round: number; score: number }
   | { type: 'REWARD_OFFERED'; options: Reward[] }
   | { type: 'REWARD_CHOSEN'; reward: Reward | null }

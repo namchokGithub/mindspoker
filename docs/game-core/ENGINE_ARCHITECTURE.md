@@ -22,6 +22,7 @@ src/
     evaluate-hand.ts    # ตรวจสอบ Poker Hand และ Scoring Cards
     effects.ts          # Conditions, Amounts, Operations และ Retriggers
     contract.ts         # เงื่อนไขของ Contract
+    opponent.ts         # การเลือก Opponent และการหงายไพ่
     score.ts            # Scoring Pipeline และ Scoring Steps
     game.ts             # startRun, applyAction, previewHand, previewSacrifice
     replay.ts           # replayRun
@@ -36,6 +37,7 @@ src/
     relics.ts           # Relics ซึ่งเป็น Modifier ตั้งต้นและแทนค่าบางส่วนของการตั้งค่า Run
     quests.ts           # Quest, บทของเนื้อเรื่อง และการนับความคืบหน้าจาก Events
     contracts.ts        # ข้อมูลของ Contract
+    opponents.ts        # ข้อมูลของ Opponent
     game-config.ts      # Configuration ของ Run ปกติ
     challenges.ts       # กติกาและเป้าของ Challenge
     modifiers.test.ts   # ทดสอบ Modifier ทีละใบและทีละคู่
@@ -59,8 +61,9 @@ app / features ──> stores/game-store ──> engine/index
 
 engine/index ──> replay, game, config, types
 replay ───────> game, types
-game ─────────> contract, score, effects, rules, rng, card, config, types
+game ─────────> contract, opponent, score, effects, rules, rng, card, config, types
 contract ─────> rules, types
+opponent ─────> effects, rules, rng, types
 score ────────> evaluate-hand, effects, rules, types
 effects, rules, evaluate-hand, rng, card, config ──> types
 ```
@@ -68,7 +71,7 @@ effects, rules, evaluate-hand, rng, card, config ──> types
 - ห้ามมี Circular Dependency และ `types.ts` ต้องไม่ import ไฟล์อื่น
 - โค้ดนอก Engine ต้อง import จาก `@/engine` เท่านั้น ห้ามเข้าถึงไฟล์ภายในโดยตรง ยกเว้นเทสต์ที่ใช้ `@/engine/testing`
 - Engine ห้าม import จาก `content`, `stores` หรือ UI โดยรับ Modifier ผ่าน `GameConfig`
-- `src/engine/index.ts` ส่งออก `startRun`, `applyAction`, `previewHand`, `previewSacrifice`, `replayRun`, `createDefaultConfig`, `getContractDefinition`, `getActiveRules`, `getHandBase`, `getRoundMoney`, `getTargetScore`, `ENGINE_VERSION` และ Types ที่แอปต้องใช้
+- `src/engine/index.ts` ส่งออก `startRun`, `applyAction`, `previewHand`, `previewSacrifice`, `replayRun`, `createDefaultConfig`, `getContractDefinition`, `getOpponentDefinition`, `getRaise`, `getMaxTargetScore`, `getActiveRules`, `getHandBase`, `getRoundMoney`, `getTargetScore`, `ENGINE_VERSION` และ Types ที่แอปต้องใช้
 
 ### Internal Functions
 
@@ -98,6 +101,7 @@ Types ทั้งหมดอยู่ใน `types.ts` ส่วนที่�
 | Special Cards | `EnhancementDefinition`, `ScoringOperationType`                                                        | Requirements: Special Cards                |
 | Evolution     | `EvolutionDefinition`, `SacrificePreview`                                                              | Requirements: Sacrifice and Evolution      |
 | Contracts     | `ContractDefinition`, `Contract`                                                                       | Requirements: Contracts                    |
+| Opponents     | `OpponentDefinition`, `OpponentState`                                                                  | Requirements: Opponents                    |
 | Rules         | `GameRules`, `RuleChange`, `Retrigger`                                                                 | Requirements: Modifier System              |
 | Config/Replay | `GameConfig`, `ReplayRecord`                                                                           | Requirements: Configuration System, Replay |
 | Cards         | `Card`, `Rank`, `Suit`                                                                                 | โค้ดปัจจุบันใน `src/engine/`                   |
@@ -158,6 +162,7 @@ interface GameState {
   round: number // เริ่มจาก 1
 
   score: number
+  targetScore: number // รวมที่ Opponent เพิ่มแล้ว
   playsRemaining: number
   discardsRemaining: number
   sacrificesRemaining: number // เริ่มใหม่ทุก Round
@@ -176,11 +181,13 @@ interface GameState {
   shop: Shop | null // เปิดระหว่างเลือกรางวัลกับเริ่ม Round ถัดไป
   contractOffers: string[] // Definition ID ที่รับได้
   contract: Contract | null
-  rng: { shuffle: RngState; reward: RngState; shop: RngState; contract: RngState }
+  opponent: OpponentState | null // อยู่จนเริ่ม Round ถัดไป
+  nextOpponentId: string | null
+  rng: { shuffle: RngState; reward: RngState; shop: RngState; contract: RngState; opponent: RngState }
 }
 ```
 
-- Target Score คือ `getTargetScore(config, round)` ซึ่งรวม Round ของ Endless
+- Target Score ปัจจุบันคือ `state.targetScore` ส่วนค่าเริ่มต้นคือ `getTargetScore(config, round)` ซึ่งรวม Round ของ Endless
 - ไพ่ที่จั่วใหม่ต่อท้าย `hand` และการเรียงเพื่อแสดงผลทำใน UI
 - Modifier Instance ID ใช้รูปแบบ `modifier-0`, `modifier-1` ตามลำดับใน `startingModifierIds` แล้วนับต่อเมื่อได้รับรางวัล
 
@@ -225,6 +232,8 @@ type GameEvent =
   | { type: 'CONTRACT_ACCEPTED'; definitionId: string; stake: number }
   | { type: 'CONTRACT_COMPLETED'; definitionId: string; payout: number }
   | { type: 'CONTRACT_FAILED'; definitionId: string; stake: number }
+  | { type: 'OPPONENT_REVEALED'; definitionId: string; card: OpponentState['revealedCards'][number]; targetScore: number }
+  | { type: 'OPPONENT_BEATEN'; definitionId: string; raises: number; money: number }
   | { type: 'RUN_WON' }
   | { type: 'RUN_CONTINUED' }
   | { type: 'RUN_LOST'; round: number; score: number }
@@ -244,6 +253,8 @@ type GameEvent =
 | Discard           | `CARDS_DISCARDED`, `CARDS_DRAWN`, ...                                                              |
 
 ผลของ Contract อยู่หลัง `ROUND_WON` และ Effect ของ Round ถ้าผิดเงื่อนไขก่อนจบ Round จะอยู่หลัง Event ของ Action นั้น ส่วน `CONTRACTS_OFFERED` อยู่ก่อน `SHOP_OPENED`
+
+ใน Round ที่มี Opponent `OPPONENT_REVEALED` อยู่หลังผลของ Contract และก่อน `CARDS_DRAWN` ส่วน `OPPONENT_BEATEN` อยู่หลังผลของ Contract และก่อน `RUN_WON` หรือ `MONEY_EARNED`
 
 เมื่อ `drawCards` ทำงาน ให้ส่ง `EFFECT_TRIGGERED` ก่อน `CARDS_DRAWN` ที่มี `reason: 'effect'` และถ้าไม่มีไพ่ให้จั่ว ไม่ต้องส่งทั้งสอง Event
 

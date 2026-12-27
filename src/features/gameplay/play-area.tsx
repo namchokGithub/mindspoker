@@ -5,7 +5,6 @@ import { getCardEffectName, getCardName } from '@/components/cards/card-name'
 import { Button } from '@/components/ui/button'
 import { getEvolution } from '@/content/evolutions'
 import {
-  getTargetScore,
   type Card,
   type EffectSource,
   type GameEvent,
@@ -106,7 +105,7 @@ export function PlayArea({
           <p>
             {t.table.lostSummary(
               formatNumber(game.score),
-              formatNumber(getTargetScore(game.config, game.round)),
+              formatNumber(game.targetScore),
               game.round,
             )}
           </p>

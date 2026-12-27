@@ -1,6 +1,6 @@
 import { en, type Messages } from '@/i18n/en'
 
-/** Names of poker hands, modifiers, special cards, evolutions, contracts, and classes stay in English, as Thai players know them. */
+/** Names of poker hands, modifiers, special cards, evolutions, contracts, opponents, and classes stay in English, as Thai players know them. */
 export const th: Messages = {
   version: (version) => `เวอร์ชัน ${version}`,
   backToMenu: 'กลับเมนูหลัก',
@@ -187,6 +187,22 @@ export const th: Messages = {
     failed: (stake) => `ผิดสัญญา เสีย $${stake}`,
   },
 
+  opponent: {
+    label: 'คู่ต่อสู้',
+    cards: 'ไพ่ของคู่ต่อสู้',
+    hiddenCard: 'ไพ่คว่ำ',
+    card: (card, isRaise) => (isRaise ? `${card} เพิ่มเป้าหมาย` : card),
+    rule: (cards, amount) => `${cards}: เป้า +${amount} ต่อใบ`,
+    highest: (target) => `เป้าสูงสุด ${target}`,
+    revealed: (name, card, amount) =>
+      `${name} หงาย ${card}: ${amount === null ? 'เป้าหมายเท่าเดิม' : `เป้าหมาย +${amount}`}`,
+    beaten: (name, money) => `ชนะ ${name} ได้เงิน $${money}`,
+    next: (name) => `คู่ต่อสู้รอบหน้า: ${name}`,
+    start: (target) => `เริ่มที่เป้า ${target}`,
+    howItWorks: 'หงายไพ่ 1 ใบทุกครั้งที่คุณเล่นหรือสละไพ่แล้วยังไม่ชนะรอบ',
+    afterSacrifice: (name) => `หลังจากนั้น ${name} จะหงายไพ่ 1 ใบ และเป้าหมายอาจเพิ่มขึ้น`,
+  },
+
   removeCard: {
     title: 'ลบไพ่',
     open: (price) => `ลบไพ่ 1 ใบ $${price}`,
@@ -217,7 +233,7 @@ export const th: Messages = {
   history: {
     button: 'ประวัติ',
     title: 'ประวัติเกมนี้',
-    description: 'ทุกครั้งที่เล่น สละไพ่ ทิ้งไพ่ รับรางวัล รับสัญญาเดิมพัน และซื้อของ เรียงจากล่าสุด',
+    description: 'ทุกครั้งที่เล่น สละไพ่ ทิ้งไพ่ รับรางวัล รับสัญญาเดิมพัน เจอคู่ต่อสู้ และซื้อของ เรียงจากล่าสุด',
     round: (round) => `รอบ ${round}`,
     empty: 'ยังไม่ได้เล่น',
     discarded: 'ทิ้งไพ่',
@@ -319,6 +335,9 @@ export const th: Messages = {
     'big-hands': 'มือแข็ง',
     'best-hand': 'ตูมเดียวจบ',
     endless: 'ไปให้ไกลกว่าเดิม',
+    'first-duel': 'ดวลครั้งแรก',
+    'all-duels': 'ไม่เหลือใครแล้ว',
+    'calm-duel': 'ปล่อยวาง',
   },
 
   questDescriptions: {
@@ -332,6 +351,9 @@ export const th: Messages = {
     'big-hands': (goal) => `เล่น Straight หรือมือที่ใหญ่กว่า ${goal} ครั้ง`,
     'best-hand': (goal) => `ทำ ${goal.toLocaleString('en')} คะแนนขึ้นไปในการเล่นครั้งเดียว`,
     endless: (goal) => `ชนะรอบ ${goal} ในโหมดไม่รู้จบ`,
+    'first-duel': () => 'ชนะคู่ต่อสู้ 1 ครั้ง',
+    'all-duels': (goal) => `ชนะคู่ต่อสู้ครบทั้ง ${goal} คน`,
+    'calm-duel': () => 'ชนะ Past Self โดยเป้าหมายไม่เพิ่มขึ้นเลย',
   },
 
   story: {
@@ -423,6 +445,15 @@ export const th: Messages = {
     overkill: 'ชนะด้วยคะแนนอย่างน้อย 150% ของเป้าหมาย',
     martyr: 'ชนะรอบที่สละไพ่',
     'last-stand': 'ชนะด้วยการเล่นครั้งสุดท้าย',
+  },
+
+  opponentNames: en.opponentNames,
+
+  opponentCards: {
+    gatekeeper: 'J, Q, K, A',
+    moneylender: 'ไพ่สีแดง',
+    gravedigger: '2 ถึง 6',
+    'past-self': '10 ถึง A',
   },
 
   modifierNames: en.modifierNames,

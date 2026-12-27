@@ -4,6 +4,7 @@ import type { ContractId } from '@/content/contracts'
 import type { EnhancementId } from '@/content/enhancements'
 import type { EvolutionId } from '@/content/evolutions'
 import type { Difficulty } from '@/content/game-config'
+import type { OpponentId } from '@/content/opponents'
 import type { ModifierId } from '@/content/modifiers'
 import type { ChapterId, QuestId } from '@/content/quests'
 import type { RelicId } from '@/content/relics'
@@ -214,6 +215,24 @@ export const en = {
     failed: (stake: number) => `Broken, $${stake} lost`,
   },
 
+  opponent: {
+    label: 'Opponent',
+    cards: 'Cards of the opponent',
+    hiddenCard: 'Hidden card',
+    card: (card: string, isRaise: boolean) => (isRaise ? `${card}, raised the target` : card),
+    /** The cards come from `opponentCards`. */
+    rule: (cards: string, amount: string) => `${cards}: target +${amount} each.`,
+    highest: (target: string) => `Up to ${target}.`,
+    /** The amount is null when the card does not raise the target. */
+    revealed: (name: string, card: string, amount: string | null) =>
+      `${name} reveals ${card}: ${amount === null ? 'the target stays' : `target +${amount}`}`,
+    beaten: (name: string, money: number) => `${name} beaten, +$${money}`,
+    next: (name: string) => `Next opponent: ${name}`,
+    start: (target: string) => `Target ${target}.`,
+    howItWorks: 'Reveals 1 card after each play or sacrifice that does not win the round.',
+    afterSacrifice: (name: string) => `${name} then reveals 1 card and may raise the target.`,
+  },
+
   removeCard: {
     title: 'Remove a card',
     open: (price: number) => `Remove a card for $${price}`,
@@ -247,7 +266,7 @@ export const en = {
     button: 'History',
     title: 'Run history',
     description:
-      'Every hand, sacrifice, discard, reward, contract, and purchase in this run. Latest first.',
+      'Every hand, sacrifice, discard, reward, contract, opponent, and purchase in this run. Latest first.',
     round: (round: number) => `Round ${round}`,
     empty: 'Nothing played yet.',
     discarded: 'Discarded',
@@ -379,6 +398,9 @@ export const en = {
     'big-hands': 'Strong Hands',
     'best-hand': 'One Big Moment',
     endless: 'Beyond the End',
+    'first-duel': 'First Duel',
+    'all-duels': 'No One Left',
+    'calm-duel': 'At Peace',
   } satisfies Record<QuestId, string>,
 
   questDescriptions: {
@@ -392,6 +414,9 @@ export const en = {
     'big-hands': (goal: number) => `Play ${goal} hands that are a Straight or stronger.`,
     'best-hand': (goal: number) => `Score ${goal.toLocaleString('en')} or more with one hand.`,
     endless: (goal: number) => `Win round ${goal} in Endless.`,
+    'first-duel': () => 'Beat an opponent.',
+    'all-duels': (goal: number) => `Beat all ${goal} opponents.`,
+    'calm-duel': () => 'Beat Past Self before the target goes up.',
   } satisfies Record<QuestId, (goal: number) => string>,
 
   story: {
@@ -509,6 +534,21 @@ export const en = {
     martyr: 'Win a round with a sacrifice.',
     'last-stand': 'Win with your last play.',
   } satisfies Record<ContractId, string>,
+
+  opponentNames: {
+    gatekeeper: 'Gatekeeper',
+    moneylender: 'Moneylender',
+    gravedigger: 'Gravedigger',
+    'past-self': 'Past Self',
+  } satisfies Record<OpponentId, string>,
+
+  /** The cards that raise the target. */
+  opponentCards: {
+    gatekeeper: 'J, Q, K, A',
+    moneylender: 'Red cards',
+    gravedigger: '2 to 6',
+    'past-self': '10 to A',
+  } satisfies Record<OpponentId, string>,
 
   modifierNames: {
     'heart-boost': 'Heart Boost',

@@ -72,7 +72,7 @@ The demo is a static site on GitHub Pages: <https://namchokgithub.github.io/mind
 
 ## Project Status
 
-Early Development, version 0.4.0-beta — a full six-round run is playable in Easy, Normal, or Hard, in Thai or English. After each round, players choose a modifier or a hand level, spend money in the shop, and can stake money on a contract. Once per round, a hand can be sacrificed to evolve its cards. A won run can continue in endless mode, where targets keep growing until the player loses. Four challenges change the rules of a run. Each profile picks one of six classes, completes quests and a six-chapter story to earn coins, and buys relics for later runs. Any run can be replayed from its seed. Up to five profiles and the settings are saved in the browser. Scoring is animated with sound effects.
+Early Development, version 0.4.0-beta — a full six-round run is playable in Easy, Normal, or Hard, in Thai or English. After each round, players choose a modifier or a hand level, spend money in the shop, and can stake money on a contract. In rounds 3 and 6, an opponent can raise the target during the round. Once per round, a hand can be sacrificed to evolve its cards. A won run can continue in endless mode, where targets keep growing until the player loses. Four challenges change the rules of a run. Each profile picks one of six classes, completes quests and a six-chapter story to earn coins, and buys relics for later runs. Any run can be replayed from its seed. Up to five profiles and the settings are saved in the browser. Scoring is animated with sound effects.
 
 Finished work is listed in [`CHANGELOG.md`](CHANGELOG.md), and remaining work in [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md).
 

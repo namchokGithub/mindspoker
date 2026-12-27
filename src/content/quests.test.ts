@@ -5,6 +5,7 @@ import { emptyRecords, type Records } from '@/stores/records-store'
 
 import { classIds } from './classes'
 import { createGameConfig } from './game-config'
+import { opponentIds } from './opponents'
 import {
   countEvents,
   chapters,
@@ -68,6 +69,22 @@ describe('counting', () => {
       contracts: 1,
     })
   })
+})
+
+it.each([
+  ['past-self', 0, 1],
+  ['past-self', 1, 0],
+  ['gatekeeper', 0, 0],
+])('after beating %s with %i raises, counts %i calm duels', (definitionId, raises, calmDuels) => {
+  const event: GameEvent = { type: 'OPPONENT_BEATEN', definitionId, raises, money: 3 }
+  expect(countEvents(emptyStats, [event], state).calmDuels).toBe(calmDuels)
+})
+
+it('counts different opponents', () => {
+  const getIds = (beatenOpponents: Records['beatenOpponents']) =>
+    getCompletedQuests({ ...emptyRecords, beatenOpponents }).map(({ id }) => id)
+  expect(getIds(['gatekeeper'])).toEqual(['first-duel'])
+  expect(getIds([...opponentIds])).toEqual(['first-duel', 'all-duels'])
 })
 
 describe('progress', () => {

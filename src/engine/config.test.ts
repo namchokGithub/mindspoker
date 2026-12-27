@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { createDefaultConfig, validateConfig } from './config'
-import type { GameConfig } from './types'
+import type { GameConfig, OpponentDefinition } from './types'
 
 describe('createDefaultConfig', () => {
   it('is valid and survives JSON serialization', () => {
@@ -28,6 +28,13 @@ describe('createDefaultConfig', () => {
     expect(createDefaultConfig().deck).toHaveLength(52)
   })
 })
+
+const opponent: OpponentDefinition = {
+  id: 'a',
+  raisedBy: { type: 'cardSuit', suits: ['hearts'] },
+  raisePercent: 10,
+  money: 1,
+}
 
 describe('validateConfig', () => {
   const invalidChanges: [string, (config: GameConfig) => void][] = [
@@ -76,6 +83,11 @@ describe('validateConfig', () => {
     ['pokerHands.pair.chips', (c) => (c.pokerHands.pair.chips = NaN)],
     ['pokerHands.pair.multiplier', (c) => (c.pokerHands.pair.multiplier = Infinity)],
     ['rounds[1].targetScore', (c) => (c.rounds[1].targetScore = 0)],
+    ['rounds', (c) => (c.rounds[1].opponentIds = ['nobody'])],
+    ['endlessOpponentInterval', (c) => (c.endlessOpponentInterval = -1)],
+    ['a.raisePercent', (c) => (c.opponentDefinitions = [{ ...opponent, raisePercent: 0 }])],
+    ['a.money', (c) => (c.opponentDefinitions = [{ ...opponent, money: -1 }])],
+    ['opponentDefinitions', (c) => (c.opponentDefinitions = [opponent, opponent])],
   ]
 
   it.each(invalidChanges)('rejects an invalid %s', (name, change) => {

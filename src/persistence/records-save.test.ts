@@ -8,7 +8,8 @@ it('restores the saved records', () => {
   const records = {
     bestRounds: { easy: 9, normal: 0, hard: 3 },
     completedChallenges: ['no-discards' as const, 'two-suits' as const],
-    stats: { ...emptyStats, roundsWon: 12, bestHand: 480.5 },
+    beatenOpponents: ['gatekeeper' as const, 'past-self' as const],
+    stats: { ...emptyStats, calmDuels: 1, roundsWon: 12, bestHand: 480.5 },
   }
 
   expect(restoreRecords(createRecordsSave(records))).toEqual(records)
@@ -20,12 +21,27 @@ it('restores records from before challenges, quests, and Hard, and ignores unkno
   expect(restoreRecords(bestRounds)).toEqual({
     bestRounds: { ...bestRounds, hard: 0 },
     completedChallenges: [],
+    beatenOpponents: [],
     stats: emptyStats,
   })
   expect(restoreRecords({ ...bestRounds, challenges: ['removed', 'no-shop'] })).toEqual({
     bestRounds: { ...bestRounds, hard: 0 },
     completedChallenges: ['no-shop'],
+    beatenOpponents: [],
     stats: emptyStats,
+  })
+})
+
+it('keeps stats from before opponents, and ignores unknown opponents', () => {
+  const { calmDuels, ...oldStats } = { ...emptyStats, runsWon: 4 }
+  const old = { easy: 9, normal: 2, hard: 1, stats: oldStats }
+
+  expect(restoreRecords(old)).toMatchObject({
+    beatenOpponents: [],
+    stats: { runsWon: 4, calmDuels },
+  })
+  expect(restoreRecords({ ...old, opponents: ['removed', 'gatekeeper'] })).toMatchObject({
+    beatenOpponents: ['gatekeeper'],
   })
 })
 

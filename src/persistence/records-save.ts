@@ -1,6 +1,7 @@
 import * as z from 'zod/mini'
 
 import { challengeIds } from '@/content/challenges'
+import { opponentIds } from '@/content/opponents'
 import { emptyStats } from '@/content/quests'
 import type { Records } from '@/stores/records-store'
 
@@ -12,6 +13,8 @@ const recordsSchema = z.object({
   hard: z._default(count, 0),
   // Records saved before challenges existed do not have this field.
   challenges: z._default(z.array(z.string()), []),
+  // Records saved before opponents existed do not have this field.
+  opponents: z._default(z.array(z.string()), []),
   // Records saved before quests existed do not have this field.
   stats: z._default(
     z.object({
@@ -23,23 +26,31 @@ const recordsSchema = z.object({
       contracts: count,
       bigHands: count,
       bestHand: z.number().check(z.nonnegative()),
+      // Missing in stats from before opponents.
+      calmDuels: z._default(count, 0),
     }),
     emptyStats,
   ),
 })
 
-export function createRecordsSave({ bestRounds, completedChallenges, stats }: Records) {
-  return { ...bestRounds, challenges: completedChallenges, stats }
+export function createRecordsSave({
+  bestRounds,
+  completedChallenges,
+  beatenOpponents,
+  stats,
+}: Records) {
+  return { ...bestRounds, challenges: completedChallenges, opponents: beatenOpponents, stats }
 }
 
 export function restoreRecords(value: unknown): Records | null {
   const save = recordsSchema.safeParse(value)
   if (!save.success) return null
 
-  const { challenges, stats, ...bestRounds } = save.data
+  const { challenges, opponents, stats, ...bestRounds } = save.data
   return {
     bestRounds,
     completedChallenges: challengeIds.filter((id) => challenges.includes(id)),
+    beatenOpponents: opponentIds.filter((id) => opponents.includes(id)),
     stats,
   }
 }

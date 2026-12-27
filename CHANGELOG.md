@@ -4,6 +4,17 @@ Finished work, latest first. Remaining work is in `docs/IMPLEMENTATION_PLAN.md`.
 
 ## Unreleased
 
+Unfinished runs from 0.4.0-beta cannot be continued. Profiles, coins, relics, and records are kept.
+
+### Added
+
+- Opponents in rounds 3 and 6, and in every third round of Endless. After each play or sacrifice that does not win the round, the opponent reveals a card that may raise the target. Beating one pays $3. Challenges do not have opponents.
+- Three quests about beating opponents, worth 60 coins.
+
+### Changed
+
+- The first targets of rounds 3 and 6 are lower, because opponents can raise them.
+
 ### Fixed
 
 - A run with relics can be continued after the page is reloaded. Before, it was lost.

@@ -53,6 +53,7 @@ export function createChallengeConfig(id: ChallengeId): GameConfig {
     ...createGameConfig(),
     rounds: targetScores.map((targetScore) => ({ targetScore })),
     endlessGrowth: null,
+    opponentDefinitions: [],
     ...changes,
   }
 }

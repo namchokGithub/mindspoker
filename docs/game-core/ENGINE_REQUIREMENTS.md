@@ -26,6 +26,7 @@
 | `evaluate-hand.ts` | ตรวจสอบ Poker Hand และ Scoring Cards                 |
 | `score.ts`         | คำนวณคะแนนและ Scoring Steps                          |
 | `contract.ts`      | ตรวจเงื่อนไขของ Contract                                |
+| `opponent.ts`      | เลือก Opponent หงายไพ่ และคำนวณเป้าที่เพิ่ม               |
 | `effects.ts`       | การทำงานของ Condition, Operation และ Retrigger       |
 | `replay.ts`        | เล่น Run ซ้ำจาก Replay Record                          |
 | `game.ts`          | Validation, Action, Events และความคืบหน้าของ Round/Run |
@@ -322,6 +323,27 @@ interface Contract {
 - ตัดสินเมื่อชนะ Round และ `failed` ทันทีเมื่อเงื่อนไขกลับมาเป็นจริงไม่ได้แล้ว
 - ผลอยู่ใน State จนเริ่ม Round ถัดไปหรือรับ Contract ใหม่
 
+### Opponents
+
+```ts
+interface OpponentDefinition {
+  id: string
+  raisedBy: Condition // เฉพาะ cardSuit หรือ cardRank
+  raisePercent: number // ของเป้าเริ่มต้นของ Round
+  money: number // จ่ายเมื่อชนะ Round
+}
+
+interface OpponentState {
+  definitionId: string
+  hiddenCards: { rank: Rank; suit: Suit }[] // UI ห้ามแสดงหน้าไพ่
+  revealedCards: { rank: Rank; suit: Suit; isRaise: boolean }[]
+}
+```
+
+- `rounds[].opponentIds` คือ Opponent ที่สุ่มได้ใน Round นั้น ส่วน Endless ใช้ `endlessOpponentInterval`
+- เลือก Opponent ของ Round ถัดไปเมื่อชนะ Round และเก็บใน `nextOpponentId`
+- เป้าปัจจุบันอยู่ใน `state.targetScore` ส่วน `getTargetScore(config, round)` คือเป้าเริ่มต้น
+
 ### Rule Changes
 
 ```ts
@@ -424,6 +446,8 @@ Modifier 12 ใบอยู่ใน `src/content/modifiers.ts` ซึ่งเ�
 | `CONTRACT_ACCEPTED`    | รับ Contract พร้อมเงินเดิมพัน                                           |
 | `CONTRACT_COMPLETED`   | ทำสำเร็จ พร้อมเงินที่ได้                                                 |
 | `CONTRACT_FAILED`      | ผิดเงื่อนไข พร้อมเงินที่เสีย                                               |
+| `OPPONENT_REVEALED`    | Opponent หงายไพ่ พร้อมเป้าหลังหงาย                                     |
+| `OPPONENT_BEATEN`      | ชนะ Opponent พร้อมจำนวนครั้งที่เป้าเพิ่มและเงินที่ได้                       |
 | `RUN_WON`              | ชนะ Run ส่งต่อจาก `ROUND_WON`                                        |
 | `RUN_CONTINUED`        | เล่นต่อใน Endless หลังชนะ Run                                         |
 | `RUN_LOST`             | แพ้ Round ซึ่งทำให้จบ Run                                              |
@@ -438,7 +462,7 @@ Modifier 12 ใบอยู่ใน `src/content/modifiers.ts` ซึ่งเ�
 - ใช้อัลกอริทึม `sfc32` ที่เขียนไว้ใน Engine และแปลง Seed ด้วย `cyrb128` เพื่อให้ผลไม่เปลี่ยนตามเวอร์ชันของ Library
 - Shuffle ด้วย Fisher–Yates โดยเริ่มจากลำดับไพ่ใน Deck เสมอ
 - แยก Stream ตามการใช้งาน เช่น `shuffle` โดยสร้างจาก Seed กับชื่อ Stream เพื่อไม่ให้ Random Events ใหม่เปลี่ยนลำดับไพ่
-- มี Stream `shuffle` สำหรับไพ่, `reward` สำหรับรางวัล, `shop` สำหรับสินค้า และ `contract` สำหรับ Contract การซื้อของจึงไม่เปลี่ยนไพ่หรือรางวัลที่สุ่มได้
+- มี Stream `shuffle` สำหรับไพ่, `reward` สำหรับรางวัล, `shop` สำหรับสินค้า `contract` สำหรับ Contract และ `opponent` สำหรับ Opponent การซื้อของจึงไม่เปลี่ยนไพ่หรือรางวัลที่สุ่มได้
 
 ## Replay
 
@@ -502,6 +526,8 @@ interface GameConfig {
   evolutionDefinitions: EvolutionDefinition[]
   contractDefinitions: ContractDefinition[]
   contractChoices: number // จำนวนที่เสนอ, 0 คือปิด
+  opponentDefinitions: OpponentDefinition[]
+  endlessOpponentInterval: number // ทุกกี่ Round ใน Endless, 0 คือปิด
   maxEffectDrawsPerAction: number
 }
 ```

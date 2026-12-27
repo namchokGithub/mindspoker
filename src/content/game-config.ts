@@ -2,6 +2,7 @@ import { contracts } from '@/content/contracts'
 import { enhancements } from '@/content/enhancements'
 import { evolutions } from '@/content/evolutions'
 import { modifiers } from '@/content/modifiers'
+import { opponents, roundOpponents } from '@/content/opponents'
 import { createDefaultConfig, type GameConfig, type LeveledHandType } from '@/engine'
 
 type RewardPoolItem = GameConfig['rewardPool'][number]
@@ -20,11 +21,12 @@ const handTypes: LeveledHandType[] = [
 
 export type Difficulty = 'easy' | 'normal' | 'hard'
 
+/** An opponent can raise the targets of rounds 3 and 6 during the round. */
 export const difficulties: Record<Difficulty, { targetScores: number[] }> = {
-  easy: { targetScores: [200, 300, 500, 900, 1500, 2200] },
-  normal: { targetScores: [350, 600, 950, 1550, 2400, 3600] },
+  easy: { targetScores: [200, 300, 450, 900, 1500, 2000] },
+  normal: { targetScores: [350, 600, 850, 1550, 2400, 3300] },
   // Tuned by simulation, so a strong bot with three relics wins about 75% of its runs.
-  hard: { targetScores: [450, 850, 1500, 2700, 4500, 7200] },
+  hard: { targetScores: [450, 850, 1350, 2700, 4500, 6100] },
 }
 
 /** Undefined for a challenge, or when the targets do not match any difficulty. */
@@ -44,8 +46,13 @@ export function getDifficulty({ rounds, endlessGrowth }: GameConfig): Difficulty
 export function createGameConfig(difficulty: Difficulty = 'easy'): GameConfig {
   return {
     ...createDefaultConfig(),
-    rounds: difficulties[difficulty].targetScores.map((targetScore) => ({ targetScore })),
+    rounds: difficulties[difficulty].targetScores.map((targetScore, index) => ({
+      targetScore,
+      opponentIds: roundOpponents[index + 1],
+    })),
     endlessGrowth: 1.5,
+    opponentDefinitions: opponents,
+    endlessOpponentInterval: 3,
     modifierDefinitions: modifiers.map(({ id, ruleChanges, retriggers, effects }) => ({
       id,
       ruleChanges,

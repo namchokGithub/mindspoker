@@ -2,6 +2,7 @@ import { create } from 'zustand'
 
 import type { ChallengeId } from '@/content/challenges'
 import type { Difficulty } from '@/content/game-config'
+import { opponentIds, type OpponentId } from '@/content/opponents'
 import { countEvents, emptyStats, type PlayStats } from '@/content/quests'
 import type { GameEvent, GameState } from '@/engine'
 
@@ -9,6 +10,7 @@ export interface Records {
   /** The most rounds won in one run, for each difficulty. */
   bestRounds: Record<Difficulty, number>
   completedChallenges: ChallengeId[]
+  beatenOpponents: OpponentId[]
   /** Used by quests. */
   stats: PlayStats
 }
@@ -23,6 +25,7 @@ interface RecordsState extends Records {
 export const emptyRecords: Records = {
   bestRounds: { easy: 0, normal: 0, hard: 0 },
   completedChallenges: [],
+  beatenOpponents: [],
   stats: emptyStats,
 }
 
@@ -41,5 +44,14 @@ export const useRecordsStore = create<RecordsState>()((set, get) => ({
       set({ completedChallenges: [...completedChallenges, id] })
     }
   },
-  recordEvents: (events, state) => set({ stats: countEvents(get().stats, events, state) }),
+  recordEvents: (events, state) => {
+    const { stats, beatenOpponents } = get()
+    const isBeaten = (id: OpponentId) =>
+      beatenOpponents.includes(id) ||
+      events.some((event) => event.type === 'OPPONENT_BEATEN' && event.definitionId === id)
+    set({
+      stats: countEvents(stats, events, state),
+      beatenOpponents: opponentIds.filter(isBeaten),
+    })
+  },
 }))

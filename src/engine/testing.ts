@@ -4,6 +4,7 @@ import { expect } from 'vitest'
 import { createDefaultConfig } from './config'
 import { applyAction, ENGINE_VERSION, previewHand, previewSacrifice, startRun } from './game'
 import { replayRun } from './replay'
+import { getTargetScore } from './rules'
 import type { Card, GameAction, GameConfig, GameEvent, GameState, Rank, Suit } from './types'
 
 const SUITS: Record<string, Suit> = { S: 'spades', H: 'hearts', D: 'diamonds', C: 'clubs' }
@@ -44,6 +45,7 @@ export function createState(
     hand: ids.slice(0, handSize),
     drawPile: ids.slice(handSize),
     modifiers: state.modifiers.map((modifier) => ({ ...modifier, counters: {} })),
+    targetScore: getTargetScore(state.config, options.state?.round ?? 1),
     ...options.state,
   })
 }
@@ -68,6 +70,8 @@ export function expectInvariants(state: GameState) {
   expect(state.deck.every((card) => !(card.enhancementId && card.evolutionId))).toBe(true)
   expect(Number.isSafeInteger(state.money) && state.money >= 0).toBe(true)
   expect(state.contractOffers.length === 0 || state.status === 'roundWon').toBe(true)
+  expect(state.nextOpponentId === null || state.status === 'roundWon').toBe(true)
+  expect(state.targetScore).toBeGreaterThanOrEqual(getTargetScore(state.config, state.round))
   expect(state.shop === null || state.status === 'roundWon').toBe(true)
   expect(Number.isSafeInteger(state.score) && state.score >= 0).toBe(true)
   expect(JSON.parse(JSON.stringify(state))).toEqual(state)

@@ -5,8 +5,10 @@ import { MiniCards } from '@/components/cards/mini-cards'
 import { getContract } from '@/content/contracts'
 import { getEvolution } from '@/content/evolutions'
 import { getModifier } from '@/content/modifiers'
+import { getOpponent } from '@/content/opponents'
 import {
   ENGINE_VERSION,
+  getRaise,
   replayRun,
   type GameAction,
   type GameEvent,
@@ -46,6 +48,7 @@ function getHistory({ runId, seed, config }: GameState, actions: GameAction[]): 
       const entry = current?.entries.at(-1)
       if (entry) entry.earned = (entry.earned ?? 0) + event.outcome.amount
     }
+    if (current && event.type === 'OPPONENT_REVEALED') current.targetScore = event.targetScore
     if (event.type === 'ROUND_STARTED') {
       rounds.push({ round: event.round, targetScore: event.targetScore, score: 0, entries: [] })
     } else if (current && event.type === 'HAND_PLAYED') {
@@ -61,7 +64,9 @@ function getHistory({ runId, seed, config }: GameState, actions: GameAction[]): 
       event.type === 'CARD_REMOVED' ||
       event.type === 'CONTRACT_ACCEPTED' ||
       event.type === 'CONTRACT_COMPLETED' ||
-      event.type === 'CONTRACT_FAILED'
+      event.type === 'CONTRACT_FAILED' ||
+      event.type === 'OPPONENT_REVEALED' ||
+      event.type === 'OPPONENT_BEATEN'
     ) {
       current?.entries.push({ event, evolvedCardIds })
     }
@@ -93,6 +98,7 @@ interface RunHistoryProps {
 /** The latest round and action come first. */
 export function RunHistory({ game, actions }: RunHistoryProps) {
   const t = useMessages()
+  const { config } = game
   const rounds = useMemo(() => getHistory(game, actions), [game, actions])
   // Removed cards are no longer in the deck, but earlier rounds still show them.
   const removedCards = rounds.flatMap(({ entries }) =>
@@ -100,7 +106,10 @@ export function RunHistory({ game, actions }: RunHistoryProps) {
   )
   const allCards = [...game.deck, ...removedCards]
 
-  const renderEntry = ({ event, evolvedCardIds, earned }: HistoryEntry): ReactNode => {
+  const renderEntry = (
+    { event, evolvedCardIds, earned }: HistoryEntry,
+    round: number,
+  ): ReactNode => {
     const getCards = (cardIds: string[]) =>
       cardIds.map((cardId) => {
         const card = allCards.find(({ id }) => id === cardId)!
@@ -182,6 +191,24 @@ export function RunHistory({ game, actions }: RunHistoryProps) {
             {getContractName(event.definitionId, t)}: {t.contract.failed(event.stake)}
           </p>
         )
+      case 'OPPONENT_REVEALED':
+        return (
+          <p className={event.card.isRaise ? 'text-primary' : 'text-muted-foreground'}>
+            {t.opponent.revealed(
+              t.opponentNames[getOpponent(event.definitionId).id],
+              getCardName(event.card, t),
+              event.card.isRaise
+                ? formatNumber(getRaise({ config, round }, event.definitionId))
+                : null,
+            )}
+          </p>
+        )
+      case 'OPPONENT_BEATEN':
+        return (
+          <p className="font-semibold text-primary">
+            {t.opponent.beaten(t.opponentNames[getOpponent(event.definitionId).id], event.money)}
+          </p>
+        )
       default:
         return null
     }
@@ -206,7 +233,7 @@ export function RunHistory({ game, actions }: RunHistoryProps) {
                   key={entries.length - index}
                   className="flex flex-wrap items-center justify-between gap-2 py-2"
                 >
-                  {renderEntry(entry)}
+                  {renderEntry(entry, round)}
                 </li>
               ))}
             </ol>

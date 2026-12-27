@@ -17,6 +17,11 @@ describe.each(challengeIds)('%s', (id) => {
     expect(getDifficulty(config)).toBeUndefined()
   })
 
+  it('has no opponents', () => {
+    expect(start(id).opponent).toBeNull()
+    expect(config.rounds.some(({ opponentIds }) => opponentIds)).toBe(false)
+  })
+
   it('has six rising targets and no endless mode', () => {
     const targets = config.rounds.map(({ targetScore }) => targetScore)
 

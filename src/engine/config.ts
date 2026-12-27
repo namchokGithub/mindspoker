@@ -82,6 +82,8 @@ export function createDefaultConfig(): GameConfig {
     },
     rounds: [200, 300, 400, 550, 750, 1000].map((targetScore) => ({ targetScore })),
     endlessGrowth: null,
+    opponentDefinitions: [],
+    endlessOpponentInterval: 0,
     modifierDefinitions: [],
     startingModifierIds: [],
     rewardPool: [],
@@ -216,6 +218,17 @@ export function validateConfig(config: GameConfig): void {
     throw new Error('Invalid config: endlessGrowth must be null or a number above 1')
   }
 
+  const opponentIds = config.opponentDefinitions.map(({ id }) => id)
+  if (new Set(opponentIds).size !== opponentIds.length) {
+    throw new Error('Invalid config: opponentDefinitions must not repeat an ID')
+  }
+  for (const { id, raisedBy, raisePercent, money } of config.opponentDefinitions) {
+    assertSupported(id, raisedBy.type, ['cardSuit', 'cardRank'])
+    assertInteger(`${id}.raisePercent`, raisePercent, 1)
+    assertInteger(`${id}.money`, money, 0)
+  }
+  assertInteger('endlessOpponentInterval', config.endlessOpponentInterval, 0)
+
   const definitionIds = config.modifierDefinitions.map(({ id }) => id)
   if (new Set(definitionIds).size !== definitionIds.length) {
     throw new Error('Invalid config: modifierDefinitions must not repeat an ID')
@@ -273,6 +286,7 @@ export function validateConfig(config: GameConfig): void {
     ['rewardPool', rewardModifierIds, definitionIds],
     ['rewardPool', rewardHandTypes, Object.keys(config.handLevelGains)],
     ['cardPool', config.cardPool, enhancementIds],
+    ['rounds', config.rounds.flatMap((round) => round.opponentIds ?? []), opponentIds],
   ] as const) {
     for (const id of ids) {
       if (!knownIds.includes(id)) {

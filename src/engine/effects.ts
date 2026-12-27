@@ -13,7 +13,7 @@ import type {
 } from './types'
 
 export interface EffectContext {
-  card?: Card
+  card?: Omit<Card, 'id'>
   handType?: PokerHandType
   cardCount?: number
 }
@@ -24,7 +24,7 @@ export type ResolvedOperation =
   | { type: 'drawCards'; count: number }
   | { type: 'addCounter'; counter: string; value: number }
 
-function matches(
+export function matches(
   conditions: Condition[],
   { card, handType, cardCount }: EffectContext,
   config: GameConfig,

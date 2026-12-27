@@ -87,3 +87,16 @@ it('reports a chapter in the action that completes it, and only once', () => {
   winRound(createGameConfig(), 2)
   expect(getChapters()).toEqual([])
 })
+
+it('remembers each beaten opponent once', () => {
+  const getBeaten = () => useRecordsStore.getState().beatenOpponents
+  const config = createGameConfig()
+  const rounds = [{ targetScore: 1, opponentIds: ['past-self'] }]
+
+  winRound({ ...config, rounds }, 1)
+  winRound({ ...config, rounds }, 1)
+  expect(getBeaten()).toEqual(['past-self'])
+
+  winRound({ ...config, rounds: [{ targetScore: 1, opponentIds: ['gatekeeper'] }] }, 1)
+  expect(getBeaten()).toEqual(['gatekeeper', 'past-self'])
+})

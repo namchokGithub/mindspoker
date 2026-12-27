@@ -10,7 +10,7 @@ import { getChallenge } from '@/content/challenges'
 import { getClass } from '@/content/classes'
 import {
   applyAction,
-  getTargetScore,
+  getRaise,
   previewHand,
   type GameAction,
   type GameConfig,
@@ -23,6 +23,7 @@ import { HandGuide } from '@/features/gameplay/hand-guide'
 import { InfoDialog } from '@/features/gameplay/info-dialog'
 import { getErrorMessage } from '@/features/gameplay/labels'
 import { ModifierBar } from '@/features/gameplay/modifier-bar'
+import { NextOpponent, OpponentBeaten, OpponentPanel } from '@/features/gameplay/opponent-panel'
 import { PlayArea } from '@/features/gameplay/play-area'
 import { QuestNotice } from '@/features/gameplay/quest-notice'
 import { RewardPicker } from '@/features/gameplay/reward-picker'
@@ -135,6 +136,7 @@ function Game({ game }: { game: GameState }) {
   const classId = getClass(config)
   const isEndless = game.round > config.rounds.length
 
+  const reveal = eventBatch?.events.find((event) => event.type === 'OPPONENT_REVEALED')
   const soundedBatchId = useRef(eventBatch?.id)
   useEffect(() => {
     if (!eventBatch || isAnimating || soundedBatchId.current === eventBatch.id) return
@@ -144,8 +146,10 @@ function Game({ game }: { game: GameState }) {
     else if (types.includes('ROUND_WON')) playSound('win')
     else if (getDiscardMoney(eventBatch.events) > 0) playSound('reward')
     else if (types.some((type) => rewardEvents.includes(type))) playSound('reward')
+    // Lower than in a score, because the target went up.
+    else if (reveal?.card.isRaise) playSound('multiplier', 0.6)
     else if (types.some((type) => slideEvents.includes(type))) playSound('slide')
-  }, [eventBatch, isAnimating])
+  }, [eventBatch, isAnimating, reveal])
 
   // Leaving the page or starting another run removes the old selection.
   useEffect(() => clear, [clear])
@@ -187,7 +191,22 @@ function Game({ game }: { game: GameState }) {
   const nextAction = canDo('nextRound') ? 'nextRound' : canDo('continueRun') ? 'continueRun' : null
 
   const preview = previewHand(game, selectedIds)
-  const targetScore = getTargetScore(config, game.round)
+  // The answer of the opponent also waits for the animation.
+  const { opponent } = game
+  const shownOpponent =
+    opponent && isAnimating && reveal
+      ? {
+          ...opponent,
+          // The same type as a hidden card, so the highest target stays right.
+          hiddenCards: [reveal.card, ...opponent.hiddenCards],
+          revealedCards: opponent.revealedCards.slice(0, -1),
+        }
+      : opponent
+  const targetScore =
+    isAnimating && reveal?.card.isRaise
+      ? game.targetScore - getRaise(game, reveal.definitionId)
+      : game.targetScore
+  const hasWonRound = !isAnimating && (status === 'roundWon' || status === 'runWon')
   // The result of a contract also waits for the animation. The line stays, so the hand never moves.
   const isContractDecided = eventBatch?.events.some(
     ({ type }) => type === 'CONTRACT_COMPLETED' || type === 'CONTRACT_FAILED',
@@ -262,6 +281,13 @@ function Game({ game }: { game: GameState }) {
           <span className="font-semibold text-foreground tabular-nums">${game.money}</span>
         </span>
       </p>
+
+      {shownOpponent &&
+        (hasWonRound ? (
+          <OpponentBeaten game={game} />
+        ) : (
+          <OpponentPanel game={{ ...game, targetScore }} opponent={shownOpponent} />
+        ))}
 
       {shownContract && <ContractStatus game={game} contract={shownContract} />}
 
@@ -371,6 +397,7 @@ function Game({ game }: { game: GameState }) {
         </div>
       ) : status === 'roundWon' ? (
         <>
+          {game.nextOpponentId && <NextOpponent game={game} definitionId={game.nextOpponentId} />}
           <ContractPanel game={game} onAction={dispatchAfterReward} />
           {game.shop && <ShopPanel game={game} shop={game.shop} onAction={dispatchAfterReward} />}
         </>
