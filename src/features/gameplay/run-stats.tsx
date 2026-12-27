@@ -5,14 +5,15 @@ import { cn } from '@/lib/utils'
 
 interface RunStatsProps {
   game: GameState
-  /** The score and target that the player may see now. */
+  /** The score, target, and money that the player may see now. */
   score: number
   targetScore: number
+  money: number
   /** Uses two columns, and adds the money that the header has no room for. */
   isColumn: boolean
 }
 
-export function RunStats({ game, score, targetScore, isColumn }: RunStatsProps) {
+export function RunStats({ game, score, targetScore, money, isColumn }: RunStatsProps) {
   const t = useMessages()
   const { config, round } = game
   const isEndless = round > config.rounds.length
@@ -22,7 +23,7 @@ export function RunStats({ game, score, targetScore, isColumn }: RunStatsProps) 
     { label: t.game.score, value: formatCompact(score) },
     { label: t.game.hands, value: game.playsRemaining },
     { label: t.game.discards, value: game.discardsRemaining },
-    ...(isColumn ? [{ label: t.game.money, value: `$${game.money}` }] : []),
+    ...(isColumn ? [{ label: t.game.money, value: `$${money}` }] : []),
   ]
 
   return (

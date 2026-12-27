@@ -64,6 +64,16 @@ function getDiscardMoney(events: GameEvent[]): number {
   )
 }
 
+/** Everything that a play earned, which the player sees after the scoring. */
+function getPlayMoney(events: GameEvent[]): number {
+  return events.reduce((total, event) => {
+    if (event.type === 'MONEY_EARNED') return total + event.amount
+    if (event.type === 'OPPONENT_BEATEN') return total + event.money
+    if (event.type === 'CONTRACT_COMPLETED') return total + event.payout
+    return total
+  }, 0)
+}
+
 export function GameplayPage() {
   const game = useGameStore((state) => state.game)
 
@@ -174,6 +184,9 @@ function Game({ game }: { game: GameState }) {
   // The score rises when the animation ends, although the game state is already final.
   const shownScore = isAnimating && played ? game.score - played.result.finalScore : game.score
 
+  const shownMoney =
+    isAnimating && eventBatch ? game.money - getPlayMoney(eventBatch.events) : game.money
+
   return (
     <>
       <QuestNotice
@@ -189,7 +202,7 @@ function Game({ game }: { game: GameState }) {
                   {challengeId ? t.challengeNames[challengeId] : classId && t.classNames[classId]}
                 </span>
                 <span className="font-score font-bold tabular-nums">
-                  <span className="sr-only">{t.game.money} </span>${game.money}
+                  <span className="sr-only">{t.game.money} </span>${shownMoney}
                 </span>
               </p>
             )}
@@ -200,6 +213,7 @@ function Game({ game }: { game: GameState }) {
             game={game}
             score={shownScore}
             targetScore={targetScore}
+            money={shownMoney}
             isColumn={isPhoneLandscape}
           />
         }
