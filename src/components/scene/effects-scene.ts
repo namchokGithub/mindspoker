@@ -75,6 +75,8 @@ interface SceneContent {
   draw(time: number): void
   /** Fast movement needs more frames while this is true. */
   isLively?(): boolean
+  /** Nothing is drawn while this is true. The last draw before that must leave the stage empty. */
+  isIdle?(): boolean
 }
 
 interface EffectsScene {
@@ -114,7 +116,7 @@ export async function createEffectsScene(container: HTMLElement): Promise<Effect
       textures.push(texture)
       return texture
     },
-    start({ resize, draw, isLively }) {
+    start({ resize, draw, isLively, isIdle }) {
       let time = 0
       let request = 0
       let last = 0
@@ -124,6 +126,11 @@ export async function createEffectsScene(container: HTMLElement): Promise<Effect
       }
       const tick = (now: number) => {
         request = requestAnimationFrame(tick)
+        if (isIdle?.()) {
+          // The next movement starts from now, not from the last draw.
+          last = now
+          return
+        }
         const elapsed = now - last
         const rate = isLively?.() ? LIVELY_FRAMES_PER_SECOND : FRAMES_PER_SECOND
         // Half a screen refresh of slack, or uneven timing would skip every other frame.

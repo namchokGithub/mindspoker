@@ -2,7 +2,9 @@ import { useReducedMotionConfig } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 
 import { playSound } from '@/audio/play-sound'
+import { getCardPlaces, type CardPlaces } from '@/components/cards/card-flight'
 import { CardHand } from '@/components/cards/card-hand'
+import { CardEffectsLayer, type CardEffects } from '@/components/scene/card-effects-layer'
 import { PalaceBackdrop } from '@/components/scene/palace-backdrop'
 import { getChallenge } from '@/content/challenges'
 import { getClass } from '@/content/classes'
@@ -20,6 +22,7 @@ import { sortCards, type SortKey } from '@/features/gameplay/sort-cards'
 import { StageOverlay } from '@/features/gameplay/stage-overlay'
 import { getStagePhase } from '@/features/gameplay/stage-phase'
 import { StageStatus } from '@/features/gameplay/stage-status'
+import { useEvolution } from '@/features/gameplay/use-evolution'
 import { useScoreSequence } from '@/features/gameplay/use-score-sequence'
 import { useMessages } from '@/i18n/use-messages'
 import { useMediaQuery } from '@/lib/use-media-query'
@@ -110,6 +113,8 @@ function Game({ game }: { game: GameState }) {
   const isInstant = useReducedMotionConfig() === true
   const { played, step, burst, skip } = useScoreSequence(eventBatch, isInstant)
   const isAnimating = step !== undefined
+  const sacrificed = eventBatch?.events.find((event) => event.type === 'HAND_SACRIFICED') ?? null
+  const evolution = useEvolution(sacrificed ? eventBatch?.id : undefined, isInstant)
 
   const [seenVictoryId, setSeenVictoryId] = useState(eventBatch?.id)
   const phase = getStagePhase(game, {
@@ -144,13 +149,23 @@ function Game({ game }: { game: GameState }) {
   const submit = (type: 'playHand' | 'discardHand') => {
     // Read the latest selection, because rapid clicks can arrive before a render.
     const { selectedIds: cardIds } = useSelectionStore.getState()
-    if (dispatch({ type, cardIds }) === null) clear()
+    const places = getCardPlaces(handRef.current, cardIds)
+    if (dispatch({ type, cardIds }) !== null) return
+    clear()
+    if (type === 'discardHand') cardEffectsRef.current?.dissolve([...places.values()])
+    else playedPlacesRef.current = places
   }
-  const sacrificed = eventBatch?.events.find((event) => event.type === 'HAND_SACRIFICED') ?? null
   const discardMoney = eventBatch ? getDiscardMoney(eventBatch.events) : 0
   const hintRef = useRef<HTMLParagraphElement>(null)
+  const handRef = useRef<HTMLDivElement>(null)
+  const tableCardsRef = useRef<HTMLUListElement>(null)
+  const deckRef = useRef<HTMLButtonElement>(null)
+  const cardEffectsRef = useRef<CardEffects>(null)
+  /** Where the cards on the table were in the hand. */
+  const playedPlacesRef = useRef<CardPlaces>(new Map())
   const select = (id: string) => {
     skip()
+    evolution.skip()
     // The skipped play may have ended the round.
     if (!isPlaying) return
     const before = useSelectionStore.getState().selectedIds
@@ -196,6 +211,8 @@ function Game({ game }: { game: GameState }) {
     isAnimating && eventBatch
       ? eventBatch.events.flatMap((event) => (event.type === 'CARDS_DRAWN' ? event.cardIds : []))
       : []
+  // Evolved cards are on the table until everyone has seen their new look.
+  const awayCardIds = evolution.phase ? (sacrificed?.evolvedCardIds ?? []) : waitingCardIds
   // The controls look the same whether or not the play ended the round.
   const shownGame: GameState = isAnimating
     ? { ...game, status: 'playing', drawPile: [...waitingCardIds, ...game.drawPile] }
@@ -210,7 +227,7 @@ function Game({ game }: { game: GameState }) {
       />
       <GameStage
         header={
-          <RunHeader game={shownGame}>
+          <RunHeader game={shownGame} deckRef={deckRef}>
             {!isPhoneLandscape && (
               <p className="flex flex-col leading-tight wide:flex-row wide:items-baseline wide:gap-3">
                 <span className="truncate text-sm font-semibold text-gold wide:text-base">
@@ -245,9 +262,14 @@ function Game({ game }: { game: GameState }) {
             preview={preview && { cardIds: selectedIds, result: preview }}
             lastPlayed={selectedIds.length === 0 ? played : null}
             lastSacrifice={selectedIds.length === 0 ? sacrificed : null}
+            evolution={evolution.phase}
+            cardsRef={tableCardsRef}
             discardMoney={selectedIds.length === 0 ? discardMoney : 0}
             step={step}
             burst={burst}
+            playId={(played ?? sacrificed) ? eventBatch?.id : undefined}
+            playedPlacesRef={playedPlacesRef}
+            cardEffectsRef={cardEffectsRef}
             onSkip={skip}
           />
         }
@@ -262,8 +284,12 @@ function Game({ game }: { game: GameState }) {
         }
         hand={
           <CardHand
+            handRef={handRef}
+            deckRef={deckRef}
+            tableRef={tableCardsRef}
+            leavesToTable={(played ?? sacrificed) !== null}
             cards={sortCards(
-              game.deck.filter(({ id }) => game.hand.includes(id) && !waitingCardIds.includes(id)),
+              game.deck.filter(({ id }) => game.hand.includes(id) && !awayCardIds.includes(id)),
               sortKey,
             )}
             selectedIds={selectedIds}
@@ -283,12 +309,16 @@ function Game({ game }: { game: GameState }) {
             onSubmit={submit}
             onSacrifice={(evolvedCardIds, evolutionId) => {
               const action = { type: 'sacrificeHand', evolvedCardIds, evolutionId } as const
-              if (dispatch({ ...action, cardIds: selectedIds }) === null) clear()
+              const places = getCardPlaces(handRef.current, selectedIds)
+              if (dispatch({ ...action, cardIds: selectedIds }) !== null) return
+              clear()
+              playedPlacesRef.current = places
             }}
             onSacrificeDone={() => hintRef.current?.focus()}
           />
         }
       />
+      <CardEffectsLayer ref={cardEffectsRef} />
       <StageOverlay
         phase={phase}
         game={game}

@@ -1,4 +1,4 @@
-import { motion } from 'motion/react'
+import { motion, type Variants } from 'motion/react'
 
 import { CardFace } from '@/components/cards/card-face'
 import { getCardName } from '@/components/cards/card-name'
@@ -15,6 +15,20 @@ interface PlayingCardProps {
   className?: string
 }
 
+const lift: Variants = {
+  idle: { y: 0, rotate: 0 },
+  hover: { y: -8, rotate: 2.5 },
+  selected: { y: -12, rotate: 0 },
+  selectedHover: { y: -16, rotate: 2.5 },
+}
+
+const glow: Variants = {
+  idle: { opacity: 0 },
+  hover: { opacity: 0 },
+  selected: { opacity: 1 },
+  selectedHover: { opacity: 1 },
+}
+
 export function PlayingCard({
   card,
   selected = false,
@@ -25,6 +39,8 @@ export function PlayingCard({
   const t = useMessages()
 
   return (
+    // The button stays in its place and only the face moves, or a pointer at the edge of the card
+    // would lose it and find it again without end.
     <motion.button
       type="button"
       aria-label={getCardName(card, t)}
@@ -32,17 +48,29 @@ export function PlayingCard({
       aria-disabled={unavailable}
       onClick={() => onSelect?.(card.id)}
       initial={false}
-      animate={{ y: selected ? -12 : 0 }}
-      whileHover={{ y: selected ? -14 : unavailable ? 0 : -6 }}
+      animate={selected ? 'selected' : 'idle'}
+      whileHover={selected ? 'selectedHover' : unavailable ? 'idle' : 'hover'}
       whileTap={{ scale: 0.97 }}
-      transition={{ type: 'spring', stiffness: 500, damping: 30 }}
       className={cn(
-        'block w-(--hand-card) cursor-pointer rounded-lg outline-none select-none focus-visible:ring-4 focus-visible:ring-ring',
+        'group block w-(--hand-card) cursor-pointer outline-none select-none',
         unavailable && 'cursor-not-allowed brightness-60',
         className,
       )}
     >
-      <CardFace card={card} className={cn(selected && 'ring-3 ring-gold')} />
+      <motion.span
+        data-card-id={card.id}
+        variants={lift}
+        transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+        className="relative block rounded-lg group-focus-visible:ring-4 group-focus-visible:ring-ring"
+      >
+        <motion.span
+          aria-hidden
+          variants={glow}
+          transition={{ duration: 0.18 }}
+          className="absolute inset-0 rounded-lg shadow-[0_0_1rem_0.1875rem_var(--gold)]"
+        />
+        <CardFace card={card} className={cn(selected && 'ring-3 ring-gold')} />
+      </motion.span>
     </motion.button>
   )
 }

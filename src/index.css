@@ -37,6 +37,7 @@
   --animate-float: float 6s ease-in-out infinite;
   --animate-glow: glow 5s ease-in-out infinite;
   --color-suit-red: var(--suit-red);
+  --color-suit-wild: var(--suit-wild);
   --color-felt: var(--felt);
   --color-felt-edge: var(--felt-edge);
   --color-table-rim: var(--table-rim);
@@ -113,6 +114,8 @@
   --card-edge: oklch(0.74 0.08 80);
   --card-ink: oklch(0.24 0.05 305);
   --suit-red: oklch(0.52 0.21 15);
+  /* The suits of a Wild card turn to this color and back. Dark enough for the face of a card. */
+  --suit-wild: oklch(0.52 0.18 300);
 
   --felt: oklch(0.37 0.13 355);
   --felt-edge: oklch(0.27 0.095 345);
@@ -196,6 +199,8 @@
   }
   /* The table goes on to the edges of a narrow screen. */
   .game-stage > [data-zone='table'] {
+    /* Cards fly from the hand to the table above everything between them. */
+    z-index: 1;
     margin-inline: calc(var(--stage-pad-x) * -1);
   }
   @variant wide {

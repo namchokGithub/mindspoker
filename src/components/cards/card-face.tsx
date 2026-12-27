@@ -14,6 +14,7 @@ import {
   Zap,
   type LucideIcon,
 } from 'lucide-react'
+import { motion, useReducedMotionConfig } from 'motion/react'
 
 import { getCardEffectName } from '@/components/cards/card-name'
 import { isAnySuit } from '@/content/enhancements'
@@ -56,6 +57,7 @@ interface CardFaceProps {
 /** The look of a card. The parent sets its width and accessible name. */
 export function CardFace({ card, isCompact = false, className }: CardFaceProps) {
   const t = useMessages()
+  const isStill = useReducedMotionConfig() === true
   const SuitIcon = suitIcons[card.suit]
   const EnhancementIcon = card.enhancementId && enhancementIcons[card.enhancementId]
   const EvolutionIcon =
@@ -98,13 +100,31 @@ export function CardFace({ card, isCompact = false, className }: CardFaceProps) 
       </span>
       {isWild ? (
         <span className="absolute right-[13%] bottom-[11%] grid grid-cols-2 gap-[3cqw]">
-          {(Object.keys(suitIcons) as Suit[]).map((suit) => {
+          {(Object.keys(suitIcons) as Suit[]).map((suit, index) => {
             const Icon = suitIcons[suit]
             return (
-              <Icon
-                key={suit}
-                className={cn('size-[20cqw] fill-current', isRedSuit(suit) && 'text-suit-red')}
-              />
+              <span key={suit} className="relative">
+                <Icon
+                  className={cn('size-[20cqw] fill-current', isRedSuit(suit) && 'text-suit-red')}
+                />
+                {!isStill && (
+                  // A second color over the first one. Only the opacity changes, which is cheap.
+                  <motion.span
+                    className="absolute inset-0"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: [0, 1, 0] }}
+                    transition={{
+                      duration: 3.2,
+                      delay: index * 0.8,
+                      repeat: Infinity,
+                      repeatDelay: 0.8,
+                      ease: 'easeInOut',
+                    }}
+                  >
+                    <Icon className="size-[20cqw] fill-current text-suit-wild" />
+                  </motion.span>
+                )}
+              </span>
             )
           })}
         </span>

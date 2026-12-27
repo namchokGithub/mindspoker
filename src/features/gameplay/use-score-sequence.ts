@@ -32,7 +32,8 @@ export function useScoreSequence(batch: EventBatch | null, isInstant: boolean) {
     playSound(changesMultiplier ? 'multiplier' : 'chips', 1 + Math.min(index, 12) * 0.05)
     const timer = setTimeout(
       () => setProgress({ batchId, index: index + 1 }),
-      Math.min(MAX_STEP_MS, MAX_TOTAL_MS / stepCount),
+      // The first step also gives the cards time to land on the table.
+      index === 0 ? MAX_STEP_MS : Math.min(MAX_STEP_MS, MAX_TOTAL_MS / stepCount),
     )
     return () => clearTimeout(timer)
   }, [batchId, index, step, stepCount])

@@ -14,24 +14,27 @@ interface PokerTableProps extends TableEffectsProps {
  */
 export function PokerTable({ children, ...effects }: PokerTableProps) {
   return (
-    <div className="@container-size relative flex size-full items-center overflow-hidden">
-      <div className="table-top absolute top-1/2 left-1/2 -translate-1/2">
-        <div className="table-oval border-t-2 border-card-edge/50 bg-table-rim [--inset:0] racetrack:border-0" />
-        <div className="table-oval border-2 border-card-edge/80 bg-radial from-felt to-felt-edge [--inset:6] racetrack:border racetrack:border-card-edge/70" />
-        <div className="hidden racetrack:block">
-          <SeatLines />
-          <div className="table-oval border border-card-edge/60 bg-background/30 [--inset:15]" />
-          <ChipPile className="left-[calc(var(--unit)*9)]" />
-          <ChipPile className="right-[calc(var(--unit)*9)] -scale-x-100" />
+    <div className="@container-size relative flex size-full items-center">
+      {/* Only the table is cut off. The cards fly in from the hand. */}
+      <div className="absolute inset-0 overflow-hidden">
+        <div className="table-top absolute top-1/2 left-1/2 -translate-1/2">
+          <div className="table-oval border-t-2 border-card-edge/50 bg-table-rim [--inset:0] racetrack:border-0" />
+          <div className="table-oval border-2 border-card-edge/80 bg-radial from-felt to-felt-edge [--inset:6] racetrack:border racetrack:border-card-edge/70" />
+          <div className="hidden racetrack:block">
+            <SeatLines />
+            <div className="table-oval border border-card-edge/60 bg-background/30 [--inset:15]" />
+            <ChipPile className="left-[calc(var(--unit)*9)]" />
+            <ChipPile className="right-[calc(var(--unit)*9)] -scale-x-100" />
+          </div>
+          <div className="table-oval overflow-hidden [--inset:6]">
+            <TableEffects {...effects} />
+          </div>
         </div>
-        <div className="table-oval overflow-hidden [--inset:6]">
-          <TableEffects {...effects} />
+        {/* In the near corners of the half table, which the score leaves empty. */}
+        <div className="racetrack:hidden">
+          <ChipPile className="top-auto bottom-[2cqh] left-[3cqw] w-[min(22cqw,21cqh)] translate-y-0" />
+          <ChipPile className="top-auto right-[3cqw] bottom-[2cqh] w-[min(22cqw,21cqh)] translate-y-0 -scale-x-100" />
         </div>
-      </div>
-      {/* In the near corners of the half table, which the score leaves empty. */}
-      <div className="racetrack:hidden">
-        <ChipPile className="top-auto bottom-[2cqh] left-[3cqw] w-[min(22cqw,21cqh)] translate-y-0" />
-        <ChipPile className="top-auto right-[3cqw] bottom-[2cqh] w-[min(22cqw,21cqh)] translate-y-0 -scale-x-100" />
       </div>
       {/* Lower on the half table, because only its far end is round. */}
       <div className="relative w-full pt-[7cqh] racetrack:pt-0">{children}</div>

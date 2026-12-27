@@ -1,9 +1,11 @@
-import { motion } from 'motion/react'
-import { useRef, type ReactNode, type RefObject } from 'react'
+import { useReducedMotionConfig } from 'motion/react'
+import { useEffect, useLayoutEffect, type ReactNode, type RefObject } from 'react'
 
 import { CardFace } from '@/components/cards/card-face'
+import { flyFrom, getCardElements, type CardPlaces } from '@/components/cards/card-flight'
 import { getCardEffectName, getCardName } from '@/components/cards/card-name'
 import { RollingNumber } from '@/components/rolling-number'
+import type { CardEffects } from '@/components/scene/card-effects-layer'
 import type { TableBurst } from '@/components/scene/table-effects-layer'
 import { Button } from '@/components/ui/button'
 import { getEvolution } from '@/content/evolutions'
@@ -17,6 +19,7 @@ import {
 } from '@/engine'
 import { PokerTable } from '@/features/gameplay/poker-table'
 import { getContributions, type Contribution } from '@/features/gameplay/score-breakdown'
+import type { EvolutionPhase } from '@/features/gameplay/use-evolution'
 import type { Messages } from '@/i18n/en'
 import { useMessages } from '@/i18n/use-messages'
 import { cn } from '@/lib/utils'
@@ -36,11 +39,20 @@ interface PlayAreaProps {
   lastPlayed: ShownHand | null
   /** Shown until the player selects a card. */
   lastSacrifice: Sacrifice | null
+  /** Undefined when the sacrificed cards have their new look. */
+  evolution: EvolutionPhase | undefined
+  /** Where the cards on the table are. */
+  cardsRef: RefObject<HTMLUListElement | null>
   /** Money earned by the last discard. Shown until the player selects a card. */
   discardMoney: number
   /** The scoring step being shown, or undefined when there is no animation. */
   step: ScoringStep | undefined
   burst: TableBurst | null
+  /** A new id lets the played or sacrificed cards fly to the table. */
+  playId: number | undefined
+  /** Where those cards were. Empty when the page did not see them leave. */
+  playedPlacesRef: RefObject<CardPlaces>
+  cardEffectsRef: RefObject<CardEffects | null>
   onSkip: () => void
 }
 
@@ -158,8 +170,8 @@ function getTableText(
 export function PlayArea(props: PlayAreaProps) {
   const t = useMessages()
   const { game, preview, lastPlayed, lastSacrifice, step, burst, onSkip } = props
+  const { evolution, cardsRef, playId, playedPlacesRef, cardEffectsRef } = props
   const shown = preview ?? lastPlayed
-  const cardsRef = useRef<HTMLUListElement>(null)
   // A high card is what is left when the cards make nothing. After the scoring, the magic is used up.
   const handType = (preview || step) && shown?.result.handType
   const awakenedBy = handType && handType !== 'highCard' ? handType : null
@@ -183,8 +195,13 @@ export function PlayArea(props: PlayAreaProps) {
             )}
             slotCount={game.config.maxSelectedCards}
             highlightedCardIds={shown?.result.scoringCardIds ?? lastSacrifice?.evolvedCardIds ?? []}
-            popsIn={!shown && lastSacrifice !== null}
+            isPreview={preview !== null}
+            evolution={!shown && lastSacrifice ? evolution : undefined}
             activeCardId={activeCardId}
+            echoStep={step?.type === 'retrigger' ? step : undefined}
+            playId={playId}
+            playedPlacesRef={playedPlacesRef}
+            cardEffectsRef={cardEffectsRef}
           />
           <p className="max-w-full self-center truncate px-2 text-[length:clamp(0.875rem,min(7cqh,4.2cqw),1.25rem)] leading-tight font-semibold">
             {label}
@@ -216,7 +233,13 @@ export function PlayArea(props: PlayAreaProps) {
   )
 }
 
-interface TableCardsProps {
+/** In seconds, between two cards that fly to the table. */
+const PLAY_INTERVAL = 0.035
+
+interface TableCardsProps extends Pick<
+  PlayAreaProps,
+  'playId' | 'playedPlacesRef' | 'cardEffectsRef'
+> {
   listRef: RefObject<HTMLUListElement | null>
   label: string
   cards: Card[]
@@ -225,8 +248,12 @@ interface TableCardsProps {
   /** Other cards are dimmed. */
   highlightedCardIds: string[]
   activeCardId: string | undefined
-  /** Animates the highlighted cards when they appear. */
-  popsIn: boolean
+  /** Faint, because the cards are still in the hand. */
+  isPreview: boolean
+  /** The highlighted cards evolve after they arrive. */
+  evolution: EvolutionPhase | undefined
+  /** The step in which a card scores again. */
+  echoStep: Extract<ScoringStep, { type: 'retrigger' }> | undefined
 }
 
 function TableCards({
@@ -236,9 +263,43 @@ function TableCards({
   slotCount,
   highlightedCardIds,
   activeCardId,
-  popsIn,
+  isPreview,
+  evolution,
+  echoStep,
+  playId,
+  playedPlacesRef,
+  cardEffectsRef,
 }: TableCardsProps) {
   const t = useMessages()
+  const isStill = useReducedMotionConfig() === true
+  const hasOldLook = evolution === 'arriving' || evolution === 'glowing'
+
+  useLayoutEffect(() => {
+    const places = playedPlacesRef.current
+    playedPlacesRef.current = new Map()
+    if (isStill) return
+    getCardElements(listRef.current, [...places.keys()]).forEach((element, index) => {
+      flyFrom(element, places.get(element.dataset.cardId!)!, index * PLAY_INTERVAL)
+    })
+  }, [playId, isStill, listRef, playedPlacesRef])
+
+  useEffect(() => {
+    if (evolution !== 'glowing') return
+    const elements = getCardElements(listRef.current, highlightedCardIds)
+    cardEffectsRef.current?.evolve(elements.map((element) => element.getBoundingClientRect()))
+    // Only the start of the phase plays the light. The cards are the same during all phases.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [evolution])
+
+  useEffect(() => {
+    if (!echoStep) return
+    const card = cards.find(({ id }) => id === echoStep.cardId)
+    const [element] = getCardElements(listRef.current, [echoStep.cardId])
+    if (card && element) cardEffectsRef.current?.echo(element.getBoundingClientRect(), card)
+    // Only a new step plays an echo. The cards are the same during all steps.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [echoStep])
+
   return (
     // Not announced, because the hand buttons and the score already are.
     <ul ref={listRef} aria-label={label} aria-live="off" className="flex gap-[min(1.6cqw,0.75rem)]">
@@ -249,19 +310,21 @@ function TableCards({
           className={cn(
             'w-(--table-card) transition-transform duration-150 motion-reduce:transition-none',
             !highlightedCardIds.includes(card.id) && 'brightness-60',
+            isPreview && 'opacity-60',
             card.id === activeCardId && '-translate-y-1 wide:-translate-y-2',
           )}
         >
-          <motion.span
-            // A new key plays the animation again.
-            key={String(popsIn)}
-            className="block"
-            initial={popsIn && highlightedCardIds.includes(card.id) ? { scale: 0.6 } : false}
-            animate={{ scale: 1 }}
-            transition={{ type: 'spring', stiffness: 400, damping: 14 }}
-          >
-            <CardFace card={card} className={cn(card.id === activeCardId && 'ring-3 ring-gold')} />
-          </motion.span>
+          <span data-card-id={card.id} className="block">
+            <CardFace
+              // The game state already has the evolved card.
+              card={
+                hasOldLook && highlightedCardIds.includes(card.id)
+                  ? { ...card, evolutionId: undefined }
+                  : card
+              }
+              className={cn(card.id === activeCardId && 'ring-3 ring-gold')}
+            />
+          </span>
         </li>
       ))}
       {Array.from({ length: Math.max(slotCount - cards.length, 0) }, (_, index) => (

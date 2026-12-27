@@ -1,5 +1,5 @@
 import { ArrowLeft, BookOpen, History, Layers, type LucideIcon } from 'lucide-react'
-import type { ComponentProps, ReactNode } from 'react'
+import type { ComponentProps, ReactNode, Ref } from 'react'
 import { Link } from 'react-router'
 
 import { Button } from '@/components/ui/button'
@@ -13,12 +13,14 @@ import { useGameStore } from '@/stores/game-store'
 
 interface RunHeaderProps {
   game: GameState
+  /** The button that shows the deck. */
+  deckRef?: Ref<HTMLButtonElement>
   /** Next to the button that leaves the page. Missing in a narrow column, which only has buttons. */
   children?: ReactNode
 }
 
 /** The way back to the menu, and read-only details of the run. */
-export function RunHeader({ game, children }: RunHeaderProps) {
+export function RunHeader({ game, deckRef, children }: RunHeaderProps) {
   const t = useMessages()
   const actions = useGameStore((state) => state.actions)
 
@@ -36,7 +38,7 @@ export function RunHeader({ game, children }: RunHeaderProps) {
       {children && <div className="mr-auto min-w-0">{children}</div>}
       <InfoDialog
         trigger={
-          <InfoButton icon={Layers} label={t.deck.button}>
+          <InfoButton ref={deckRef} icon={Layers} label={t.deck.button}>
             <span className="text-xs leading-none tabular-nums wide:text-sm">
               <span className="sr-only">{t.game.cardsDrawn} </span>
               {game.deck.length - game.drawPile.length}/{game.deck.length}

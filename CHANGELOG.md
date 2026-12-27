@@ -27,6 +27,7 @@ Unfinished runs from 0.4.0-beta cannot be continued. Profiles, coins, relics, an
 - On wide screens, the number of selected cards is right below the table, and the buttons are centered below the hand.
 - The chips, the multiplier, and the score on the table count up and down when they change.
 - Moving light on the table, with golden dust, and sparks for each scoring step. Cards that make a poker hand wake a magic circle under them, and playing them sends light around the edge of the table.
+- Cards tilt under the pointer and glow when selected. They fly from the deck to the hand and from the hand to the table, and discarded cards break into sparks. Evolving cards light up on the table and go back to the hand, cards that score again show ghosts, and the suits of Wild cards slowly change color.
 - The palace behind the table is brighter. The glass of its window slowly changes, and on wide screens cards float beside the table.
 - The badges of special and evolved cards are at the bottom left of the card.
 - The Settings page has the palace behind it, and explains each setting.
