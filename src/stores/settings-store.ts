@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 
 import type { Difficulty } from '@/content/game-config'
-import { detectLanguage, type Language } from '@/i18n/languages'
+import { defaultLanguage, type Language } from '@/i18n/languages'
 
 interface SettingsState {
   language: Language
@@ -15,7 +15,7 @@ interface SettingsState {
 /** Saved by src/persistence. */
 export const useSettingsStore = create<SettingsState>()((set) => ({
   // Used until the player has saved settings.
-  language: detectLanguage(navigator.languages),
+  language: defaultLanguage,
   sound: true,
   reducedMotion: false,
   difficulty: 'easy',

@@ -23,6 +23,7 @@ Unfinished runs from 0.4.0-beta cannot be continued. Profiles, coins, relics, an
 - The Relics page shows the three slots at the top, apart from the collection. The collection can be filtered by status and class, and starts with the class of the player. Every relic has an icon.
 - The Settings page has the palace behind it, and explains each setting.
 - The Profiles page shows the emblem of the class and the progress of each profile.
+- The first visit is in Thai, whatever the browser's language. A saved language does not change.
 - The Relics page marks relics that only work from the next run, because the run in progress started without them.
 
 ### Fixed

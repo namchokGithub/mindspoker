@@ -3,7 +3,7 @@ import * as z from 'zod/mini'
 import { languageIds } from '@/i18n/languages'
 
 const settingsSchema = z.object({
-  // Settings saved before languages existed do not have this field. The browser decides then.
+  // Settings saved before languages existed do not have this field. The default is used then.
   language: z.optional(z.enum(languageIds)),
   sound: z.boolean(),
   reducedMotion: z.boolean(),

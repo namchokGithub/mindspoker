@@ -147,7 +147,7 @@ Multi-tab safety: opening the app in a second tab marks the older tab as replace
   - Dexie database `mindspoker` (schema v2) with single `entries` table keyed by `'settings' | 'profiles' | 'run:${profileId}' | 'records:${profileId}'`.
   - All persisted payloads are validated on read with Zod (`zod/mini`).
 - **Localization (`src/i18n/`):**
-  - Supported: `en` (English), `th` (ไทย). Browser language is auto-detected on first visit (`detectLanguage`).
+  - Supported: `en` (English), `th` (ไทย). Thai is the default on the first visit, whatever the browser's language (`defaultLanguage`).
   - Game term names (poker hands, modifiers, special cards, evolutions, contracts, opponents, classes, relics) stay in English in the Thai UI per `docs/ui-ux-rules.md`.
 
 ## 9. UI/UX Guidelines (`docs/ui-ux-rules.md`)
