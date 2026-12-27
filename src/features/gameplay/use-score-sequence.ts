@@ -1,11 +1,22 @@
 import { useEffect, useState } from 'react'
 
 import { playSound } from '@/audio/play-sound'
+import { DELIVERY_ARRIVAL } from '@/components/scene/card-effects-layer'
 import type { TableBurst } from '@/components/scene/table-effects-layer'
 import type { GameEvent } from '@/engine'
 
 const MAX_STEP_MS = 320
 const MAX_TOTAL_MS = 2600
+
+/** What happens after the steps, in this order. */
+const endings = [
+  // The final score flies to the total of the round.
+  { stage: 'delivering', duration: DELIVERY_ARRIVAL * 1000 },
+  // The new total is visible. An overlay would cover it, so it waits until this is over.
+  { stage: 'landed', duration: 450 },
+] as const
+
+export type ScoringStage = 'counting' | (typeof endings)[number]['stage']
 
 interface EventBatch {
   id: number
@@ -13,7 +24,7 @@ interface EventBatch {
 }
 
 /**
- * Presents the scoring steps of the latest play one at a time.
+ * Presents the latest play: its scoring steps one at a time, and then its final score.
  * It only controls what is shown. The game state is already final.
  */
 export function useScoreSequence(batch: EventBatch | null, isInstant: boolean) {
@@ -23,20 +34,29 @@ export function useScoreSequence(batch: EventBatch | null, isInstant: boolean) {
   const played = batch?.events.find((event) => event.type === 'HAND_PLAYED') ?? null
   const stepCount = played?.result.steps.length ?? 0
   const index = progress.batchId === batch?.id ? progress.index : 0
-  const step = isInstant ? undefined : played?.result.steps[index]
+  const isShown = played !== null && !isInstant
+  const step = isShown ? played.result.steps[index] : undefined
+  const ending = isShown ? endings[index - stepCount] : undefined
+  const stage: ScoringStage | undefined = step ? 'counting' : ending?.stage
   const batchId = batch?.id
 
   useEffect(() => {
-    if (!step) return
-    const changesMultiplier = step.after.multiplier !== step.before.multiplier && index > 0
-    playSound(changesMultiplier ? 'multiplier' : 'chips', 1 + Math.min(index, 12) * 0.05)
+    if (step) {
+      const changesMultiplier = step.after.multiplier !== step.before.multiplier && index > 0
+      playSound(changesMultiplier ? 'multiplier' : 'chips', 1 + Math.min(index, 12) * 0.05)
+    } else if (ending?.stage === 'delivering') playSound('multiplier', 1.6)
+  }, [index, step, ending])
+
+  useEffect(() => {
+    if (!step && !ending) return
+    const stepDuration = Math.min(MAX_STEP_MS, MAX_TOTAL_MS / stepCount)
     const timer = setTimeout(
       () => setProgress({ batchId, index: index + 1 }),
       // The first step also gives the cards time to land on the table.
-      index === 0 ? MAX_STEP_MS : Math.min(MAX_STEP_MS, MAX_TOTAL_MS / stepCount),
+      ending?.duration ?? (index === 0 ? MAX_STEP_MS : stepDuration),
     )
     return () => clearTimeout(timer)
-  }, [batchId, index, step, stepCount])
+  }, [batchId, index, step, ending, stepCount])
 
   // The last burst is for the final score, also when the steps are skipped.
   const burst: TableBurst | null =
@@ -48,11 +68,13 @@ export function useScoreSequence(batch: EventBatch | null, isInstant: boolean) {
 
   return {
     played,
-    /** Undefined when the sequence has finished. */
+    /** Undefined when all of it has been shown. */
+    stage,
+    /** Undefined when the steps are over. */
     step,
     burst,
     skip: () => {
-      if (step) setProgress({ batchId, index: stepCount })
+      if (stage) setProgress({ batchId, index: stepCount + endings.length })
     },
   }
 }

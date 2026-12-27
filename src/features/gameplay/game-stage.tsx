@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { ReactNode, RefObject } from 'react'
 
 import { useMessages } from '@/i18n/use-messages'
 
@@ -10,15 +10,19 @@ export const PHONE_LANDSCAPE = '(orientation: landscape) and (max-height: 559px)
 
 const zones = ['header', 'hud', 'status', 'table', 'hint', 'modifiers', 'hand', 'actions'] as const
 
+interface GameStageProps extends Record<(typeof zones)[number], ReactNode> {
+  stageRef: RefObject<HTMLElement | null>
+}
+
 /**
  * Puts every part of the game in a fixed place. The sizes are in `.game-stage` in `src/index.css`.
  * All zones stay mounted in every state, and overlays go above them.
  */
-export function GameStage(props: Record<(typeof zones)[number], ReactNode>) {
+export function GameStage({ stageRef, ...props }: GameStageProps) {
   const t = useMessages()
 
   return (
-    <main className="game-stage">
+    <main ref={stageRef} className="game-stage">
       <h1 className="sr-only">{t.game.title}</h1>
       {/* The same light as behind the logo, around the table and behind all zones. */}
       <div

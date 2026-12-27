@@ -1,5 +1,6 @@
 import { ArrowLeft, ArrowRight, Gem } from 'lucide-react'
 import { Popover } from 'radix-ui'
+import { useLayoutEffect, useRef } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { isRelicId } from '@/content/relics'
@@ -12,6 +13,8 @@ import { cn } from '@/lib/utils'
 interface ModifierBarProps {
   modifiers: ModifierInstance[]
   canReorder: boolean
+  /** The modifier that changes the score now. */
+  activeId?: string
   /** Scrolls down instead of sideways, and shows the details beside the bar. */
   isVertical?: boolean
   onReorder: (modifierIds: string[]) => void
@@ -21,11 +24,26 @@ interface ModifierBarProps {
 export function ModifierBar({
   modifiers,
   canReorder,
+  activeId,
   isVertical = false,
   onReorder,
 }: ModifierBarProps) {
   const t = useMessages()
   const dragScroll = useDragScroll<HTMLUListElement>()
+  const listRef = useRef<HTMLUListElement>(null)
+
+  // Before the light of the step, which starts at the modifier.
+  useLayoutEffect(() => {
+    const list = listRef.current
+    const item = list?.querySelector<HTMLElement>(`[data-modifier-id='${activeId}']`)
+    if (!list || !item) return
+    const [listPlace, place] = [list, item].map((element) => element.getBoundingClientRect())
+    // Moves nothing when all modifiers fit.
+    list.scrollBy(
+      place.x + place.width / 2 - listPlace.x - listPlace.width / 2,
+      place.y + place.height / 2 - listPlace.y - listPlace.height / 2,
+    )
+  }, [activeId])
 
   const move = (index: number, offset: -1 | 1) => {
     const ids = modifiers.map(({ id }) => id)
@@ -42,6 +60,7 @@ export function ModifierBar({
         </p>
       ) : (
         <ul
+          ref={listRef}
           {...dragScroll}
           className={cn(
             'flex gap-1.5 select-none',
@@ -52,9 +71,16 @@ export function ModifierBar({
           )}
         >
           {modifiers.map((modifier, index) => (
-            <li key={modifier.id} className={cn('shrink-0', !isVertical && 'max-w-30')}>
+            <li
+              key={modifier.id}
+              data-modifier-id={modifier.id}
+              className={cn('shrink-0', !isVertical && 'max-w-30')}
+            >
               <Popover.Root>
-                <Popover.Trigger className="flex h-11 w-full min-w-16 cursor-pointer items-center justify-center gap-1 rounded-lg panel px-1.5 text-xs leading-tight font-medium transition-colors outline-none hover:border-gold/60 focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset data-[state=open]:border-gold data-[state=open]:ring-1 data-[state=open]:ring-gold data-[state=open]:ring-inset motion-reduce:transition-none">
+                <Popover.Trigger
+                  data-active={modifier.id === activeId || undefined}
+                  className="flex h-11 w-full min-w-16 cursor-pointer items-center justify-center gap-1 rounded-lg panel px-1.5 text-xs leading-tight font-medium transition-[color,border-color,box-shadow] outline-none hover:border-gold/60 focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset data-active:border-gold-light data-active:text-gold-light data-active:shadow-[inset_0_0_1.25rem_0.125rem_var(--gold)] data-active:ring-2 data-active:ring-gold-light data-active:duration-75 data-active:ring-inset data-[state=open]:border-gold data-[state=open]:ring-1 data-[state=open]:ring-gold data-[state=open]:ring-inset motion-reduce:transition-none"
+                >
                   {isRelicId(modifier.definitionId) && (
                     <Gem aria-hidden className="size-3 shrink-0 text-gold" />
                   )}

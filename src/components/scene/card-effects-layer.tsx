@@ -7,6 +7,9 @@ import type { Card } from '@/engine'
 /** In seconds. The light of an evolution covers the card at this time, so its look can change. */
 export const EVOLUTION_PEAK = 0.4
 
+/** In seconds. The gold of a final score arrives at this time, so the total can change. */
+export const DELIVERY_ARRIVAL = 0.8
+
 /** Light above the cards. The places are those of `getBoundingClientRect`. */
 export interface CardEffects {
   /** Sparks rise from cards that fade away. */
@@ -15,6 +18,10 @@ export interface CardEffects {
   evolve(places: DOMRect[]): void
   /** Ghosts of a card that scores again move away from it. */
   echo(place: DOMRect, card: Card): void
+  /** Magic runs from a modifier to the card or the number that it changes. */
+  cast(from: DOMRect, to: DOMRect): void
+  /** A final score bursts into gold, which arrives at the total at `DELIVERY_ARRIVAL`. */
+  deliver(from: DOMRect, to: DOMRect): void
 }
 
 interface CardEffectsLayerProps {
@@ -39,6 +46,8 @@ function MovingCardEffects({ ref }: CardEffectsLayerProps) {
       dissolve: (places) => effectsRef.current?.dissolve(places),
       evolve: (places) => effectsRef.current?.evolve(places),
       echo: (place, card) => effectsRef.current?.echo(place, card),
+      cast: (from, to) => effectsRef.current?.cast(from, to),
+      deliver: (from, to) => effectsRef.current?.deliver(from, to),
     }),
     [effectsRef],
   )

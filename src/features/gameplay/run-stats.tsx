@@ -1,3 +1,4 @@
+import { RollingNumber } from '@/components/rolling-number'
 import type { GameState } from '@/engine'
 import { useMessages } from '@/i18n/use-messages'
 import { formatCompact } from '@/lib/format-number'
@@ -20,7 +21,14 @@ export function RunStats({ game, score, targetScore, money, isColumn }: RunStats
   const stats = [
     { label: t.game.round, value: isEndless ? round : `${round}/${config.rounds.length}` },
     { label: t.game.target, value: formatCompact(targetScore) },
-    { label: t.game.score, value: formatCompact(score) },
+    {
+      label: t.game.score,
+      value: (
+        <span data-score="total" className="inline-block">
+          <RollingNumber value={score} from={score} duration={0.4} pops />
+        </span>
+      ),
+    },
     { label: t.game.hands, value: game.playsRemaining },
     { label: t.game.discards, value: game.discardsRemaining },
     ...(isColumn ? [{ label: t.game.money, value: `$${money}` }] : []),

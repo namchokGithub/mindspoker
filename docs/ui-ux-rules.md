@@ -30,11 +30,12 @@ Rules for all MindsPoker screens and components. The visual direction describes 
 
 - Use 150–200ms for hover and selection, and 200–350ms for drawing and discarding. Springs should settle in a similar time.
 - Cards move between real places with `flyFrom`: from the deck button to the hand, one after another, and from the hand to a slot on the table. A card on its way is never in two places. Evolved cards change on the table and then go back to the hand.
-- `CardEffects` adds PixiJS light above the cards for discards, evolutions, and cards that score again. It draws nothing at other times.
+- `CardEffects` adds PixiJS light above the cards for discards, evolutions, cards that score again, modifiers that change the score, and final scores. It draws nothing at other times.
 - Numbers on the table count to a new value in 250ms, and the final score in 400ms (`RollingNumber`). Screen readers get only the value itself.
 - Let players speed up or skip scoring sequences.
 - Calculate results in the engine first. Animation only presents them, and game state must never depend on an animation finishing.
-- Show everything that gives away the result of a play, such as new cards, money, and disabled controls, right after its scoring sequence, without another delay.
+- `useScoreSequence` tells each play in the same order: every card or modifier that adds to the score, then the final score flying to the total. A step lights up its card or modifier, shows what it adds, and changes the numbers. `useScoringLights` adds the PixiJS light between them.
+- Show everything that gives away the result of a play, such as new cards, money, and disabled controls, when the final score arrives at the total. Only the overlays wait a moment longer, because they cover the total.
 - Keep state correct when input is rapid or interrupts an animation.
 - Respect both the system reduced-motion preference and the in-game setting. Remove movement, but keep all information.
 

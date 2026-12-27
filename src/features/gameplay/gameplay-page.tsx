@@ -8,7 +8,14 @@ import { CardEffectsLayer, type CardEffects } from '@/components/scene/card-effe
 import { PalaceBackdrop } from '@/components/scene/palace-backdrop'
 import { getChallenge } from '@/content/challenges'
 import { getClass } from '@/content/classes'
-import { getRaise, previewHand, type GameConfig, type GameEvent, type GameState } from '@/engine'
+import {
+  getRaise,
+  previewHand,
+  type GameConfig,
+  type GameEvent,
+  type GameState,
+  type ScoringStep,
+} from '@/engine'
 import { ActionBar } from '@/features/gameplay/action-bar'
 import { GameStage, PHONE_LANDSCAPE, WIDE } from '@/features/gameplay/game-stage'
 import { ModifierBar } from '@/features/gameplay/modifier-bar'
@@ -24,6 +31,7 @@ import { getStagePhase } from '@/features/gameplay/stage-phase'
 import { StageStatus } from '@/features/gameplay/stage-status'
 import { useEvolution } from '@/features/gameplay/use-evolution'
 import { useScoreSequence } from '@/features/gameplay/use-score-sequence'
+import { useScoringLights } from '@/features/gameplay/use-scoring-lights'
 import { useMessages } from '@/i18n/use-messages'
 import { useMediaQuery } from '@/lib/use-media-query'
 import { useGameStore } from '@/stores/game-store'
@@ -95,6 +103,11 @@ export function GameplayPage() {
   )
 }
 
+function getActiveModifierId(step: ScoringStep | undefined) {
+  if (step?.type !== 'effect' && step?.type !== 'retrigger') return undefined
+  return step.source.type === 'modifier' ? step.source.modifierId : undefined
+}
+
 function Game({ game }: { game: GameState }) {
   const t = useMessages()
   const [sortKey, setSortKey] = useState<SortKey>('rank')
@@ -111,14 +124,14 @@ function Game({ game }: { game: GameState }) {
   const classId = getClass(config)
 
   const isInstant = useReducedMotionConfig() === true
-  const { played, step, burst, skip } = useScoreSequence(eventBatch, isInstant)
-  const isAnimating = step !== undefined
+  const { played, stage, step, burst, skip } = useScoreSequence(eventBatch, isInstant)
+  const isAnimating = stage === 'counting' || stage === 'delivering'
   const sacrificed = eventBatch?.events.find((event) => event.type === 'HAND_SACRIFICED') ?? null
   const evolution = useEvolution(sacrificed ? eventBatch?.id : undefined, isInstant)
 
   const [seenVictoryId, setSeenVictoryId] = useState(eventBatch?.id)
   const phase = getStagePhase(game, {
-    isAnimating,
+    isAnimating: stage !== undefined,
     hasSeenVictory:
       seenVictoryId === eventBatch?.id ||
       !eventBatch?.events.some(({ type }) => type === 'ROUND_WON'),
@@ -161,6 +174,8 @@ function Game({ game }: { game: GameState }) {
   const tableCardsRef = useRef<HTMLUListElement>(null)
   const deckRef = useRef<HTMLButtonElement>(null)
   const cardEffectsRef = useRef<CardEffects>(null)
+  const stageRef = useRef<HTMLElement>(null)
+  useScoringLights({ stageRef, cardEffectsRef, deck: game.deck, stage, step })
   /** Where the cards on the table were in the hand. */
   const playedPlacesRef = useRef<CardPlaces>(new Map())
   const select = (id: string) => {
@@ -226,6 +241,7 @@ function Game({ game }: { game: GameState }) {
         results={isAnimating || hasEndedRound ? null : questResults}
       />
       <GameStage
+        stageRef={stageRef}
         header={
           <RunHeader game={shownGame} deckRef={deckRef}>
             {!isPhoneLandscape && (
@@ -266,6 +282,7 @@ function Game({ game }: { game: GameState }) {
             cardsRef={tableCardsRef}
             discardMoney={selectedIds.length === 0 ? discardMoney : 0}
             step={step}
+            canSkip={isAnimating}
             burst={burst}
             playId={(played ?? sacrificed) ? eventBatch?.id : undefined}
             playedPlacesRef={playedPlacesRef}
@@ -278,6 +295,7 @@ function Game({ game }: { game: GameState }) {
           <ModifierBar
             modifiers={game.modifiers}
             canReorder={isPlaying && !isAnimating}
+            activeId={getActiveModifierId(step)}
             isVertical={isPhoneLandscape}
             onReorder={(modifierIds) => dispatch({ type: 'reorderModifiers', modifierIds })}
           />

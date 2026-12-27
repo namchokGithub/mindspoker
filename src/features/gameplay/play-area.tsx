@@ -1,4 +1,4 @@
-import { useReducedMotionConfig } from 'motion/react'
+import { AnimatePresence, motion, useReducedMotionConfig } from 'motion/react'
 import { useEffect, useLayoutEffect, type ReactNode, type RefObject } from 'react'
 
 import { CardFace } from '@/components/cards/card-face'
@@ -47,6 +47,7 @@ interface PlayAreaProps {
   discardMoney: number
   /** The scoring step being shown, or undefined when there is no animation. */
   step: ScoringStep | undefined
+  canSkip: boolean
   burst: TableBurst | null
   /** A new id lets the played or sacrificed cards fly to the table. */
   playId: number | undefined
@@ -69,6 +70,20 @@ function getSourceName(source: EffectSource, { deck, modifiers }: GameState, t: 
     : getModifierName(modifiers.find(({ id }) => id === source.modifierId)!.definitionId, t)
 }
 
+/** What a step adds. Empty for the first step, which only shows the hand. */
+function getChangeText(step: ScoringStep, t: Messages): string {
+  switch (step.type) {
+    case 'base':
+      return ''
+    case 'card':
+      return t.effects.addChips(step.after.chips - step.before.chips)
+    case 'retrigger':
+      return t.effects.again
+    case 'effect':
+      return t.effects[step.operation](step.amount)
+  }
+}
+
 function getStepLabel(
   step: ScoringStep,
   result: ScoringResult,
@@ -76,10 +91,8 @@ function getStepLabel(
   t: Messages,
 ): string {
   if (step.type === 'base') return getHandLabel(result, t)
-  if (step.type === 'card') return t.effects.addChips(step.after.chips - step.before.chips)
-
-  const text = step.type === 'retrigger' ? t.effects.again : t.effects[step.operation](step.amount)
-  return `${getSourceName(step.source, game, t)}: ${text}`
+  const text = getChangeText(step, t)
+  return step.type === 'card' ? text : `${getSourceName(step.source, game, t)}: ${text}`
 }
 
 interface ScoreNumbersProps {
@@ -87,17 +100,20 @@ interface ScoreNumbersProps {
   multiplier: number
   /** Missing during the scoring steps. */
   finalScore?: number
+  /** The numbers jump when a step raises them. */
+  isScoring: boolean
 }
 
 /** The same element for the preview, the steps, and the result, so its numbers keep counting. */
-function ScoreNumbers({ chips, multiplier, finalScore }: ScoreNumbersProps) {
+function ScoreNumbers({ chips, multiplier, finalScore, isScoring }: ScoreNumbersProps) {
   return (
     <>
-      <RollingNumber value={chips} /> × <RollingNumber value={multiplier} />
+      <RollingNumber value={chips} pops={isScoring} /> ×{' '}
+      <RollingNumber value={multiplier} pops={isScoring} />
       {finalScore !== undefined && (
         <>
           {' = '}
-          <strong className="text-gold">
+          <strong data-score="final" className="inline-block text-gold">
             <RollingNumber value={finalScore} duration={0.4} />
           </strong>
         </>
@@ -122,7 +138,7 @@ function getTableText(
   if (result && step) {
     return {
       label: getStepLabel(step, result, game, t),
-      score: <ScoreNumbers chips={step.after.chips} multiplier={step.after.multiplier} />,
+      score: <ScoreNumbers chips={step.after.chips} multiplier={step.after.multiplier} isScoring />,
     }
   }
   if (result) {
@@ -138,6 +154,7 @@ function getTableText(
           chips={result.totalChips}
           multiplier={result.multiplier}
           finalScore={result.finalScore}
+          isScoring={false}
         />
       ),
       contributions: getContributions(result, game, t),
@@ -169,7 +186,7 @@ function getTableText(
 /** The cards on the table and their score. Its rows never move or grow. */
 export function PlayArea(props: PlayAreaProps) {
   const t = useMessages()
-  const { game, preview, lastPlayed, lastSacrifice, step, burst, onSkip } = props
+  const { game, preview, lastPlayed, lastSacrifice, step, canSkip, burst, onSkip } = props
   const { evolution, cardsRef, playId, playedPlacesRef, cardEffectsRef } = props
   const shown = preview ?? lastPlayed
   // A high card is what is left when the cards make nothing. After the scoring, the magic is used up.
@@ -198,7 +215,8 @@ export function PlayArea(props: PlayAreaProps) {
             isPreview={preview !== null}
             evolution={!shown && lastSacrifice ? evolution : undefined}
             activeCardId={activeCardId}
-            echoStep={step?.type === 'retrigger' ? step : undefined}
+            activeText={step && getChangeText(step, t)}
+            stepId={burst?.id}
             playId={playId}
             playedPlacesRef={playedPlacesRef}
             cardEffectsRef={cardEffectsRef}
@@ -206,10 +224,13 @@ export function PlayArea(props: PlayAreaProps) {
           <p className="max-w-full self-center truncate px-2 text-[length:clamp(0.875rem,min(7cqh,4.2cqw),1.25rem)] leading-tight font-semibold">
             {label}
           </p>
-          <p className="max-w-full self-center truncate px-2 font-score text-[length:clamp(1.125rem,min(10cqh,5.6cqw),2.25rem)] leading-tight font-bold tabular-nums">
+          <p
+            data-score="table"
+            className="self-center px-2 whitespace-nowrap font-score text-[length:clamp(1.125rem,min(10cqh,5.6cqw),2.25rem)] leading-tight font-bold tabular-nums"
+          >
             {score}
           </p>
-          {step ? (
+          {canSkip ? (
             <Button variant="ghost" className="h-11 min-w-24 px-6" onClick={onSkip}>
               {t.table.skip}
             </Button>
@@ -252,8 +273,9 @@ interface TableCardsProps extends Pick<
   isPreview: boolean
   /** The highlighted cards evolve after they arrive. */
   evolution: EvolutionPhase | undefined
-  /** The step in which a card scores again. */
-  echoStep: Extract<ScoringStep, { type: 'retrigger' }> | undefined
+  /** Rises above the active card. */
+  activeText: string | undefined
+  stepId: string | undefined
 }
 
 function TableCards({
@@ -265,7 +287,8 @@ function TableCards({
   activeCardId,
   isPreview,
   evolution,
-  echoStep,
+  activeText,
+  stepId,
   playId,
   playedPlacesRef,
   cardEffectsRef,
@@ -291,15 +314,6 @@ function TableCards({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [evolution])
 
-  useEffect(() => {
-    if (!echoStep) return
-    const card = cards.find(({ id }) => id === echoStep.cardId)
-    const [element] = getCardElements(listRef.current, [echoStep.cardId])
-    if (card && element) cardEffectsRef.current?.echo(element.getBoundingClientRect(), card)
-    // Only a new step plays an echo. The cards are the same during all steps.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [echoStep])
-
   return (
     // Not announced, because the hand buttons and the score already are.
     <ul ref={listRef} aria-label={label} aria-live="off" className="flex gap-[min(1.6cqw,0.75rem)]">
@@ -308,13 +322,13 @@ function TableCards({
           key={card.id}
           aria-label={getCardName(card, t)}
           className={cn(
-            'w-(--table-card) transition-transform duration-150 motion-reduce:transition-none',
+            'relative w-(--table-card) transition-transform duration-150 motion-reduce:transition-none',
             !highlightedCardIds.includes(card.id) && 'brightness-60',
             isPreview && 'opacity-60',
-            card.id === activeCardId && '-translate-y-1 wide:-translate-y-2',
+            card.id === activeCardId && 'z-10 -translate-y-1 wide:-translate-y-2',
           )}
         >
-          <span data-card-id={card.id} className="block">
+          <span data-card-id={card.id} className="relative block">
             <CardFace
               // The game state already has the evolved card.
               card={
@@ -324,7 +338,29 @@ function TableCards({
               }
               className={cn(card.id === activeCardId && 'ring-3 ring-gold')}
             />
+            <span
+              aria-hidden
+              className={cn(
+                'absolute inset-0 rounded-lg bg-gold-light/20 shadow-[0_0_1.5rem_0.375rem_var(--gold)] transition-opacity',
+                card.id === activeCardId ? 'duration-75' : 'opacity-0 duration-500',
+              )}
+            />
           </span>
+          <AnimatePresence>
+            {card.id === activeCardId && activeText && (
+              <motion.span
+                key={stepId}
+                aria-hidden
+                initial={{ x: '-50%', y: 10, scale: 0.6, opacity: 0 }}
+                animate={{ x: '-50%', y: 0, scale: 1, opacity: 1 }}
+                exit={{ x: '-50%', y: -18, opacity: 0, transition: { duration: 0.3 } }}
+                transition={{ type: 'spring', stiffness: 700, damping: 24 }}
+                className="absolute bottom-[90%] left-1/2 z-10 rounded-full border border-gold/60 bg-background/90 px-2 font-score text-[length:clamp(0.8125rem,calc(var(--table-card)*0.24),1.25rem)] leading-normal font-bold whitespace-nowrap text-gold-light"
+              >
+                {activeText}
+              </motion.span>
+            )}
+          </AnimatePresence>
         </li>
       ))}
       {Array.from({ length: Math.max(slotCount - cards.length, 0) }, (_, index) => (
