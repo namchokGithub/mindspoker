@@ -67,8 +67,11 @@ export const th: Messages = {
   settings: {
     title: 'ตั้งค่า',
     language: 'ภาษา',
+    languageDescription: 'ชื่อมือ ไพ่พิเศษ และเรลิกเป็นภาษาอังกฤษเสมอ',
     sound: 'เสียงเอฟเฟกต์',
+    soundDescription: 'เสียงระหว่างเล่นเกม',
     reducedMotion: 'ลดการเคลื่อนไหว',
+    reducedMotionDescription: 'หยุดฉากหลังที่ขยับและการเคลื่อนที่ของไพ่',
   },
 
   game: {

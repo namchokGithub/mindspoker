@@ -1,7 +1,8 @@
-import { Languages } from 'lucide-react'
+import { Languages, Volume2, Wind, type LucideIcon } from 'lucide-react'
 import { useId } from 'react'
 
 import { PageLayout } from '@/app/page-layout'
+import { PalaceBackdrop } from '@/components/scene/palace-backdrop'
 import {
   Select,
   SelectContent,
@@ -15,45 +16,65 @@ import { useMessages } from '@/i18n/use-messages'
 import { version } from '@/lib/version'
 import { useSettingsStore } from '@/stores/settings-store'
 
-const switches = ['sound', 'reducedMotion'] as const
+const switches = [
+  { key: 'sound', Icon: Volume2 },
+  { key: 'reducedMotion', Icon: Wind },
+] as const
+
+const rowClassName = 'flex min-h-20 items-center gap-3 rounded-lg panel p-4'
 
 export function SettingsPage() {
   const t = useMessages()
   const settings = useSettingsStore()
-  const languageId = useId()
+  const id = useId()
 
   return (
-    <PageLayout title={t.settings.title} className="max-w-md">
-      <div className="divide-y rounded-lg panel">
-        <div className="flex min-h-14 items-center justify-between gap-4 px-4">
+    <PageLayout title={t.settings.title} className="max-w-2xl">
+      <PalaceBackdrop isQuiet />
+      <div className="flex flex-col gap-2 sm:gap-3">
+        {/* The select goes below the text when both do not fit. */}
+        <div className={`${rowClassName} flex-wrap`}>
           {/* The icon helps a player who cannot read the current language. */}
-          <label htmlFor={languageId} className="flex cursor-pointer items-center gap-2">
-            <Languages aria-hidden className="size-5" />
-            {t.settings.language}
-          </label>
+          <SettingIcon Icon={Languages} />
+          <SettingText
+            id={`${id}-language`}
+            title={t.settings.language}
+            description={t.settings.languageDescription}
+          />
           <Select
             value={settings.language}
             onValueChange={(value) => settings.update({ language: value as Language })}
           >
-            <SelectTrigger id={languageId}>
+            <SelectTrigger
+              aria-labelledby={`${id}-language`}
+              aria-describedby={`${id}-language-description`}
+              className="max-sm:w-full"
+            >
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {languageIds.map((id) => (
-                <SelectItem key={id} value={id} lang={id}>
-                  {languages[id].name}
+              {languageIds.map((language) => (
+                <SelectItem key={language} value={language} lang={language}>
+                  {languages[language].name}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
         </div>
-        {switches.map((key) => (
+        {switches.map(({ key, Icon }) => (
           <label
             key={key}
-            className="flex min-h-14 cursor-pointer items-center justify-between gap-4 px-4"
+            className={`${rowClassName} cursor-pointer transition-colors hover:border-gold/60 motion-reduce:transition-none`}
           >
-            {t.settings[key]}
+            <SettingIcon Icon={Icon} />
+            <SettingText
+              id={`${id}-${key}`}
+              title={t.settings[key]}
+              description={t.settings[`${key}Description`]}
+            />
             <Switch
+              aria-labelledby={`${id}-${key}`}
+              aria-describedby={`${id}-${key}-description`}
               checked={settings[key]}
               onCheckedChange={(checked) => settings.update({ [key]: checked })}
             />
@@ -62,5 +83,34 @@ export function SettingsPage() {
       </div>
       <p className="text-center text-sm text-muted-foreground">{t.version(version)}</p>
     </PageLayout>
+  )
+}
+
+function SettingIcon({ Icon }: { Icon: LucideIcon }) {
+  return (
+    <span className="flex size-11 shrink-0 items-center justify-center rounded-lg border border-gold/50 bg-background text-gold">
+      <Icon aria-hidden className="size-6" />
+    </span>
+  )
+}
+
+function SettingText({
+  id,
+  title,
+  description,
+}: {
+  id: string
+  title: string
+  description: string
+}) {
+  return (
+    <span className="min-w-0 flex-1">
+      <span id={id} className="block font-semibold">
+        {title}
+      </span>
+      <span id={`${id}-description`} className="block text-sm text-muted-foreground">
+        {description}
+      </span>
+    </span>
   )
 }

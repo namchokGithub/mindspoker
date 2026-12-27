@@ -84,8 +84,11 @@ export const en = {
   settings: {
     title: 'Settings',
     language: 'Language',
+    languageDescription: 'Names of hands, cards, and relics are always in English.',
     sound: 'Sound effects',
+    soundDescription: 'Sounds during a run.',
     reducedMotion: 'Reduce motion',
+    reducedMotionDescription: 'Stops the moving background and card movement.',
   },
 
   game: {
