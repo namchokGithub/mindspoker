@@ -54,7 +54,7 @@ export function RewardPicker({ game, onChoose }: RewardPickerProps) {
             {getRoundMoney(game) > 0 && ` ${t.reward.earned(getRoundMoney(game))}`}
           </DialogDescription>
           {opponent && (
-            <p className="text-sm font-semibold text-primary">
+            <p className="text-sm font-semibold text-gold">
               {t.opponent.beaten(
                 t.opponentNames[getOpponent(opponent.definitionId).id],
                 getOpponentDefinition(config, opponent.definitionId).money,
@@ -65,7 +65,7 @@ export function RewardPicker({ game, onChoose }: RewardPickerProps) {
             <p
               className={cn(
                 'text-sm font-semibold',
-                contract.status === 'completed' ? 'text-primary' : 'text-muted-foreground',
+                contract.status === 'completed' ? 'text-gold' : 'text-muted-foreground',
               )}
             >
               {t.contractNames[getContract(contract.definitionId).id]}:{' '}
@@ -90,11 +90,11 @@ export function RewardPicker({ game, onChoose }: RewardPickerProps) {
                 aria-pressed={index === selectedIndex}
                 onClick={() => setSelectedIndex(index)}
                 className={cn(
-                  'min-h-11 cursor-pointer rounded-lg border bg-card p-3 text-left transition-colors outline-none hover:border-primary/60 hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring active:scale-[0.98] motion-reduce:transition-none',
-                  index === selectedIndex && 'border-primary ring-2 ring-primary',
+                  'min-h-11 cursor-pointer rounded-lg panel p-3 text-left transition-colors outline-none hover:border-gold/60 hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring active:scale-[0.98] motion-reduce:transition-none',
+                  index === selectedIndex && 'border-gold ring-2 ring-gold',
                 )}
               >
-                <span className="block text-xs text-primary">{kind}</span>
+                <span className="block text-xs text-gold">{kind}</span>
                 <span className="block font-medium">{name}</span>
                 <span className="block text-sm text-muted-foreground">{description}</span>
               </button>

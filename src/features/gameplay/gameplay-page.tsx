@@ -237,7 +237,7 @@ function Game({ game }: { game: GameState }) {
         completedClassChapters={(!isAnimating && eventBatch?.completedClassChapters) || []}
         hasWonRun={!isAnimating && !!eventBatch?.events.some(({ type }) => type === 'RUN_WON')}
       />
-      <div className="sticky top-0 z-10 overflow-hidden rounded-xl border bg-card">
+      <div className="sticky top-0 z-10 overflow-hidden rounded-xl panel">
         <dl className="grid grid-cols-5 divide-x">
           {stats.map(({ label, value }) => (
             <div key={label} className="px-1 py-2 text-center max-[360px]:px-0 sm:p-3">
@@ -251,7 +251,7 @@ function Game({ game }: { game: GameState }) {
         {/* The numbers above say the same. */}
         <div aria-hidden className="h-1 bg-background">
           <div
-            className="h-full origin-left bg-primary transition-transform duration-300 motion-reduce:transition-none"
+            className="h-full origin-left bg-gold transition-transform duration-300 motion-reduce:transition-none"
             style={{ transform: `scaleX(${Math.min(shownScore / targetScore, 1)})` }}
           />
         </div>
@@ -266,14 +266,14 @@ function Game({ game }: { game: GameState }) {
         </span>
         {challengeId && (
           <span className="text-center">
-            <span className="font-semibold text-primary">{t.challengeNames[challengeId]}</span>
+            <span className="font-semibold text-gold">{t.challengeNames[challengeId]}</span>
             <span className="max-sm:hidden">: {t.challengeRules[challengeId]}</span>
           </span>
         )}
         {/* The first class changes nothing. */}
         {classId && classId !== 'wanderer' && (
           <span className="text-center">
-            <span className="font-semibold text-primary">{t.classNames[classId]}</span>
+            <span className="font-semibold text-gold">{t.classNames[classId]}</span>
             <span className="max-sm:hidden">: {t.classRules[classId]}</span>
           </span>
         )}

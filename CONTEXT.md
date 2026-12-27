@@ -152,7 +152,7 @@ Multi-tab safety: opening the app in a second tab marks the older tab as replace
 
 ## 9. UI/UX Guidelines (`docs/ui-ux-rules.md`)
 
-- **Theme:** Single dark theme ("Modern Fantasy", tokens in `src/index.css`): deep plum background, gold accent (primary actions/selection/results), magenta secondary/felt, ivory card faces with gold edges. Avoid green casino felt and heavy 3D effects.
+- **Theme:** Single dark theme (direction in `docs/THEME_CONCEPT.md`, tokens and panel styles in `src/index.css`): plum background, wine panels, magenta primary actions and felt, gold for selection/results/trim, violet for evolution, ivory card faces with gold edges. Avoid green casino felt and heavy 3D effects.
 - **Accessibility & Input:** Min width `320px` with no horizontal page scroll; hidden scrollbars with working touch/wheel/keyboard scroll; `>= 44x44px` tap targets; never rely on color alone; tap/click primary (hover info must work on touch/keyboard); respect system and in-game reduced motion; `tabular-nums` for changing numbers; Lucide/custom SVG icons only (no emoji).
 - **Gameplay HUD:** Keep Score, Target, Hands, and Discards visible throughout gameplay; selecting cards must not shift the hand; scoring animation must be skippable and never gate engine state.
 

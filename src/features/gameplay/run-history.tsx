@@ -128,7 +128,7 @@ export function RunHistory({ game, actions }: RunHistoryProps) {
               </span>
               <span className="block tabular-nums">
                 {formatNumber(totalChips)} × {formatNumber(multiplier)} ={' '}
-                <strong className="text-primary">{formatNumber(finalScore)}</strong>
+                <strong className="text-gold">{formatNumber(finalScore)}</strong>
               </span>
             </p>
             <MiniCards cards={getCards(event.cardIds)} highlightedCardIds={scoringCardIds} />
@@ -140,7 +140,7 @@ export function RunHistory({ game, actions }: RunHistoryProps) {
           <>
             <p>
               <span className="font-medium">{t.sacrifice.done(t.handNames[event.handType])}</span>
-              <span className="block text-primary">
+              <span className="block text-gold">
                 {t.sacrifice.evolved(
                   event.evolvedCardIds.length,
                   t.evolutionNames[getEvolution(event.evolutionId).id],
@@ -156,9 +156,7 @@ export function RunHistory({ game, actions }: RunHistoryProps) {
             <p className="text-muted-foreground">
               {t.history.discarded}
               {earned && (
-                <span className="block font-semibold text-primary">
-                  {t.effects.addMoney(earned)}
-                </span>
+                <span className="block font-semibold text-gold">{t.effects.addMoney(earned)}</span>
               )}
             </p>
             <MiniCards cards={getCards(event.cardIds)} />
@@ -182,7 +180,7 @@ export function RunHistory({ game, actions }: RunHistoryProps) {
         return (
           <p>
             {getContractName(event.definitionId, t)}:{' '}
-            <span className="font-semibold text-primary">{t.contract.completed(event.payout)}</span>
+            <span className="font-semibold text-gold">{t.contract.completed(event.payout)}</span>
           </p>
         )
       case 'CONTRACT_FAILED':
@@ -193,7 +191,7 @@ export function RunHistory({ game, actions }: RunHistoryProps) {
         )
       case 'OPPONENT_REVEALED':
         return (
-          <p className={event.card.isRaise ? 'text-primary' : 'text-muted-foreground'}>
+          <p className={event.card.isRaise ? 'text-gold' : 'text-muted-foreground'}>
             {t.opponent.revealed(
               t.opponentNames[getOpponent(event.definitionId).id],
               getCardName(event.card, t),
@@ -205,7 +203,7 @@ export function RunHistory({ game, actions }: RunHistoryProps) {
         )
       case 'OPPONENT_BEATEN':
         return (
-          <p className="font-semibold text-primary">
+          <p className="font-semibold text-gold">
             {t.opponent.beaten(t.opponentNames[getOpponent(event.definitionId).id], event.money)}
           </p>
         )

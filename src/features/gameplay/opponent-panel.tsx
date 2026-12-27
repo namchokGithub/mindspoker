@@ -50,9 +50,9 @@ export function OpponentPanel({ game, opponent }: OpponentPanelProps) {
   return (
     <section
       aria-label={t.opponent.label}
-      className="flex items-center gap-2 rounded-xl border bg-card px-3 py-2"
+      className="flex items-center gap-2 rounded-xl panel px-3 py-2"
     >
-      <Icon aria-hidden className="size-6 shrink-0 text-primary" />
+      <Icon aria-hidden className="size-6 shrink-0 text-gold" />
       <div className="min-w-0 flex-1 text-sm">
         <h2 className="font-sans font-semibold">{t.opponentNames[id]}</h2>
         <p className="text-muted-foreground">
@@ -83,12 +83,12 @@ export function OpponentPanel({ game, opponent }: OpponentPanelProps) {
             >
               <CardFace
                 card={card}
-                className={cn(card.isRaise ? 'ring-2 ring-primary' : 'brightness-60')}
+                className={cn(card.isRaise ? 'ring-2 ring-gold' : 'brightness-60')}
               />
               {card.isRaise && (
                 <span
                   aria-hidden
-                  className="absolute -top-1.5 -right-1.5 rounded-full bg-primary p-0.5 text-primary-foreground"
+                  className="absolute -top-1.5 -right-1.5 rounded-full bg-gold p-0.5 text-gold-foreground"
                 >
                   <ArrowUp className="size-3" strokeWidth={3} />
                 </span>
@@ -100,9 +100,9 @@ export function OpponentPanel({ game, opponent }: OpponentPanelProps) {
           <li
             key={`hidden-${revealedCards.length + index}`}
             aria-label={t.opponent.hiddenCard}
-            className="flex aspect-5/7 w-8 items-center justify-center rounded-lg border border-card-edge bg-secondary sm:w-9"
+            className="flex aspect-5/7 w-8 items-center justify-center rounded-lg border border-card-edge bg-primary sm:w-9"
           >
-            <CircleHelp aria-hidden className="size-4 text-secondary-foreground" />
+            <CircleHelp aria-hidden className="size-4 text-primary-foreground" />
           </li>
         ))}
       </ul>
@@ -117,7 +117,7 @@ export function OpponentBeaten({ game }: { game: GameState }) {
   const { money } = getOpponentDefinition(game.config, id)
 
   return (
-    <p className="flex items-center justify-center gap-1.5 text-center text-sm font-semibold text-primary">
+    <p className="flex items-center justify-center gap-1.5 text-center text-sm font-semibold text-gold">
       <CircleCheck aria-hidden className="size-4 shrink-0" />
       {t.opponent.beaten(t.opponentNames[id], money)}
     </p>
@@ -134,9 +134,9 @@ export function NextOpponent({ game, definitionId }: { game: GameState; definiti
   return (
     <section
       aria-labelledby="next-opponent"
-      className="flex items-center gap-3 rounded-lg border border-primary bg-card p-3"
+      className="flex items-center gap-3 rounded-lg panel border-gold p-3"
     >
-      <Icon aria-hidden className="size-6 shrink-0 text-primary" />
+      <Icon aria-hidden className="size-6 shrink-0 text-gold" />
       <div>
         <h2 id="next-opponent" className="font-sans font-semibold">
           {t.opponent.next(t.opponentNames[id])}

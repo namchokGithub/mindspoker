@@ -21,7 +21,7 @@ function SelectTrigger({
     <SelectPrimitive.Trigger
       data-slot="select-trigger"
       className={cn(
-        'group/select-trigger inline-flex h-11 min-w-32 cursor-pointer items-center justify-between gap-2 rounded-lg border border-input bg-card px-3 text-sm text-foreground transition-colors outline-none hover:bg-muted/60 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 data-[state=open]:border-primary',
+        'group/select-trigger inline-flex h-11 min-w-32 cursor-pointer items-center justify-between gap-2 rounded-lg border border-input bg-card px-3 text-sm text-foreground transition-colors outline-none hover:bg-muted/60 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 data-[state=open]:border-gold',
         className,
       )}
       {...props}
@@ -51,7 +51,7 @@ function SelectContent({
         position={position}
         sideOffset={sideOffset}
         className={cn(
-          'z-50 max-h-64 min-w-32 overflow-y-auto rounded-xl border border-border bg-popover p-1 text-popover-foreground shadow-lg ring-1 ring-foreground/10 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 motion-reduce:animate-none',
+          'z-50 max-h-64 min-w-32 overflow-y-auto rounded-xl border border-gold/50 bg-popover p-1 text-popover-foreground shadow-lg data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 motion-reduce:animate-none',
           position === 'popper' && 'min-w-[var(--radix-select-trigger-width)]',
           className,
         )}
@@ -72,14 +72,14 @@ function SelectItem({
     <SelectPrimitive.Item
       data-slot="select-item"
       className={cn(
-        'relative flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm outline-none select-none focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[state=checked]:font-medium data-[state=checked]:text-primary',
+        'relative flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm outline-none select-none focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[state=checked]:font-medium data-[state=checked]:text-gold',
         className,
       )}
       {...props}
     >
       <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
       <SelectPrimitive.ItemIndicator>
-        <Check aria-hidden className="size-4 shrink-0 text-primary" />
+        <Check aria-hidden className="size-4 shrink-0 text-gold" />
       </SelectPrimitive.ItemIndicator>
     </SelectPrimitive.Item>
   )

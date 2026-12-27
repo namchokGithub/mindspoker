@@ -135,7 +135,7 @@ function SacrificeForm({ game, cardIds, preview, onSacrifice }: SacrificeFormPro
       <div className="flex flex-col gap-1">
         <DialogTitle className="text-lg">{t.sacrifice.title(t.handNames[handType])}</DialogTitle>
         <DialogDescription>{t.sacrifice.description}</DialogDescription>
-        <p className="font-semibold text-primary tabular-nums">
+        <p className="font-semibold text-gold tabular-nums">
           {t.sacrifice.cost(
             formatNumber(lostScore),
             formatNumber(game.targetScore - game.score),
@@ -164,7 +164,7 @@ function SacrificeForm({ game, cardIds, preview, onSacrifice }: SacrificeFormPro
                 <CardFace
                   // Shows the card as it will look after the sacrifice.
                   card={isSelected && evolutionId ? { ...card, evolutionId } : card}
-                  className={cn(isSelected && 'ring-3 ring-primary')}
+                  className={cn(isSelected && 'ring-3 ring-gold')}
                 />
               )
               return (
@@ -206,12 +206,12 @@ function SacrificeForm({ game, cardIds, preview, onSacrifice }: SacrificeFormPro
                   aria-pressed={id === evolutionId}
                   onClick={() => setEvolutionId(id)}
                   className={cn(
-                    'flex min-h-11 cursor-pointer flex-col rounded-lg border bg-card px-3 py-2 text-left transition-colors outline-none hover:border-primary/60 hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring active:scale-[0.98] motion-reduce:transition-none',
-                    id === evolutionId && 'border-primary ring-2 ring-primary',
+                    'flex min-h-11 cursor-pointer flex-col rounded-lg panel px-3 py-2 text-left transition-colors outline-none hover:border-gold/60 hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring active:scale-[0.98] motion-reduce:transition-none',
+                    id === evolutionId && 'border-gold ring-2 ring-gold',
                   )}
                 >
                   <span className="flex items-center gap-1.5 font-medium">
-                    <Icon aria-hidden className="size-4 shrink-0 text-primary" />
+                    <Icon aria-hidden className="size-4 shrink-0 text-arcane" />
                     {t.evolutionNames[id]}
                   </span>
                   <span className="text-muted-foreground">{t.evolutionDescriptions[id]}</span>

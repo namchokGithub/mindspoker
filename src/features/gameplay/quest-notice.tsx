@@ -38,20 +38,20 @@ export function QuestNotice({
           initial={{ opacity: 0 }}
           animate={{ opacity: [0, 1, 1, 0] }}
           transition={{ duration: 6, times: [0, 0.04, 0.92, 1] }}
-          className="flex w-full max-w-sm flex-col gap-1 rounded-lg border-2 border-primary bg-card px-4 py-2 text-sm shadow-lg"
+          className="flex w-full max-w-sm flex-col gap-1 rounded-lg panel border-2 border-gold px-4 py-2 text-sm shadow-lg"
         >
           {hasWonRun && (
             <li className="flex gap-2">
-              <CircleCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-primary" />
+              <CircleCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-gold" />
               <span>
                 <span className="font-semibold">{t.quests.runWon}</span>{' '}
-                <span className="text-primary">{t.quests.reward(RUN_WIN_COINS)}</span>
+                <span className="text-gold">{t.quests.reward(RUN_WIN_COINS)}</span>
               </span>
             </li>
           )}
           {completedChapters.map((chapter) => (
             <li key={chapter.id} className="flex gap-2">
-              <BookOpen aria-hidden className="mt-0.5 size-4 shrink-0 text-primary" />
+              <BookOpen aria-hidden className="mt-0.5 size-4 shrink-0 text-gold" />
               <span>
                 <span className="font-semibold">
                   {t.story.completedChapter(
@@ -59,7 +59,7 @@ export function QuestNotice({
                     t.chapterNames[chapter.id],
                   )}
                 </span>{' '}
-                <span className="text-primary">
+                <span className="text-gold">
                   {t.quests.reward(chapter.coins)}
                   {chapter.relicId && ` ${t.story.relic(t.relicNames[chapter.relicId])}`}
                 </span>{' '}
@@ -69,22 +69,21 @@ export function QuestNotice({
           ))}
           {completedClassChapters.map(({ id, classId, coins }) => (
             <li key={id} className="flex gap-2">
-              <BookOpen aria-hidden className="mt-0.5 size-4 shrink-0 text-primary" />
+              <BookOpen aria-hidden className="mt-0.5 size-4 shrink-0 text-gold" />
               <span>
                 <span className="font-semibold">
                   {t.classStory.completed(t.classNames[classId], t.classChapterNames[id])}
                 </span>{' '}
-                <span className="text-primary">{t.quests.reward(coins)}</span>{' '}
-                {t.story.readInQuests}
+                <span className="text-gold">{t.quests.reward(coins)}</span> {t.story.readInQuests}
               </span>
             </li>
           ))}
           {quests.map(({ id, coins, unlocks }) => (
             <li key={id} className="flex gap-2">
-              <CircleCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-primary" />
+              <CircleCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-gold" />
               <span>
                 <span className="font-semibold">{t.quests.completedQuest(t.questNames[id])}</span>{' '}
-                <span className="text-primary">
+                <span className="text-gold">
                   {t.quests.reward(coins)}
                   {unlocks && ` ${t.quests.unlocks(t.classNames[unlocks])}`}
                 </span>

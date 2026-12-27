@@ -49,14 +49,17 @@ Rules for all MindsPoker screens and components. The visual direction describes 
 
 ## Visual Direction
 
-Modern Fantasy with elegant card design, based on the mascot. There is one dark theme. Its tokens are in `src/index.css`.
+The creative direction is in `docs/THEME_CONCEPT.md`: a royal casino with arcane magic and a playful mascot. There is one dark theme. Its tokens, and the `panel` and `panel-royal` styles, are in `src/index.css`.
 
-- **Background:** Deep plum, from the mascot's hat
-- **Accent:** Gold, reserved for primary actions, selection, and results
-- **Secondary:** Magenta, from the mascot's body
+- **Background:** Midnight plum (`background`), with royal wine for panels (`card`)
+- **Primary actions:** Magenta (`primary`) with a gold edge. Use it for fills only, because it is too dark for text or icons on panels
+- **Other actions:** Wine with a faint gold edge (`secondary` buttons), or a plain outline for the least important ones
+- **Gold:** Selection, results, progress, and prices (`gold`), and thin trim. Do not use it to fill buttons
+- **Violet:** Magic and evolution only (`arcane`)
+- **Panels:** `panel` for content, and `panel-royal`, with a double gold frame, for dialogs
 - **Card face:** Ivory with a gold edge
 - **Special cards:** A magenta badge with an icon for each type. Cards at least 72px wide also show the name, and the accessible name always includes it. A Wild card shows all four suits instead of one
-- **Evolved cards:** A dark square badge with a gold icon, with the same name rules as special cards
+- **Evolved cards:** A dark square badge with a violet icon, with the same name rules as special cards
 - **Table:** Magenta felt with a dark rim, gold lines, and flat SVG chips. Card slots show the selected or played hand
 - **Type:** Cinzel for English headings and card ranks, Chakra Petch for Thai headings (600) and game titles / scores / multipliers (700), and IBM Plex Sans Thai for buttons (500–600) and body, descriptions, tooltips, and story text (400)
 - **Avoid:** Casino-style green felt and heavy 3D effects

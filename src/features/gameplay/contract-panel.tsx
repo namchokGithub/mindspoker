@@ -36,14 +36,14 @@ export function ContractStatus({ game, contract }: { game: GameState; contract: 
     >
       <Icon
         aria-hidden
-        className={cn('size-4 shrink-0', contract.status !== 'failed' && 'text-primary')}
+        className={cn('size-4 shrink-0', contract.status !== 'failed' && 'text-gold')}
       />
       <span className="text-balance">
         <span className="font-semibold">{t.contractNames[id]}</span>: {t.contractRules[id]}{' '}
         <span
           className={cn(
             'font-semibold whitespace-nowrap',
-            contract.status !== 'failed' && 'text-primary',
+            contract.status !== 'failed' && 'text-gold',
           )}
         >
           {result}
@@ -79,14 +79,11 @@ export function ContractPanel({ game, onAction }: ContractPanelProps) {
           // The engine decides whether a contract can be accepted.
           const isAllowed = applyAction(game, accept).ok
           return (
-            <li
-              key={id}
-              className="flex items-center justify-between gap-3 rounded-lg border bg-card p-3"
-            >
+            <li key={id} className="flex items-center justify-between gap-3 rounded-lg panel p-3">
               <div>
                 <h3 className="font-medium">{t.contractNames[id]}</h3>
                 <p className="text-sm text-muted-foreground">{t.contractRules[id]}</p>
-                <p className="font-score text-sm font-bold text-primary tabular-nums">
+                <p className="font-score text-sm font-bold text-gold tabular-nums">
                   {t.contract.terms(stake, payout)}
                 </p>
               </div>

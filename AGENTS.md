@@ -21,6 +21,7 @@ Shared instructions for AI coding agents working in this repository, regardless 
 - **Engine Requirements:** `docs/game-core/ENGINE_REQUIREMENTS.md`
 - **Engine Architecture:** `docs/game-core/ENGINE_ARCHITECTURE.md`
 - **UI/UX Rules:** `docs/ui-ux-rules.md`
+- **Theme:** `docs/THEME_CONCEPT.md`
 - **Remaining Work:** `docs/IMPLEMENTATION_PLAN.md`
 - **Finished Work:** `CHANGELOG.md`
 
@@ -92,7 +93,8 @@ docs/
   game-core/        # Game rules, engine requirements, and architecture
   IMPLEMENTATION_PLAN.md # Remaining work and its order
   requirement.md    # Product requirements and technology notes
-  ui-ux-rules.md    # UI/UX rules and preliminary visual direction
+  THEME_CONCEPT.md  # Creative direction of the theme
+  ui-ux-rules.md    # UI/UX rules and visual direction
 ```
 
 Use the `@/` alias for imports from `src/`. The site is served from a subfolder, so start URLs of files in `public/` with `import.meta.env.BASE_URL`.

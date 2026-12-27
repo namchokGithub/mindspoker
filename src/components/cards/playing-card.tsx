@@ -42,7 +42,7 @@ export function PlayingCard({
         className,
       )}
     >
-      <CardFace card={card} className={cn(selected && 'ring-3 ring-primary')} />
+      <CardFace card={card} className={cn(selected && 'ring-3 ring-gold')} />
     </motion.button>
   )
 }

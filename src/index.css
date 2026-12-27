@@ -20,6 +20,10 @@
   --color-input: var(--input);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
+  --color-gold: var(--gold);
+  --color-gold-foreground: var(--gold-foreground);
+  --color-arcane: var(--arcane);
+  --inset-shadow-button: inset 0 1px 0 oklch(1 0 0 / 18%), inset 0 -2px 0 oklch(0 0 0 / 22%);
   --color-suit-red: var(--suit-red);
   --color-felt: var(--felt);
   --color-felt-edge: var(--felt-edge);
@@ -51,27 +55,33 @@
 }
 
 :root {
-  /* One dark theme, based on the mascot: plum hat, magenta body, ivory cards, and gold trim. */
+  /* One dark theme, following docs/THEME_CONCEPT.md: plum and wine surfaces, magenta actions, gold trim. */
   color-scheme: dark;
   --radius: 0.625rem;
-  --background: oklch(0.19 0.045 305);
-  --foreground: oklch(0.96 0.012 85);
-  --card: oklch(0.25 0.055 305);
+  --background: oklch(0.226 0.026 314);
+  --foreground: oklch(0.94 0.026 79);
+  --card: oklch(0.3 0.05 327);
   --card-foreground: var(--foreground);
   --popover: var(--card);
   --popover-foreground: var(--foreground);
-  --primary: oklch(0.82 0.11 85);
-  --primary-foreground: oklch(0.22 0.05 305);
-  --secondary: oklch(0.48 0.17 355);
-  --secondary-foreground: oklch(0.98 0.01 85);
-  --muted: oklch(0.31 0.055 305);
-  --muted-foreground: oklch(0.8 0.03 305);
-  --accent: oklch(0.36 0.07 305);
+  --primary: oklch(0.54 0.185 9);
+  --primary-foreground: var(--foreground);
+  --secondary: oklch(0.36 0.07 340);
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.35 0.055 330);
+  --muted-foreground: oklch(0.81 0.03 330);
+  --accent: oklch(0.39 0.07 335);
   --accent-foreground: var(--foreground);
-  --destructive: oklch(0.72 0.17 20);
-  --border: oklch(0.44 0.06 305);
-  --input: oklch(0.52 0.06 305);
-  --ring: oklch(0.75 0.17 350);
+  --destructive: oklch(0.74 0.16 25);
+  --border: oklch(0.47 0.055 350);
+  --input: oklch(0.58 0.06 350);
+  --ring: oklch(0.78 0.15 350);
+
+  /* Selection, results, and rare things. */
+  --gold: oklch(0.775 0.09 79);
+  --gold-foreground: var(--background);
+  /* Magic and evolution. Lighter than the concept color, so it is readable on panels. */
+  --arcane: oklch(0.76 0.12 302);
 
   --card-face: oklch(0.96 0.025 85);
   --card-edge: oklch(0.74 0.08 80);
@@ -80,7 +90,34 @@
 
   --felt: oklch(0.37 0.13 355);
   --felt-edge: oklch(0.27 0.095 345);
-  --table-rim: oklch(0.15 0.035 305);
+  --table-rim: oklch(0.17 0.025 314);
+}
+
+@layer components {
+  /* A velvet surface with a light gold sheen. Utilities can still change its border and background. */
+  .panel {
+    border: 1px solid var(--border);
+    background-color: var(--card);
+    background-image: linear-gradient(
+      to bottom,
+      color-mix(in oklch, var(--gold) 8%, transparent),
+      transparent 4rem
+    );
+  }
+  /* The same surface in a double gold frame, for dialogs. */
+  .panel-royal {
+    border: 1px solid color-mix(in oklch, var(--gold) 70%, transparent);
+    background-color: var(--popover);
+    background-image: linear-gradient(
+      to bottom,
+      color-mix(in oklch, var(--gold) 10%, transparent),
+      transparent 6rem
+    );
+    box-shadow:
+      inset 0 0 0 4px var(--popover),
+      inset 0 0 0 5px color-mix(in oklch, var(--gold) 30%, transparent),
+      0 1rem 3rem oklch(0 0 0 / 50%);
+  }
 }
 
 @layer base {

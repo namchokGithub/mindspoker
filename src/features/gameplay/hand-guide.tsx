@@ -98,7 +98,7 @@ export function HandGuide({ game }: { game: GameState }) {
                 {t.handNames[handType]}
                 <span className="font-normal text-muted-foreground">{t.levelSuffix(level)}</span>
               </h3>
-              <p className="shrink-0 font-semibold text-primary tabular-nums">
+              <p className="shrink-0 font-semibold text-gold tabular-nums">
                 {chips} × {multiplier}
               </p>
             </div>

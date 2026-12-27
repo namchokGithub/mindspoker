@@ -30,9 +30,9 @@ export function StorySection() {
             <li
               key={id}
               className={cn(
-                'flex flex-col gap-2 rounded-lg border bg-card p-4',
+                'flex flex-col gap-2 rounded-lg panel p-4',
                 isLocked && 'border-dashed text-muted-foreground',
-                index === completedCount && 'border-primary',
+                index === completedCount && 'border-gold',
               )}
             >
               <div className="flex items-start justify-between gap-3">
@@ -40,7 +40,7 @@ export function StorySection() {
                 <p
                   className={cn(
                     'flex shrink-0 items-center gap-1 text-sm font-medium tabular-nums',
-                    isCompleted && 'text-primary',
+                    isCompleted && 'text-gold',
                   )}
                 >
                   {isCompleted ? (
@@ -75,7 +75,7 @@ export function StorySection() {
                     {relicId && (
                       <>
                         {' '}
-                        <span className="font-semibold text-primary">
+                        <span className="font-semibold text-gold">
                           {t.story.relic(t.relicNames[relicId])}
                         </span>
                         <span className="block text-muted-foreground">

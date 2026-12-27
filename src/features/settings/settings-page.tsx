@@ -24,7 +24,7 @@ export function SettingsPage() {
 
   return (
     <PageLayout title={t.settings.title} className="max-w-md">
-      <div className="divide-y rounded-lg border bg-card">
+      <div className="divide-y rounded-lg panel">
         <div className="flex min-h-14 items-center justify-between gap-4 px-4">
           {/* The icon helps a player who cannot read the current language. */}
           <label htmlFor={languageId} className="flex cursor-pointer items-center gap-2">

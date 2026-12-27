@@ -67,7 +67,7 @@ export function ProfilesPage() {
       </section>
 
       {profiles.length < MAX_PROFILES ? (
-        <section className="rounded-lg border bg-card p-4">
+        <section className="rounded-lg panel p-4">
           <ProfileNameForm
             label={t.profiles.newProfile}
             submitLabel={t.profiles.create}
@@ -105,11 +105,11 @@ function ProfileItem({ profile, isActive, data, onRemoved }: ProfileItemProps) {
   ].filter((detail) => typeof detail === 'string')
 
   return (
-    <li className="flex flex-col gap-2 rounded-lg border bg-card p-4">
+    <li className="flex flex-col gap-2 rounded-lg panel p-4">
       <div className="flex items-start justify-between gap-2">
         <h3 className="min-w-0 font-semibold wrap-anywhere">{profile.name}</h3>
         {isActive && (
-          <p className="flex shrink-0 items-center gap-1 text-sm font-medium text-primary">
+          <p className="flex shrink-0 items-center gap-1 text-sm font-medium text-gold">
             <CircleCheck aria-hidden className="size-4" />
             {t.profiles.active}
           </p>

@@ -44,9 +44,9 @@ function ChipPile({ className }: { className: string }) {
         className,
       )}
     >
-      <Chip x={38} y={42} className="text-secondary" />
+      <Chip x={38} y={42} className="text-primary" />
       <Chip x={80} y={54} className="text-table-rim" />
-      <Chip x={48} y={84} className="text-primary" />
+      <Chip x={48} y={84} className="text-gold" />
     </svg>
   )
 }

@@ -22,7 +22,7 @@ export function QuestsPage() {
       <div className="flex flex-col gap-1">
         <p className="flex flex-wrap justify-between gap-x-4 font-semibold">
           <span>{t.quests.completed(getCompletedQuests(records).length, quests.length)}</span>
-          <span className="flex items-center gap-1.5 text-primary tabular-nums">
+          <span className="flex items-center gap-1.5 text-gold tabular-nums">
             <Coins aria-hidden className="size-4" />
             {t.quests.coins(profile ? getBalance(profile, records) : 0)}
           </span>
@@ -30,7 +30,7 @@ export function QuestsPage() {
         <p className="text-sm text-muted-foreground">{t.quests.runCoins(RUN_WIN_COINS)}</p>
         <Link
           to="/relics"
-          className="flex min-h-11 items-center self-start rounded-lg text-sm text-primary underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring"
+          className="flex min-h-11 items-center self-start rounded-lg text-sm text-gold underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring"
         >
           {t.quests.spendCoins}
         </Link>
@@ -47,7 +47,7 @@ export function QuestsPage() {
             const progress = getProgress(quest, records)
             const isCompleted = progress === goal
             return (
-              <li key={id} className="flex flex-col gap-2 rounded-lg border bg-card p-4">
+              <li key={id} className="flex flex-col gap-2 rounded-lg panel p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <h3 className="font-semibold">{t.questNames[id]}</h3>
@@ -56,7 +56,7 @@ export function QuestsPage() {
                   <p
                     className={cn(
                       'flex shrink-0 items-center gap-1 text-sm font-medium tabular-nums',
-                      isCompleted && 'text-primary',
+                      isCompleted && 'text-gold',
                     )}
                   >
                     {isCompleted ? (
@@ -75,7 +75,7 @@ export function QuestsPage() {
                   {unlocks && (
                     <>
                       {' '}
-                      <span className="font-semibold text-primary">
+                      <span className="font-semibold text-gold">
                         {t.quests.unlocks(t.classNames[unlocks])}
                       </span>
                       <span className="block text-muted-foreground">{t.classRules[unlocks]}</span>

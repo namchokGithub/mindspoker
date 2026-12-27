@@ -11,7 +11,7 @@ export function WelcomePage({ onCreated }: { onCreated: () => void }) {
     <main className="flex min-h-dvh flex-col items-center justify-center gap-10 p-6">
       <div className="flex flex-col items-center gap-4">
         <AnimatedLogo className="size-40 sm:size-56" />
-        <h1 className="text-4xl font-bold text-primary sm:text-6xl">MindsPoker</h1>
+        <h1 className="text-4xl font-bold text-gold sm:text-6xl">MindsPoker</h1>
       </div>
       <div className="w-full max-w-xs">
         <ProfileNameForm

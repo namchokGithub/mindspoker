@@ -93,8 +93,8 @@ export function CardFace({ card, className }: { card: Omit<Card, 'id'>; classNam
               'absolute top-[6%] right-[8%] flex size-[36cqw] items-center justify-center',
               // The shape is different too, so color is not the only sign.
               EvolutionIcon
-                ? 'rounded-[20%] bg-card-ink text-primary'
-                : 'rounded-full bg-secondary text-secondary-foreground',
+                ? 'rounded-[20%] bg-card-ink text-arcane'
+                : 'rounded-full bg-primary text-primary-foreground',
             )}
           >
             <BadgeIcon className="size-[24cqw]" />

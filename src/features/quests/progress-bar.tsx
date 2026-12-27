@@ -8,7 +8,7 @@ export function ProgressBar({ progress, goal }: ProgressBarProps) {
   return (
     <div aria-hidden className="h-1.5 overflow-hidden rounded-full bg-background">
       <div
-        className="h-full origin-left bg-primary"
+        className="h-full origin-left bg-gold"
         style={{ transform: `scaleX(${progress / goal})` }}
       />
     </div>

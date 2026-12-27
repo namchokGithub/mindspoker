@@ -100,7 +100,7 @@ export function PlayArea({
       className="flex flex-1 flex-col items-center justify-center text-center"
     >
       <PokerTable isPlaying={game.status === 'playing' || step !== undefined}>
-        {outcome && <h2 className="text-2xl font-bold text-primary tall:sm:text-4xl">{outcome}</h2>}
+        {outcome && <h2 className="text-2xl font-bold text-gold tall:sm:text-4xl">{outcome}</h2>}
         {outcome && game.status === 'runLost' && (
           <p>
             {t.table.lostSummary(
@@ -151,7 +151,7 @@ export function PlayArea({
             </p>
             <p className="font-score text-lg font-bold tabular-nums tall:sm:text-3xl">
               {formatNumber(result.totalChips)} × {formatNumber(result.multiplier)} ={' '}
-              <strong className="text-primary">{formatNumber(result.finalScore)}</strong>
+              <strong className="text-gold">{formatNumber(result.finalScore)}</strong>
             </p>
             <ul className="text-sm">
               {getContributions(result, game, t).map(({ id, text }) => (
@@ -166,7 +166,7 @@ export function PlayArea({
             <p className="font-semibold tall:sm:text-xl">
               {t.sacrifice.done(t.handNames[lastSacrifice.handType])}
             </p>
-            <p className="text-primary tall:sm:text-lg">
+            <p className="text-gold tall:sm:text-lg">
               {t.sacrifice.evolved(
                 lastSacrifice.evolvedCardIds.length,
                 t.evolutionNames[getEvolution(lastSacrifice.evolutionId).id],
@@ -178,7 +178,7 @@ export function PlayArea({
         {!result && !lastSacrifice && game.status === 'playing' && (
           <>
             {discardMoney > 0 && (
-              <p className="font-semibold text-primary tall:sm:text-xl">
+              <p className="font-semibold text-gold tall:sm:text-xl">
                 {t.evolutionNames.tribute}: {t.effects.addMoney(discardMoney)}
               </p>
             )}
@@ -240,10 +240,7 @@ function TableCards({
             animate={{ scale: 1 }}
             transition={{ type: 'spring', stiffness: 400, damping: 14 }}
           >
-            <CardFace
-              card={card}
-              className={cn(card.id === activeCardId && 'ring-3 ring-primary')}
-            />
+            <CardFace card={card} className={cn(card.id === activeCardId && 'ring-3 ring-gold')} />
           </motion.span>
         </li>
       ))}

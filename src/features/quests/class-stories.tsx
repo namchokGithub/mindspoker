@@ -31,7 +31,7 @@ export function ClassStories() {
             <li
               key={classId}
               className={cn(
-                'flex flex-col gap-2 rounded-lg border bg-card p-4',
+                'flex flex-col gap-2 rounded-lg panel p-4',
                 !isUnlocked && 'border-dashed text-muted-foreground',
               )}
             >
@@ -40,7 +40,7 @@ export function ClassStories() {
                 <p
                   className={cn(
                     'flex shrink-0 items-center gap-1 text-sm font-medium tabular-nums',
-                    !current && 'text-primary',
+                    !current && 'text-gold',
                   )}
                 >
                   {!current ? (

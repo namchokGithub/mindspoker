@@ -57,8 +57,8 @@ export function ClassPicker({ value, onChange, isDoubleTap }: ClassPickerProps) 
                 if (!isDoubleTap(event.timeStamp)) onChange(id)
               }}
               className={cn(
-                'flex min-h-14 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border bg-card text-sm font-medium outline-none transition-colors hover:border-primary/60 hover:bg-muted/60 active:scale-[0.98] focus-visible:ring-3 focus-visible:ring-ring disabled:cursor-not-allowed disabled:border-dashed disabled:text-muted-foreground disabled:hover:border-border disabled:hover:bg-card disabled:active:scale-100 motion-reduce:transition-none',
-                id === value && 'border-primary text-primary ring-2 ring-primary',
+                'flex min-h-14 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg panel text-sm font-medium outline-none transition-colors hover:border-gold/60 hover:bg-muted/60 active:scale-[0.98] focus-visible:ring-3 focus-visible:ring-ring disabled:cursor-not-allowed disabled:border-dashed disabled:text-muted-foreground disabled:hover:border-border disabled:hover:bg-card disabled:active:scale-100 motion-reduce:transition-none',
+                id === value && 'border-gold text-gold ring-2 ring-gold',
               )}
             >
               <Icon aria-hidden className="size-5" />
@@ -81,7 +81,7 @@ export function ClassPicker({ value, onChange, isDoubleTap }: ClassPickerProps) 
           onClick={(event) => {
             if (isDoubleTap(event.timeStamp)) event.preventDefault()
           }}
-          className="flex min-h-11 items-center justify-center rounded-lg text-center text-sm text-primary underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring"
+          className="flex min-h-11 items-center justify-center rounded-lg text-center text-sm text-gold underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring"
         >
           {t.menu.unlockClasses}
         </Link>

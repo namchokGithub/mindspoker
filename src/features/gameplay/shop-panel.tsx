@@ -33,7 +33,7 @@ export function ShopPanel({ game, shop, onAction }: ShopPanelProps) {
         >
           {t.shop.title}
         </h2>
-        <p aria-live="polite" className="font-score font-bold text-primary tabular-nums">
+        <p aria-live="polite" className="font-score font-bold text-gold tabular-nums">
           {t.game.money}: ${game.money}
         </p>
       </div>
@@ -45,7 +45,7 @@ export function ShopPanel({ game, shop, onAction }: ShopPanelProps) {
           return (
             <li
               key={itemIndex}
-              className="flex min-h-28 flex-col justify-between gap-3 rounded-lg border bg-card p-3"
+              className="flex min-h-28 flex-col justify-between gap-3 rounded-lg panel p-3"
             >
               {sold ? (
                 <p className="m-auto text-muted-foreground">{t.shop.sold}</p>
@@ -53,7 +53,7 @@ export function ShopPanel({ game, shop, onAction }: ShopPanelProps) {
                 <>
                   <div className="flex gap-3 sm:flex-col sm:gap-2">
                     <div className="flex-1">
-                      <p className="flex justify-between text-xs text-primary">
+                      <p className="flex justify-between text-xs text-gold">
                         {kind}
                         <span className="font-score text-sm font-bold tabular-nums">${price}</span>
                       </p>

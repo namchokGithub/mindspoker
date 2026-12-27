@@ -17,6 +17,7 @@ Unfinished runs from 0.4.0-beta cannot be continued. Profiles, coins, relics, an
 ### Changed
 
 - The first targets of rounds 3 and 6 are lower, because opponents can raise them.
+- New colors, buttons, and panels: magenta for main actions, gold for selection and results, and gold frames on dialogs.
 
 ### Fixed
 

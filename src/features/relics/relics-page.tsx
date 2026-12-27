@@ -75,14 +75,14 @@ export function RelicsPage() {
       <li
         key={id}
         className={cn(
-          'flex flex-col justify-between gap-3 rounded-lg border bg-card p-4',
-          isUsed && 'border-primary ring-1 ring-primary',
+          'flex flex-col justify-between gap-3 rounded-lg panel p-4',
+          isUsed && 'border-gold ring-1 ring-gold',
         )}
       >
         <div>
           <div className="flex items-start justify-between gap-3">
             <h3 className="font-sans font-semibold">{name}</h3>
-            <p className="flex shrink-0 items-center gap-1 text-sm font-medium text-primary tabular-nums">
+            <p className="flex shrink-0 items-center gap-1 text-sm font-medium text-gold tabular-nums">
               {isUsed && <CircleCheck aria-hidden className="size-4" />}
               {isUsed
                 ? t.relics.inUse
@@ -91,7 +91,7 @@ export function RelicsPage() {
                   : !isMissingStory && t.quests.coins(price)}
             </p>
           </div>
-          {classId && <p className="text-xs font-medium text-primary">{t.classNames[classId]}</p>}
+          {classId && <p className="text-xs font-medium text-gold">{t.classNames[classId]}</p>}
           <p className="text-sm text-muted-foreground">{t.relicDescriptions[id]}</p>
         </div>
         <Button
@@ -112,7 +112,7 @@ export function RelicsPage() {
       <div className="flex flex-col gap-1">
         <p aria-live="polite" className="flex flex-wrap justify-between gap-x-4 font-semibold">
           <span>{t.relics.used(usedIds.length, RELIC_SLOTS)}</span>
-          <span className="flex items-center gap-1.5 text-primary tabular-nums">
+          <span className="flex items-center gap-1.5 text-gold tabular-nums">
             <Coins aria-hidden className="size-4" />
             {t.quests.coins(balance)}
           </span>
@@ -120,7 +120,7 @@ export function RelicsPage() {
         <p className="text-sm text-muted-foreground">{t.relics.description}</p>
         <Link
           to="/quests"
-          className="flex min-h-11 items-center self-start rounded-lg text-sm text-primary underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring"
+          className="flex min-h-11 items-center self-start rounded-lg text-sm text-gold underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring"
         >
           {t.relics.earnCoins}
         </Link>

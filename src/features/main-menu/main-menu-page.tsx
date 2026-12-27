@@ -69,7 +69,7 @@ export function MainMenuPage() {
     <main className="flex min-h-dvh flex-col items-center justify-center gap-10 p-6">
       <div className="flex flex-col items-center gap-4">
         <AnimatedLogo className="size-40 sm:size-56" />
-        <h1 className="text-4xl font-bold text-primary sm:text-6xl">MindsPoker</h1>
+        <h1 className="text-4xl font-bold text-gold sm:text-6xl">MindsPoker</h1>
       </div>
 
       {choosing ? (
@@ -121,7 +121,7 @@ export function MainMenuPage() {
                     {t.challengeNames[id]}
                     {completedChallenges.includes(id) && (
                       <>
-                        <CircleCheck aria-hidden className="text-primary" />
+                        <CircleCheck aria-hidden className="text-gold" />
                         <span className="sr-only">{t.menu.completed}</span>
                       </>
                     )}

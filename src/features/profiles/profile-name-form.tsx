@@ -60,7 +60,7 @@ export function ProfileNameForm({
       <p
         id={`${id}-hint`}
         aria-live="polite"
-        className={isWrong ? 'text-sm font-medium text-primary' : 'text-sm text-muted-foreground'}
+        className={isWrong ? 'text-sm font-medium text-gold' : 'text-sm text-muted-foreground'}
       >
         {problem === 'taken' ? t.profiles.nameTaken : t.profiles.nameRule(MAX_NAME_LENGTH)}
       </p>

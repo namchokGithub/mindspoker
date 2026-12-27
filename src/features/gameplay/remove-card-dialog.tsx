@@ -81,7 +81,7 @@ export function RemoveCardDialog({
           <DialogDescription>
             {t.removeCard.description(game.deck.length, minDeckSize)}
           </DialogDescription>
-          <p aria-live="polite" className="font-semibold text-primary tabular-nums">
+          <p aria-live="polite" className="font-semibold text-gold tabular-nums">
             {t.game.money}: ${game.money}
           </p>
         </div>
@@ -108,7 +108,7 @@ export function RemoveCardDialog({
                     >
                       <CardFace
                         card={card}
-                        className={cn(card.id === selectedId && 'ring-3 ring-primary')}
+                        className={cn(card.id === selectedId && 'ring-3 ring-gold')}
                       />
                     </button>
                   </li>
