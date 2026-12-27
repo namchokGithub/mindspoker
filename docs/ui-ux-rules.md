@@ -35,6 +35,7 @@ Rules for all MindsPoker screens and components. The visual direction describes 
 - Let players speed up or skip scoring sequences.
 - Calculate results in the engine first. Animation only presents them, and game state must never depend on an animation finishing.
 - `useScoreSequence` tells each play in the same order: every card or modifier that adds to the score, then the final score flying to the total. A step lights up its card or modifier, shows what it adds, and changes the numbers. `useScoringLights` adds the PixiJS light between them.
+- Effects grow with the importance of the event. `getPlayImpact` rates a play as normal, strong, or legendary by its hand and by its share of the target. A stronger play gets a violet pulse, and a legendary one an arcane explosion. Reaching the target bursts gold from the total, a won round gets a golden shower, and a won run the royal celebration (`CelebrationLayer`, behind the panel of the overlay). A stronger effect never takes longer, and none shows before the final score.
 - Show everything that gives away the result of a play, such as new cards, money, and disabled controls, when the final score arrives at the total. Only the overlays wait a moment longer, because they cover the total.
 - Keep state correct when input is rapid or interrupts an animation.
 - Respect both the system reduced-motion preference and the in-game setting. Remove movement, but keep all information.

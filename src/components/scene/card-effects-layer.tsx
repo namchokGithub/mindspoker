@@ -10,6 +10,9 @@ export const EVOLUTION_PEAK = 0.4
 /** In seconds. The gold of a final score arrives at this time, so the total can change. */
 export const DELIVERY_ARRIVAL = 0.8
 
+/** How much a play matters, which decides how strong its light is. */
+export type PlayImpact = 'normal' | 'strong' | 'legendary'
+
 /** Light above the cards. The places are those of `getBoundingClientRect`. */
 export interface CardEffects {
   /** Sparks rise from cards that fade away. */
@@ -20,8 +23,13 @@ export interface CardEffects {
   echo(place: DOMRect, card: Card): void
   /** Magic runs from a modifier to the card or the number that it changes. */
   cast(from: DOMRect, to: DOMRect): void
-  /** A final score bursts into gold, which arrives at the total at `DELIVERY_ARRIVAL`. */
-  deliver(from: DOMRect, to: DOMRect): void
+  /**
+   * A final score bursts into gold, which arrives at the total at `DELIVERY_ARRIVAL`. Around it, a
+   * strong play sends out a pulse of magic, and a legendary one an explosion.
+   */
+  deliver(from: DOMRect, to: DOMRect, impact: PlayImpact): void
+  /** Golden energy bursts from the total when it reaches the target. */
+  reachTarget(total: DOMRect): void
 }
 
 interface CardEffectsLayerProps {
@@ -47,7 +55,8 @@ function MovingCardEffects({ ref }: CardEffectsLayerProps) {
       evolve: (places) => effectsRef.current?.evolve(places),
       echo: (place, card) => effectsRef.current?.echo(place, card),
       cast: (from, to) => effectsRef.current?.cast(from, to),
-      deliver: (from, to) => effectsRef.current?.deliver(from, to),
+      deliver: (from, to, impact) => effectsRef.current?.deliver(from, to, impact),
+      reachTarget: (total) => effectsRef.current?.reachTarget(total),
     }),
     [effectsRef],
   )

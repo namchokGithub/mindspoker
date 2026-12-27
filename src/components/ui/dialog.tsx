@@ -49,13 +49,17 @@ function DialogContent({
   className,
   children,
   showCloseButton = true,
+  backdrop,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean
+  /** Between the dark layer and the panel. */
+  backdrop?: React.ReactNode
 }) {
   return (
     <DialogPortal>
       <DialogOverlay />
+      {backdrop}
       <DialogPrimitive.Content
         data-slot="dialog-content"
         className={cn(

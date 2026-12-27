@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ComponentType, type ReactNode } from 'react'
 
+import { CelebrationLayer, type Celebration } from '@/components/scene/celebration-layer'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import type { GameAction, GameState } from '@/engine'
 import type { QuestResults } from '@/features/gameplay/quest-notice'
@@ -34,13 +35,15 @@ const overlays: Partial<Record<StagePhase, Overlay>> = {
   runWon: {
     Content: RunWonOverlay,
     isFullScreen: true,
-    className: 'bg-background/50 bg-radial from-felt to-transparent',
+    className: 'bg-background/30 bg-radial from-felt/85 to-transparent',
   },
   runLost: { Content: RunLostOverlay, className: 'sm:max-w-xl' },
 }
 
 interface StageOverlayProps extends OverlayProps {
   phase: StagePhase
+  /** Undefined when the win was seen before, such as after a reload. */
+  celebration: Celebration | undefined
   /** Takes the focus when the stage is free again. */
   onClosed: () => void
 }
@@ -49,7 +52,7 @@ interface StageOverlayProps extends OverlayProps {
  * Shows results, rewards, and the shop above the stage. One dialog stays open between the phases,
  * so the stage does not flash. It closes only by a choice, because the engine waits for one.
  */
-export function StageOverlay({ phase, onClosed, ...props }: StageOverlayProps) {
+export function StageOverlay({ phase, celebration, onClosed, ...props }: StageOverlayProps) {
   const overlay = overlays[phase]
   if (!overlay) return null
   const { Content, isFullScreen = false, className } = overlay
@@ -58,6 +61,7 @@ export function StageOverlay({ phase, onClosed, ...props }: StageOverlayProps) {
     <Dialog open>
       <DialogContent
         showCloseButton={false}
+        backdrop={celebration && <CelebrationLayer celebration={celebration} />}
         className={cn(
           'block p-0',
           isFullScreen &&

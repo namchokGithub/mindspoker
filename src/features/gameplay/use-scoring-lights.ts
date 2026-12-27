@@ -1,6 +1,7 @@
+import { animate } from 'motion/react'
 import { useEffect, type RefObject } from 'react'
 
-import type { CardEffects } from '@/components/scene/card-effects-layer'
+import type { CardEffects, PlayImpact } from '@/components/scene/card-effects-layer'
 import type { Card, ScoringStep } from '@/engine'
 import type { ScoringStage } from '@/features/gameplay/use-score-sequence'
 
@@ -11,10 +12,20 @@ interface ScoringLights {
   deck: Card[]
   stage: ScoringStage | undefined
   step: ScoringStep | undefined
+  impact: PlayImpact | undefined
+  hasReachedTarget: boolean
 }
 
 /** Plays the light above the cards for each scoring step and for the final score. */
-export function useScoringLights({ stageRef, cardEffectsRef, deck, stage, step }: ScoringLights) {
+export function useScoringLights({
+  stageRef,
+  cardEffectsRef,
+  deck,
+  stage,
+  step,
+  impact,
+  hasReachedTarget,
+}: ScoringLights) {
   const getPlace = (selector: string) =>
     stageRef.current?.querySelector(selector)?.getBoundingClientRect()
 
@@ -36,10 +47,15 @@ export function useScoringLights({ stageRef, cardEffectsRef, deck, stage, step }
   }, [step])
 
   useEffect(() => {
-    if (stage !== 'delivering') return
+    const total = getPlace(`[data-score='total']`)
+    if (!total) return
+    if (stage === 'landed' && hasReachedTarget) cardEffectsRef.current?.reachTarget(total)
+    if (stage !== 'delivering' || !impact) return
     const from = getPlace(`[data-score='final']`)
-    const to = getPlace(`[data-score='total']`)
-    if (from && to) cardEffectsRef.current?.deliver(from, to)
+    if (from) cardEffectsRef.current?.deliver(from, total, impact)
+    const table = stageRef.current?.querySelector(`[data-zone='table']`)
+    if (table && impact === 'legendary')
+      animate(table, { x: [0, -5, 4, -3, 2, 0], y: [0, 3, -2, 2, 0, 0] }, { duration: 0.45 })
     // Only the start of the stage plays the light.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stage])

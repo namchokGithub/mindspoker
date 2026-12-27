@@ -25,6 +25,7 @@ import { RunHeader } from '@/features/gameplay/run-header'
 import { RunStats } from '@/features/gameplay/run-stats'
 import { SelectionHint } from '@/features/gameplay/selection-hint'
 import { useSelectionStore } from '@/features/gameplay/selection-store'
+import { getPlayImpact } from '@/features/gameplay/play-impact'
 import { sortCards, type SortKey } from '@/features/gameplay/sort-cards'
 import { StageOverlay } from '@/features/gameplay/stage-overlay'
 import { getStagePhase } from '@/features/gameplay/stage-phase'
@@ -129,6 +130,7 @@ function Game({ game }: { game: GameState }) {
   const sacrificed = eventBatch?.events.find((event) => event.type === 'HAND_SACRIFICED') ?? null
   const evolution = useEvolution(sacrificed ? eventBatch?.id : undefined, isInstant)
 
+  const [openedBatchId] = useState(eventBatch?.id)
   const [seenVictoryId, setSeenVictoryId] = useState(eventBatch?.id)
   const phase = getStagePhase(game, {
     isAnimating: stage !== undefined,
@@ -136,6 +138,12 @@ function Game({ game }: { game: GameState }) {
       seenVictoryId === eventBatch?.id ||
       !eventBatch?.events.some(({ type }) => type === 'ROUND_WON'),
   })
+
+  const wonCelebration = { victory: 'round', runWon: 'run' } as const
+  const celebration =
+    (phase === 'victory' || phase === 'runWon') && eventBatch?.id !== openedBatchId
+      ? wonCelebration[phase]
+      : undefined
 
   // At the end of a round, the overlay shows these. A notice would cover its title.
   const hasEndedRound = eventBatch?.events.some(({ type }) => roundEndEvents.includes(type))
@@ -175,7 +183,6 @@ function Game({ game }: { game: GameState }) {
   const deckRef = useRef<HTMLButtonElement>(null)
   const cardEffectsRef = useRef<CardEffects>(null)
   const stageRef = useRef<HTMLElement>(null)
-  useScoringLights({ stageRef, cardEffectsRef, deck: game.deck, stage, step })
   /** Where the cards on the table were in the hand. */
   const playedPlacesRef = useRef<CardPlaces>(new Map())
   const select = (id: string) => {
@@ -217,6 +224,17 @@ function Game({ game }: { game: GameState }) {
       : game.contract
   // The score rises when the animation ends, although the game state is already final.
   const shownScore = isAnimating && played ? game.score - played.result.finalScore : game.score
+
+  const impact = played ? getPlayImpact(played.result, targetScore) : undefined
+  useScoringLights({
+    stageRef,
+    cardEffectsRef,
+    deck: game.deck,
+    stage,
+    step,
+    impact,
+    hasReachedTarget: shownScore >= targetScore,
+  })
 
   const shownMoney =
     isAnimating && eventBatch ? game.money - getPlayMoney(eventBatch.events) : game.money
@@ -283,7 +301,9 @@ function Game({ game }: { game: GameState }) {
             discardMoney={selectedIds.length === 0 ? discardMoney : 0}
             step={step}
             canSkip={isAnimating}
-            burst={burst}
+            impact={stage === 'delivering' ? impact : undefined}
+            // The sparks behind the cards must not outshine a normal play.
+            burst={burst && impact === 'normal' ? { ...burst, size: 'small' } : burst}
             playId={(played ?? sacrificed) ? eventBatch?.id : undefined}
             playedPlacesRef={playedPlacesRef}
             cardEffectsRef={cardEffectsRef}
@@ -339,6 +359,7 @@ function Game({ game }: { game: GameState }) {
       <CardEffectsLayer ref={cardEffectsRef} />
       <StageOverlay
         phase={phase}
+        celebration={celebration}
         game={game}
         questResults={questResults}
         onAction={dispatch}

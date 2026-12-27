@@ -5,7 +5,7 @@ import { CardFace } from '@/components/cards/card-face'
 import { flyFrom, getCardElements, type CardPlaces } from '@/components/cards/card-flight'
 import { getCardEffectName, getCardName } from '@/components/cards/card-name'
 import { RollingNumber } from '@/components/rolling-number'
-import type { CardEffects } from '@/components/scene/card-effects-layer'
+import type { CardEffects, PlayImpact } from '@/components/scene/card-effects-layer'
 import type { TableBurst } from '@/components/scene/table-effects-layer'
 import { Button } from '@/components/ui/button'
 import { getEvolution } from '@/content/evolutions'
@@ -48,6 +48,8 @@ interface PlayAreaProps {
   /** The scoring step being shown, or undefined when there is no animation. */
   step: ScoringStep | undefined
   canSkip: boolean
+  /** How much the play matters, while its final score is new. */
+  impact: PlayImpact | undefined
   burst: TableBurst | null
   /** A new id lets the played or sacrificed cards fly to the table. */
   playId: number | undefined
@@ -102,10 +104,11 @@ interface ScoreNumbersProps {
   finalScore?: number
   /** The numbers jump when a step raises them. */
   isScoring: boolean
+  impact?: PlayImpact
 }
 
 /** The same element for the preview, the steps, and the result, so its numbers keep counting. */
-function ScoreNumbers({ chips, multiplier, finalScore, isScoring }: ScoreNumbersProps) {
+function ScoreNumbers({ chips, multiplier, finalScore, isScoring, impact }: ScoreNumbersProps) {
   return (
     <>
       <RollingNumber value={chips} pops={isScoring} /> ×{' '}
@@ -113,7 +116,14 @@ function ScoreNumbers({ chips, multiplier, finalScore, isScoring }: ScoreNumbers
       {finalScore !== undefined && (
         <>
           {' = '}
-          <strong data-score="final" className="inline-block text-gold">
+          <strong
+            data-score="final"
+            className={cn(
+              'inline-block origin-left text-gold transition-transform duration-300 motion-reduce:transition-none',
+              impact === 'strong' && 'scale-115',
+              impact === 'legendary' && 'scale-135 text-gold-light',
+            )}
+          >
             <RollingNumber value={finalScore} duration={0.4} />
           </strong>
         </>
@@ -131,7 +141,7 @@ interface TableText {
 }
 
 function getTableText(
-  { game, preview, lastPlayed, lastSacrifice, discardMoney, step }: PlayAreaProps,
+  { game, preview, lastPlayed, lastSacrifice, discardMoney, step, impact }: PlayAreaProps,
   t: Messages,
 ): TableText {
   const result = (preview ?? lastPlayed)?.result
@@ -155,6 +165,7 @@ function getTableText(
           multiplier={result.multiplier}
           finalScore={result.finalScore}
           isScoring={false}
+          impact={impact}
         />
       ),
       contributions: getContributions(result, game, t),
@@ -324,7 +335,7 @@ function TableCards({
           className={cn(
             'relative w-(--table-card) transition-transform duration-150 motion-reduce:transition-none',
             !highlightedCardIds.includes(card.id) && 'brightness-60',
-            isPreview && 'opacity-60',
+            isPreview && 'opacity-90',
             card.id === activeCardId && 'z-10 -translate-y-1 wide:-translate-y-2',
           )}
         >
