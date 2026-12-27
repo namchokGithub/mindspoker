@@ -6,6 +6,7 @@ import { isRelicId } from '@/content/relics'
 import type { ModifierInstance } from '@/engine'
 import { getModifierDescription, getModifierName } from '@/features/gameplay/modifier-text'
 import { useMessages } from '@/i18n/use-messages'
+import { useDragScroll } from '@/lib/use-drag-scroll'
 import { cn } from '@/lib/utils'
 
 interface ModifierBarProps {
@@ -24,6 +25,7 @@ export function ModifierBar({
   onReorder,
 }: ModifierBarProps) {
   const t = useMessages()
+  const dragScroll = useDragScroll<HTMLUListElement>()
 
   const move = (index: number, offset: -1 | 1) => {
     const ids = modifiers.map(({ id }) => id)
@@ -40,8 +42,9 @@ export function ModifierBar({
         </p>
       ) : (
         <ul
+          {...dragScroll}
           className={cn(
-            'flex gap-1.5',
+            'flex gap-1.5 select-none',
             // The faded edges are as wide as the padding, so they only cover what goes on.
             isVertical
               ? 'h-full flex-col overflow-y-auto mask-[linear-gradient(to_bottom,transparent,black_0.5rem_calc(100%-0.5rem),transparent)] py-2'

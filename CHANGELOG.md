@@ -33,6 +33,7 @@ Unfinished runs from 0.4.0-beta cannot be continued. Profiles, coins, relics, an
 
 ### Fixed
 
+- The row of relics and modifiers can be scrolled with a mouse, by dragging it or with the wheel.
 - Money from a won round, new cards, and the state of the buttons change after the scoring, so they no longer give away the result.
 - A run with relics can be continued after the page is reloaded. Before, it was lost.
 - Opening the game in a second tab stops the first one, which can take over again with one button. Before, the tabs overwrote each other's progress.

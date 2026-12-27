@@ -19,7 +19,7 @@ Rules for all MindsPoker screens and components. The visual direction describes 
 ## Layout
 
 - Support widths from 320px without horizontal page scrolling.
-- Hide all scrollbars. Scrolling must still work by touch, wheel, and keyboard.
+- Hide all scrollbars. Scrolling must still work by touch, wheel, and keyboard. Lists that scroll sideways must also work by dragging with a mouse (`useDragScroll`).
 - Keep Score, Target, Hands, and Discards visible throughout gameplay, except behind an open dialog.
 - The gameplay page is a fixed stage (`GameStage`). The size and place of each zone depend only on the viewport, never on the content or the state of the game. Zones stay mounted and reserve their space when empty, and long content scrolls inside its zone. The sizes are in `.game-stage` in `src/index.css`.
 - Show results, rewards, and the shop as overlays above the stage (`StageOverlay`), one for each `StagePhase`. They ignore taps for 400ms after they open, so a rapid tap cannot confirm anything.
