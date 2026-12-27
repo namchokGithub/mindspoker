@@ -1,17 +1,17 @@
 source,target,type,status,case_sensitive,note,count
 Choose a reward,เลือกรางวัล,item/name,candidate,,name key · confidence 0.95 · coverage 100%,1
-Contracts,สัญญาเดิมพัน,item/name,candidate,,name key · confidence 0.95 · coverage 100%,5
+Contracts,สัญญาเดิมพัน,term,approved,,name key · confidence 0.95 · coverage 100%,5
 Gameplay,เล่นเกม,item/name,candidate,,name key · confidence 0.95 · coverage 100%,1
 Open in another tab,เกมเปิดอยู่ในแท็บอื่น,item/name,candidate,,name key · confidence 0.95 · coverage 100%,1
 Poker hands,มือโป๊กเกอร์,item/name,candidate,,name key · confidence 0.95 · coverage 100%,1
-Profiles,โปรไฟล์,item/name,candidate,,name key · confidence 0.95 · coverage 100%,2
-Quests,ภารกิจ,item/name,candidate,,name key · confidence 0.95 · coverage 100%,7
-Relics,เรลิก,item/name,candidate,,name key · confidence 0.95 · coverage 100%,6
+Profiles,โปรไฟล์,term,approved,,name key · confidence 0.95 · coverage 100%,2
+Quests,ภารกิจ,term,approved,,name key · confidence 0.95 · coverage 100%,7
+Relics,เรลิก,term,approved,,name key · confidence 0.95 · coverage 100%,6
 Remove a card,ลบไพ่,item/name,candidate,,name key · confidence 0.95 · coverage 100%,2
 Run history,ประวัติเกมนี้,item/name,candidate,,name key · confidence 0.95 · coverage 100%,1
-Sacrifice ?,สละ ?,item/name,candidate,,name key · confidence 0.95 · coverage 100%,0
-Settings,ตั้งค่า,item/name,candidate,,name key · confidence 0.95 · coverage 100%,2
-Shop,ร้านค้า,item/name,candidate,,name key · confidence 0.95 · coverage 100%,6
-Story,เนื้อเรื่อง,item/name,candidate,,name key · confidence 0.95 · coverage 100%,5
+Sacrifice ?,สละ ?,item/name,rejected,,name key · confidence 0.95 · coverage 100%,0
+Settings,ตั้งค่า,term,approved,,name key · confidence 0.95 · coverage 100%,2
+Shop,ร้านค้า,term,approved,,name key · confidence 0.95 · coverage 100%,6
+Story,เนื้อเรื่อง,term,approved,,name key · confidence 0.95 · coverage 100%,5
 Your deck,สำรับของคุณ,item/name,candidate,,name key · confidence 0.95 · coverage 100%,3
-Endless,ไม่รู้จบ,proper noun,candidate,,aligned over 3 strings · confidence 0.90 · coverage 100%,3
+Endless,โหมดไม่รู้จบ,term,approved,,aligned over 3 strings · confidence 0.90 · coverage 100%,3
