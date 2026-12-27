@@ -33,7 +33,7 @@ Installed (see `package.json` for versions):
 - **UI & Styling:** Tailwind CSS v4, shadcn/ui (Radix), Lucide React
 - **Animation:** Motion, and `lottie-web` for the logo on the main menu only
 - **State Management:** Zustand
-- **Fonts:** Cinzel for headings and card ranks, with Noto Serif Thai for Thai letters, both self-hosted through Fontsource
+- **Fonts:** Cinzel for English headings and card ranks, Chakra Petch for Thai headings and scores/multipliers, and IBM Plex Sans Thai for UI and body text, all self-hosted through Fontsource
 - **Languages:** Typed text files in `src/i18n`, without a library
 - **Audio:** Howler.js
 - **Storage:** IndexedDB via Dexie.js, local only

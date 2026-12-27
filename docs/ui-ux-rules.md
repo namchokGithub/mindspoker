@@ -58,5 +58,5 @@ Modern Fantasy with elegant card design, based on the mascot. There is one dark 
 - **Special cards:** A magenta badge with an icon for each type. Cards at least 72px wide also show the name, and the accessible name always includes it. A Wild card shows all four suits instead of one
 - **Evolved cards:** A dark square badge with a gold icon, with the same name rules as special cards
 - **Table:** Magenta felt with a dark rim, gold lines, and flat SVG chips. Card slots show the selected or played hand
-- **Type:** Cinzel for headings and card ranks, with Noto Serif Thai for Thai letters, and system sans-serif for body text
+- **Type:** Cinzel for English headings and card ranks, Chakra Petch for Thai headings (600) and game titles / scores / multipliers (700), and IBM Plex Sans Thai for buttons (500–600) and body, descriptions, tooltips, and story text (400)
 - **Avoid:** Casino-style green felt and heavy 3D effects

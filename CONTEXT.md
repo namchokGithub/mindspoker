@@ -21,7 +21,7 @@
 - **State:** Zustand 5
 - **Persistence & Validation:** Dexie.js 4 (IndexedDB), Zod 4 (imported from `zod/mini`)
 - **Audio:** Howler.js (SFX only; music not implemented)
-- **Fonts:** `@fontsource-variable/cinzel` (headings, card ranks) + `@fontsource-variable/noto-serif-thai` (Thai headings/ranks)
+- **Fonts:** `@fontsource-variable/cinzel` (English headings, card ranks), `@fontsource/chakra-petch` (Thai headings 600, titles & scores/multipliers 700), `@fontsource/ibm-plex-sans-thai` (buttons 500–600, descriptions/tooltips/story 400)
 - **i18n:** Custom typed dictionaries in `src/i18n/` (`en`, `th`) — no external i18n library
 - **Testing & Quality:** Vitest 5 (unit), Playwright (E2E configured, no specs yet), ESLint 10, Prettier 3
 - **Package Manager:** `pnpm` (requires Node.js `22.22+`, `24.x`, or `26+`)

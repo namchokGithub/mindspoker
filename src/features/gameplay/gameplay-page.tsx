@@ -222,7 +222,9 @@ function Game({ game }: { game: GameState }) {
           {stats.map(({ label, value }) => (
             <div key={label} className="px-1 py-2 text-center max-[360px]:px-0 sm:p-3">
               <dt className="text-xs text-muted-foreground">{label}</dt>
-              <dd className="font-semibold tabular-nums max-[360px]:text-sm sm:text-lg">{value}</dd>
+              <dd className="font-score font-bold tabular-nums max-[360px]:text-sm sm:text-lg">
+                {value}
+              </dd>
             </div>
           ))}
         </dl>

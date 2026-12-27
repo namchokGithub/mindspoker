@@ -133,7 +133,7 @@ export function PlayArea({
         {result && step && (
           <>
             <p className="font-medium">{getStepLabel(step, result, game, t)}</p>
-            <p className="text-2xl font-semibold tabular-nums tall:sm:text-4xl">
+            <p className="font-score text-2xl font-bold tabular-nums tall:sm:text-4xl">
               {formatNumber(step.after.chips)} × {formatNumber(step.after.multiplier)}
             </p>
             <Button variant="ghost" className="h-11 px-6" onClick={onSkip}>
@@ -150,7 +150,7 @@ export function PlayArea({
               </span>
               {getHandLabel(result, t)}
             </p>
-            <p className="text-lg tabular-nums tall:sm:text-3xl">
+            <p className="font-score text-lg font-bold tabular-nums tall:sm:text-3xl">
               {formatNumber(result.totalChips)} × {formatNumber(result.multiplier)} ={' '}
               <strong className="text-primary">{formatNumber(result.finalScore)}</strong>
             </p>

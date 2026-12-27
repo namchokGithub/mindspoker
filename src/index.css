@@ -1,16 +1,21 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import '@fontsource-variable/cinzel';
-@import '@fontsource-variable/noto-serif-thai';
+@import '@fontsource/chakra-petch/600.css';
+@import '@fontsource/chakra-petch/700.css';
+@import '@fontsource/ibm-plex-sans-thai/400.css';
+@import '@fontsource/ibm-plex-sans-thai/500.css';
+@import '@fontsource/ibm-plex-sans-thai/600.css';
 @import 'shadcn/tailwind.css';
 
 @custom-variant dark (&:is(.dark *));
 @custom-variant tall (@media (min-height: 900px));
 
 @theme inline {
-  /* Cinzel has no Thai letters, so the browser takes them from the second font. */
-  --font-heading: 'Cinzel Variable', 'Noto Serif Thai Variable', ui-serif, Georgia, serif;
-  --font-sans: ui-sans-serif, system-ui, sans-serif;
+  /* Cinzel has no Thai letters, so the browser takes Thai headings from Chakra Petch. */
+  --font-heading: 'Cinzel Variable', 'Chakra Petch', ui-serif, Georgia, serif;
+  --font-score: 'Chakra Petch', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'IBM Plex Sans Thai', ui-sans-serif, system-ui, sans-serif;
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
