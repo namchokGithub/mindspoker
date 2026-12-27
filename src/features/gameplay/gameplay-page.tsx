@@ -149,6 +149,8 @@ function Game({ game }: { game: GameState }) {
   const hintRef = useRef<HTMLParagraphElement>(null)
   const select = (id: string) => {
     skip()
+    // The skipped play may have ended the round.
+    if (!isPlaying) return
     const before = useSelectionStore.getState().selectedIds
     toggle(id, config.maxSelectedCards)
     if (useSelectionStore.getState().selectedIds !== before) playSound('select')
@@ -192,6 +194,10 @@ function Game({ game }: { game: GameState }) {
     isAnimating && eventBatch
       ? eventBatch.events.flatMap((event) => (event.type === 'CARDS_DRAWN' ? event.cardIds : []))
       : []
+  // The controls look the same whether or not the play ended the round.
+  const shownGame: GameState = isAnimating
+    ? { ...game, status: 'playing', drawPile: [...waitingCardIds, ...game.drawPile] }
+    : game
 
   return (
     <>
@@ -201,7 +207,7 @@ function Game({ game }: { game: GameState }) {
       />
       <GameStage
         header={
-          <RunHeader game={{ ...game, drawPile: [...waitingCardIds, ...game.drawPile] }}>
+          <RunHeader game={shownGame}>
             {!isPhoneLandscape && (
               <p className="flex flex-col leading-tight wide:flex-row wide:items-baseline wide:gap-3">
                 <span className="truncate text-sm font-semibold text-gold wide:text-base">
@@ -245,7 +251,7 @@ function Game({ game }: { game: GameState }) {
         modifiers={
           <ModifierBar
             modifiers={game.modifiers}
-            canReorder={isPlaying}
+            canReorder={isPlaying && !isAnimating}
             isVertical={isPhoneLandscape}
             onReorder={(modifierIds) => dispatch({ type: 'reorderModifiers', modifierIds })}
           />
@@ -258,13 +264,13 @@ function Game({ game }: { game: GameState }) {
             )}
             selectedIds={selectedIds}
             limit={config.maxSelectedCards}
-            isActive={isPlaying}
+            isActive={shownGame.status === 'playing'}
             onSelect={select}
           />
         }
         actions={
           <ActionBar
-            game={game}
+            game={shownGame}
             selectedIds={selectedIds}
             sortKey={sortKey}
             hintRef={hintRef}
