@@ -23,7 +23,7 @@
 
 ## Later
 
-- **Optional:** PixiJS สำหรับ Particle และ Shader, dnd-kit สำหรับการลากไพ่
+- **Optional:** dnd-kit สำหรับการลากไพ่
 - **Platform:** PWA, Tauri และ Cloud Save
 
 ## Working Rules

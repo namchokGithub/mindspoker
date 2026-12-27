@@ -22,8 +22,15 @@
   --color-destructive: var(--destructive);
   --color-gold: var(--gold);
   --color-gold-foreground: var(--gold-foreground);
+  --color-gold-light: var(--gold-light);
+  --color-gold-deep: var(--gold-deep);
   --color-arcane: var(--arcane);
+  --color-crimson: var(--crimson);
+  --color-hall-shadow: var(--hall-shadow);
+  --color-candle: var(--candle);
   --inset-shadow-button: inset 0 1px 0 oklch(1 0 0 / 18%), inset 0 -2px 0 oklch(0 0 0 / 22%);
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-glow: glow 5s ease-in-out infinite;
   --color-suit-red: var(--suit-red);
   --color-felt: var(--felt);
   --color-felt-edge: var(--felt-edge);
@@ -52,6 +59,17 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+
+  @keyframes float {
+    50% {
+      transform: translateY(-4%);
+    }
+  }
+  @keyframes glow {
+    50% {
+      opacity: 0.5;
+    }
+  }
 }
 
 :root {
@@ -80,6 +98,9 @@
   /* Selection, results, and rare things. */
   --gold: oklch(0.775 0.09 79);
   --gold-foreground: var(--background);
+  /* The lit and shaded edges of carved gold. */
+  --gold-light: oklch(0.93 0.07 90);
+  --gold-deep: oklch(0.43 0.075 62);
   /* Magic and evolution. Lighter than the concept color, so it is readable on panels. */
   --arcane: oklch(0.76 0.12 302);
 
@@ -91,6 +112,12 @@
   --felt: oklch(0.37 0.13 355);
   --felt-edge: oklch(0.27 0.095 345);
   --table-rim: oklch(0.17 0.025 314);
+
+  /* The palace scene. */
+  --hall-shadow: oklch(0.13 0.04 352);
+  --hall-stone: oklch(0.32 0.075 0);
+  --crimson: oklch(0.5 0.195 18);
+  --candle: oklch(0.85 0.13 70);
 }
 
 @layer components {
@@ -117,6 +144,16 @@
       inset 0 0 0 4px var(--popover),
       inset 0 0 0 5px color-mix(in oklch, var(--gold) 30%, transparent),
       0 1rem 3rem oklch(0 0 0 / 50%);
+  }
+  /* Cuts a round notch out of each corner, for the frame of RoyalButton. */
+  .notched {
+    mask:
+      radial-gradient(circle at 0 0, transparent 0.625rem, black 0.6875rem) 0 0,
+      radial-gradient(circle at 100% 0, transparent 0.625rem, black 0.6875rem) 100% 0,
+      radial-gradient(circle at 0 100%, transparent 0.625rem, black 0.6875rem) 0 100%,
+      radial-gradient(circle at 100% 100%, transparent 0.625rem, black 0.6875rem) 100% 100%;
+    mask-size: 51% 51%;
+    mask-repeat: no-repeat;
   }
 }
 

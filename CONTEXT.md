@@ -1,11 +1,11 @@
 # MindsPoker — Project Context
 
-> Quick-reference context for developers and AI agents. Follows the rules in [`AGENTS.md`](AGENTS.md) and reflects the verified state of the repository at **v0.4.0-beta**.
+> Quick-reference context for developers and AI agents. Follows the rules in [`AGENTS.md`](AGENTS.md) and reflects the verified state of the repository at **v0.5.0-beta**.
 
 ## 1. Project Summary
 
 - **Name:** MindsPoker
-- **Version:** `0.4.0-beta` (source of truth: `package.json`, surfaced via `src/lib/version.ts`)
+- **Version:** `0.5.0-beta` (source of truth: `package.json`, surfaced via `src/lib/version.ts`)
 - **Type:** Single-player poker roguelike deckbuilder inspired by Balatro and Silver Palace
 - **Demo:** <https://namchokgithub.github.io/mindspoker/> (GitHub Pages via `.github/workflows/deploy.yml` on push to `release`)
 - **Status:** Early development. Engine v1 is complete and a full 6-round run (plus endless mode) is playable locally in Thai and English, with local saves, profiles, classes, relics, quests, story chapters, sacrifice/evolution, contracts, shop, challenges, score animations, and sound effects. Background music and E2E tests are not yet implemented.
@@ -17,7 +17,7 @@
 - **Core:** React 19, TypeScript `~6.0.3` (stay `< 6.1` until `typescript-eslint` supports newer), Vite 8
 - **Routing:** React Router 8 (`createBrowserRouter` with `basename: import.meta.env.BASE_URL`)
 - **Styling & UI:** Tailwind CSS v4 (`@tailwindcss/vite`), shadcn/ui (`radix-ui`, `class-variance-authority`, `tw-animate-css`), Lucide React
-- **Animation:** Motion 15, `lottie-web` (main menu logo animation only)
+- **Animation:** Motion 15, `lottie-web` (main menu logo animation only), PixiJS 8 (`src/components/scene/palace-effects.ts`, loaded on demand)
 - **State:** Zustand 5
 - **Persistence & Validation:** Dexie.js 4 (IndexedDB), Zod 4 (imported from `zod/mini`)
 - **Audio:** Howler.js (SFX only; music not implemented)
@@ -28,7 +28,7 @@
 
 ### Planned (Not Installed)
 
-- PixiJS (optional particle/shader effects), `dnd-kit` (optional drag-and-drop)
+- `dnd-kit` (optional drag-and-drop)
 
 ## 3. Commands
 
@@ -82,7 +82,7 @@ src/
   content/          # Data definitions for rules, modifiers, cards, progression + tests
   i18n/             # Language registry (languages.ts), en.ts, th.ts, use-messages.ts
   features/         # Screen modules:
-    main-menu/      #   Menu, Lottie logo, class picker
+    main-menu/      #   Menu, logo with magic ring, profile badge, class picker
     gameplay/       #   Poker table, play area, shop, rewards, contracts, sacrifice, dialogs
     profiles/       #   Profile management (up to 5) and first-visit welcome screen
     quests/         #   Quests, progress bars, 7-chapter story viewer
@@ -158,15 +158,15 @@ Multi-tab safety: opening the app in a second tab marks the older tab as replace
 
 ## 10. Current Focus & Remaining Work (`docs/IMPLEMENTATION_PLAN.md`)
 
-- **Recently Added (Unreleased in `CHANGELOG.md`):** Opponents with three quests; Broken Compass, Echo Crystal, and one relic for each class; class stories, a seventh chapter, and three relics from the story.
-- **Recently Fixed (Unreleased in `CHANGELOG.md`):** Reloading a run with relics preserves progress; multi-tab overwrite protection with takeover button.
+- **Recently Added (0.5.0-beta in `CHANGELOG.md`):** Opponents with three quests; Broken Compass, Echo Crystal, and one relic for each class; class stories, a seventh chapter, and three relics from the story.
+- **Recently Fixed (0.5.0-beta in `CHANGELOG.md`):** Reloading a run with relics preserves progress; multi-tab overwrite protection with takeover button.
 - **Next Up:**
   1. Playwright E2E tests in `e2e/`.
   2. Foil and Holographic card effects (CSS/SVG while keeping rank/suit readable).
   3. Card flip and fan hand layout (Motion + reduced motion).
   4. Background music via Howler (separate toggle from SFX).
 - **Unique Mechanic Backlog:** Character art and story for opponents; story illustrations; Races.
-- **Later / Optional:** PixiJS, `dnd-kit`, PWA, Tauri, Cloud Save.
+- **Later / Optional:** `dnd-kit`, PWA, Tauri, Cloud Save.
 
 ## 11. Documentation Index
 

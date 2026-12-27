@@ -16,7 +16,7 @@ import { useMessages } from '@/i18n/use-messages'
 import { cn } from '@/lib/utils'
 import { useRecordsStore } from '@/stores/records-store'
 
-const classIcons: Record<ClassId, LucideIcon> = {
+export const classIcons: Record<ClassId, LucideIcon> = {
   wanderer: Compass,
   gambler: Dices,
   alchemist: FlaskConical,
