@@ -18,7 +18,7 @@ import type { TableBurst } from '@/components/scene/table-effects-layer'
 const MIST_COUNT = 4
 const DUST_COUNT = 44
 /** The parts of both trails of light on the edge. */
-const ENERGY_COUNT = 56
+const ENERGY_COUNT = 112
 /** The pools hold one large burst and the small ones just before it. Newer bursts take the oldest. */
 const SPARK_COUNT = 64
 const RING_COUNT = 4
@@ -166,7 +166,10 @@ export async function createTableEffects(container: HTMLElement): Promise<TableE
   const magicCircle = createMagicCircle(stage, { glow, band, seal })
   const dust = [...addMotes(DUST_COUNT / 2, 'gold'), ...addMotes(DUST_COUNT / 2, 'gold-light')]
   const energySprites = addSprites(ENERGY_COUNT)
-  for (const sprite of energySprites) sprite.tint = tints.get('gold-light')!
+  // The wide glow is every other part.
+  energySprites.forEach((sprite, index) => {
+    sprite.tint = tints.get(index % 2 ? 'gold' : 'gold-light')!
+  })
   const energy = createTableEnergy(energySprites)
   const rings = addPool(RING_COUNT, ring)
   const sparks = addPool(SPARK_COUNT, streak)

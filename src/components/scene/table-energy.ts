@@ -3,11 +3,11 @@ import type { Sprite } from 'pixi.js'
 import type { Point } from '@/components/scene/palace-frame'
 
 /** In seconds. */
-const DURATION = 1.1
+const DURATION = 1.7
 /** How much of its way a trail covers. */
-const TRAIL = 0.3
-/** Keeps the light on the gold line, which is at the edge of the container. */
-const INSET = 2
+const TRAIL = 0.55
+/** Just inside the gold line, because the container cuts off everything outside it. */
+const INSET = 4
 const PATH_STEPS = 160
 
 /** A length of a computed style, which keeps percentages. */
@@ -70,6 +70,8 @@ function spaceEvenly(points: Point[]): Point[] {
 export function createTableEnergy(sprites: Sprite[]) {
   const perSide = sprites.length / 2
   let path: Point[] = []
+  /** On a short path the parts are closer together, so each one adds less light. */
+  let strength = 1
   let width = 0
   let startedAt = -Infinity
 
@@ -84,6 +86,8 @@ export function createTableEnergy(sprites: Sprite[]) {
       // A half table goes on beside the screen. The light skips that part, or it would be gone too long.
       const visibleRight = (width + window.innerWidth) / 2 + 20
       path = spaceEvenly(getHalfEdge(element, width, height)).filter(({ x }) => x <= visibleRight)
+      const step = Math.hypot(path[1].x - path[0].x, path[1].y - path[0].y)
+      strength = Math.min((path.length * step) / 1200, 1)
     },
     draw(time: number) {
       const part = (time - startedAt) / DURATION
@@ -98,10 +102,11 @@ export function createTableEnergy(sprites: Sprite[]) {
         const before = path[step - 1] ?? point
         const direction = index < perSide ? 1 : -1
         sprite.position.set(width / 2 + (point.x - width / 2) * direction, point.y)
-        // Long parts that overlap make one line of light.
+        // Long parts that overlap make one line of light. Every other part is a wide, faint glow.
+        const isGlow = index % 2 === 1
         sprite.rotation = Math.atan2(point.y - before.y, (point.x - before.x) * direction)
-        sprite.setSize(56 - 16 * behind, 18 - 10 * behind)
-        sprite.alpha = 0.6 * (1 - behind) ** 1.5 * Math.min(1, (1 - part) * 4)
+        sprite.setSize(isGlow ? 130 : 80, (isGlow ? 64 : 20) * (1 - 0.4 * behind))
+        sprite.alpha = strength * (isGlow ? 0.28 : 0.8) * (1 - behind) * Math.min(1, (1 - part) * 4)
       })
     },
   }
