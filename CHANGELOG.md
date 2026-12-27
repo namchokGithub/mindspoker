@@ -25,6 +25,7 @@ Unfinished runs from 0.4.0-beta cannot be continued. Profiles, coins, relics, an
 - Winning a round, choosing a reward, the shop, and the end of a run appear above the table instead of below it. The contracts are inside the shop.
 - The table has straight sides and round ends, with a padded rim and an inner track. Upright phones show half of it, as seen from the seat of the player.
 - On wide screens, the number of selected cards is right below the table, and the buttons are centered below the hand.
+- The chips, the multiplier, and the score on the table count up and down when they change.
 - Moving light on the table, with sparks for each scoring step.
 - The badges of special and evolved cards are at the bottom left of the card.
 - The Settings page has the palace behind it, and explains each setting.

@@ -29,6 +29,7 @@ Rules for all MindsPoker screens and components. The visual direction describes 
 ## Animation
 
 - Use 150–200ms for hover and selection, and 200–350ms for drawing and discarding. Springs should settle in a similar time.
+- Numbers on the table count to a new value in 250ms, and the final score in 400ms (`RollingNumber`). Screen readers get only the value itself.
 - Let players speed up or skip scoring sequences.
 - Calculate results in the engine first. Animation only presents them, and game state must never depend on an animation finishing.
 - Show everything that gives away the result of a play, such as new cards, money, and disabled controls, right after its scoring sequence, without another delay.

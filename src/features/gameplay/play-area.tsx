@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 
 import { CardFace } from '@/components/cards/card-face'
 import { getCardEffectName, getCardName } from '@/components/cards/card-name'
+import { RollingNumber } from '@/components/rolling-number'
 import type { TableBurst } from '@/components/scene/table-effects-layer'
 import { Button } from '@/components/ui/button'
 import { getEvolution } from '@/content/evolutions'
@@ -18,7 +19,6 @@ import { PokerTable } from '@/features/gameplay/poker-table'
 import { getContributions, type Contribution } from '@/features/gameplay/score-breakdown'
 import type { Messages } from '@/i18n/en'
 import { useMessages } from '@/i18n/use-messages'
-import { formatCompact } from '@/lib/format-number'
 import { cn } from '@/lib/utils'
 import { getModifierName } from '@/features/gameplay/modifier-text'
 
@@ -70,6 +70,30 @@ function getStepLabel(
   return `${getSourceName(step.source, game, t)}: ${text}`
 }
 
+interface ScoreNumbersProps {
+  chips: number
+  multiplier: number
+  /** Missing during the scoring steps. */
+  finalScore?: number
+}
+
+/** The same element for the preview, the steps, and the result, so its numbers keep counting. */
+function ScoreNumbers({ chips, multiplier, finalScore }: ScoreNumbersProps) {
+  return (
+    <>
+      <RollingNumber value={chips} /> × <RollingNumber value={multiplier} />
+      {finalScore !== undefined && (
+        <>
+          {' = '}
+          <strong className="text-gold">
+            <RollingNumber value={finalScore} duration={0.4} />
+          </strong>
+        </>
+      )}
+    </>
+  )
+}
+
 /** What the lines below the cards say. Every line keeps its height when it is empty. */
 interface TableText {
   label: ReactNode
@@ -86,7 +110,7 @@ function getTableText(
   if (result && step) {
     return {
       label: getStepLabel(step, result, game, t),
-      score: `${formatCompact(step.after.chips)} × ${formatCompact(step.after.multiplier)}`,
+      score: <ScoreNumbers chips={step.after.chips} multiplier={step.after.multiplier} />,
     }
   }
   if (result) {
@@ -98,10 +122,11 @@ function getTableText(
         </>
       ),
       score: (
-        <>
-          {formatCompact(result.totalChips)} × {formatCompact(result.multiplier)} ={' '}
-          <strong className="text-gold">{formatCompact(result.finalScore)}</strong>
-        </>
+        <ScoreNumbers
+          chips={result.totalChips}
+          multiplier={result.multiplier}
+          finalScore={result.finalScore}
+        />
       ),
       contributions: getContributions(result, game, t),
     }
