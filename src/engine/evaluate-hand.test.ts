@@ -81,6 +81,35 @@ describe('evaluateHand', () => {
       expect(evaluate('5H 6H 7H 8H', { flushSize: 4 })[0]).toBe('flush')
     })
 
+    describe('with one missing rank', () => {
+      const rules = { straightGaps: 1 } as const
+
+      it.each([
+        ['in the middle', '5S 6D 8H 9C 10S', 'straight'],
+        ['next to the end', '5S 7D 8H 9C 10S', 'straight'],
+        ['above a low ace', 'AS 3D 4H 5C 6S', 'straight'],
+        ['below a high ace', '9S JD QH KC AS', 'straight'],
+        ['nowhere', '5S 6D 7H 8C 9S', 'straight'],
+        ['twice', '5S 7D 9H 10C JS', 'highCard'],
+        ['for two ranks together', '5S 6D 9H 10C JS', 'highCard'],
+        ['with only four cards', '5S 6D 8H 9C', 'highCard'],
+        ['around the ace', 'QS KD AH 2C 3S', 'highCard'],
+      ])('%s', (_, cards, handType) => {
+        expect(evaluate(cards, rules)[0]).toBe(handType)
+      })
+
+      it('allows a straight flush, but a royal needs every rank', () => {
+        expect(evaluate('9H JH QH KH AH', rules)[0]).toBe('straightFlush')
+        expect(evaluate('10H JH QH KH AH', rules)[0]).toBe('royalStraightFlush')
+      })
+
+      it('scores the longest run of a short straight', () => {
+        const short = { ...rules, straightSize: 4 }
+        expect(evaluate('5S 6D 7H 8C 10S', short)).toEqual(['straight', [0, 1, 2, 3, 4]])
+        expect(evaluate('5S 6D 8H 9C KS', short)).toEqual(['straight', [0, 1, 2, 3]])
+      })
+    })
+
     it('keeps royal for five cards only', () => {
       const rules = { flushSize: 4, straightSize: 4 }
       expect(evaluate('JH QH KH AH', rules)[0]).toBe('straightFlush')

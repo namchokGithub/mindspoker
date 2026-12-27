@@ -16,6 +16,7 @@ export interface EffectContext {
   card?: Omit<Card, 'id'>
   handType?: PokerHandType
   cardCount?: number
+  isRepeatedHand?: boolean
 }
 
 /** An operation with its final values. Counters are already updated. */
@@ -26,7 +27,7 @@ export type ResolvedOperation =
 
 export function matches(
   conditions: Condition[],
-  { card, handType, cardCount }: EffectContext,
+  { card, handType, cardCount, isRepeatedHand }: EffectContext,
   config: GameConfig,
 ): boolean {
   return conditions.every((condition) => {
@@ -39,6 +40,8 @@ export function matches(
         return handType !== undefined && condition.handTypes.includes(handType)
       case 'cardCount':
         return cardCount !== undefined && cardCount >= condition.min
+      case 'repeatedHand':
+        return isRepeatedHand === true
     }
   })
 }

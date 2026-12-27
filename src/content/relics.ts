@@ -1,5 +1,7 @@
+import type { ClassId } from '@/content/classes'
 import type { GameConfig, ModifierDefinition } from '@/engine'
 
+/** Changes to the configuration are applied in this order, so new relics go in a careful place. */
 export const relicIds = [
   'royal-crown',
   'old-key',
@@ -9,6 +11,15 @@ export const relicIds = [
   'blood-chalice',
   'cursed-mirror',
   'last-candle',
+  'broken-compass',
+  'echo-crystal',
+  'travelers-map',
+  // After Loaded Dice, so it also doubles that bonus.
+  'high-rollers-ring',
+  'philosophers-stone',
+  'war-table',
+  'golden-ledger',
+  'jesters-mask',
 ] as const
 export type RelicId = (typeof relicIds)[number]
 
@@ -19,6 +30,9 @@ export const RELIC_SLOTS = 3
 interface Relic {
   /** In coins of the profile. */
   price: number
+  /** Only works with this class. */
+  classId?: ClassId
+  ruleChanges?: ModifierDefinition['ruleChanges']
   effects?: ModifierDefinition['effects']
   /** Replaces these parts of the configuration, which may already have changes from a class. */
   change?: (config: GameConfig) => Partial<GameConfig>
@@ -82,6 +96,68 @@ export const relics: Record<RelicId, Relic> = {
     ],
     change: ({ playsPerRound }) => ({ playsPerRound: playsPerRound - 1 }),
   },
+  'broken-compass': {
+    price: 50,
+    ruleChanges: [{ rule: 'straightGaps', operation: 'set', value: 1 }],
+  },
+  'echo-crystal': {
+    price: 40,
+    effects: [
+      {
+        trigger: 'handScored',
+        conditions: [{ type: 'repeatedHand' }],
+        operations: [{ type: 'timesMultiplier', amount: 1.5 }],
+      },
+    ],
+  },
+  'travelers-map': {
+    price: 30,
+    classId: 'wanderer',
+    change: ({ rewardChoices }) => ({ rewardChoices: rewardChoices + 1 }),
+  },
+  'high-rollers-ring': {
+    price: 30,
+    classId: 'gambler',
+    change: ({ contractDefinitions }) => ({
+      contractDefinitions: contractDefinitions.map((contract) => ({
+        ...contract,
+        payout: contract.payout * 2,
+      })),
+    }),
+  },
+  'philosophers-stone': {
+    price: 30,
+    classId: 'alchemist',
+    change: ({ sacrificeEvolutions }) => ({
+      sacrificeEvolutions: { ...sacrificeEvolutions, highCard: 1 },
+    }),
+  },
+  'war-table': {
+    price: 30,
+    classId: 'strategist',
+    change: ({ moneyPerPlayLeft }) => ({ moneyPerPlayLeft: moneyPerPlayLeft + 2 }),
+  },
+  'golden-ledger': {
+    price: 30,
+    classId: 'merchant',
+    change: ({ shop }) => ({ shop: { ...shop, rerollPrice: 0, rerollPriceIncrease: 3 } }),
+  },
+  'jesters-mask': {
+    price: 30,
+    classId: 'trickster',
+    effects: [
+      {
+        trigger: 'handScored',
+        conditions: [
+          {
+            type: 'handType',
+            handTypes: ['straight', 'flush', 'straightFlush', 'royalStraightFlush'],
+          },
+        ],
+        operations: [{ type: 'addMultiplier', amount: 3 }],
+      },
+    ],
+  },
 }
 
 export function isRelicId(id: string): id is RelicId {
@@ -90,21 +166,27 @@ export function isRelicId(id: string): id is RelicId {
 
 /**
  * Every relic is also a starting modifier, even without effects, so the run shows and saves it.
- * Relics are never in the reward pool.
+ * Relics are never in the reward pool. The order of the IDs only decides the order of the modifiers.
  */
 export function applyRelics(config: GameConfig, ids: readonly RelicId[]): GameConfig {
-  return ids.reduce((current, id) => {
-    const { effects = [], change } = relics[id]
-    return {
-      ...current,
-      ...change?.(current),
-      modifierDefinitions: [
-        ...current.modifierDefinitions,
-        { id, ruleChanges: [], retriggers: [], effects },
-      ],
-      startingModifierIds: [...current.startingModifierIds, id],
-    }
-  }, config)
+  const changed = relicIds
+    .filter((id) => ids.includes(id))
+    .reduce((current, id) => ({ ...current, ...relics[id].change?.(current) }), config)
+  return {
+    ...changed,
+    modifierDefinitions: [
+      ...changed.modifierDefinitions,
+      ...ids.map((id) => {
+        const { ruleChanges = [], effects = [] } = relics[id]
+        return { id, ruleChanges, retriggers: [], effects }
+      }),
+    ],
+    startingModifierIds: [...changed.startingModifierIds, ...ids],
+  }
+}
+
+export function worksWithClass(id: RelicId, classId: ClassId): boolean {
+  return (relics[id].classId ?? classId) === classId
 }
 
 export function getRelics({ startingModifierIds }: GameConfig): RelicId[] {

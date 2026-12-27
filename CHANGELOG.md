@@ -10,6 +10,7 @@ Unfinished runs from 0.4.0-beta cannot be continued. Profiles, coins, relics, an
 
 - Opponents in rounds 3 and 6, and in every third round of Endless. After each play or sacrifice that does not win the round, the opponent reveals a card that may raise the target. Beating one pays $3. Challenges do not have opponents.
 - Three quests about beating opponents, worth 60 coins.
+- Eight more relics. Broken Compass lets a straight skip a rank, Echo Crystal rewards playing the same hand type twice in a row, and each class has a relic of its own.
 
 ### Changed
 

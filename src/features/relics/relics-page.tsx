@@ -4,10 +4,16 @@ import { Link } from 'react-router'
 
 import { PageLayout } from '@/app/page-layout'
 import { Button } from '@/components/ui/button'
-import { RELIC_SLOTS, relicIds, relics, type RelicId } from '@/content/relics'
+import { isClassUnlocked } from '@/content/quests'
+import { RELIC_SLOTS, relicIds, relics, worksWithClass, type RelicId } from '@/content/relics'
 import { useMessages } from '@/i18n/use-messages'
 import { cn } from '@/lib/utils'
-import { getActiveProfile, getBalance, useProfilesStore } from '@/stores/profiles-store'
+import {
+  getActiveProfile,
+  getBalance,
+  getUsedRelicIds,
+  useProfilesStore,
+} from '@/stores/profiles-store'
 import { useRecordsStore } from '@/stores/records-store'
 
 /** Long enough to ignore the second tap of a double tap. */
@@ -21,7 +27,8 @@ export function RelicsPage() {
   const changedAt = useRef(-Infinity)
   if (!profile) return null
 
-  const { ownedRelicIds, relicIds: usedIds } = profile
+  const { ownedRelicIds, classId: activeClassId } = profile
+  const usedIds = getUsedRelicIds(profile)
   const balance = getBalance(profile, records)
   const isFull = usedIds.length >= RELIC_SLOTS
 
@@ -31,6 +38,56 @@ export function RelicsPage() {
     changedAt.current = time
     if (ownedRelicIds.includes(id)) toggleRelic(id)
     else buyRelic(id)
+  }
+
+  const renderRelic = (id: RelicId) => {
+    const { price, classId } = relics[id]
+    const name = t.relicNames[id]
+    const isOwned = ownedRelicIds.includes(id)
+    const isUsed = usedIds.includes(id)
+    const missing = isOwned ? 0 : price - balance
+    const isLocked = classId !== undefined && !isClassUnlocked(classId, records)
+    const isOtherClass = !worksWithClass(id, activeClassId)
+    const isDisabled = isLocked || missing > 0 || (isOwned && !isUsed && (isFull || isOtherClass))
+    const getLabel = () => {
+      if (isUsed) return t.relics.remove
+      if (classId && isLocked) return t.relics.unlockFirst(t.classNames[classId])
+      if (missing > 0) return t.relics.needCoins(missing)
+      if (!isOwned) return t.relics.buy(price)
+      if (classId && isOtherClass) return t.relics.onlyFor(t.classNames[classId])
+      return isFull ? t.relics.slotsFull : t.relics.use
+    }
+    const label = getLabel()
+    return (
+      <li
+        key={id}
+        className={cn(
+          'flex flex-col justify-between gap-3 rounded-lg border bg-card p-4',
+          isUsed && 'border-primary ring-1 ring-primary',
+        )}
+      >
+        <div>
+          <div className="flex items-start justify-between gap-3">
+            <h3 className="font-sans font-semibold">{name}</h3>
+            <p className="flex shrink-0 items-center gap-1 text-sm font-medium text-primary tabular-nums">
+              {isUsed && <CircleCheck aria-hidden className="size-4" />}
+              {isUsed ? t.relics.inUse : isOwned ? t.relics.owned : t.quests.coins(price)}
+            </p>
+          </div>
+          {classId && <p className="text-xs font-medium text-primary">{t.classNames[classId]}</p>}
+          <p className="text-sm text-muted-foreground">{t.relicDescriptions[id]}</p>
+        </div>
+        <Button
+          variant={isUsed ? 'outline' : 'secondary'}
+          className="h-11"
+          aria-label={`${name}: ${label}`}
+          disabled={isDisabled}
+          onClick={(event) => change(id, event.timeStamp)}
+        >
+          {label}
+        </Button>
+      </li>
+    )
   }
 
   return (
@@ -51,54 +108,20 @@ export function RelicsPage() {
           {t.relics.earnCoins}
         </Link>
       </div>
-      <ul className="grid gap-2 sm:grid-cols-2">
-        {relicIds.map((id) => {
-          const { price } = relics[id]
-          const name = t.relicNames[id]
-          const isOwned = ownedRelicIds.includes(id)
-          const isUsed = usedIds.includes(id)
-          const missing = isOwned ? 0 : price - balance
-          const isDisabled = missing > 0 || (isOwned && !isUsed && isFull)
-          const label = isUsed
-            ? t.relics.remove
-            : isOwned
-              ? isFull
-                ? t.relics.slotsFull
-                : t.relics.use
-              : missing > 0
-                ? t.relics.needCoins(missing)
-                : t.relics.buy(price)
-          return (
-            <li
-              key={id}
-              className={cn(
-                'flex flex-col justify-between gap-3 rounded-lg border bg-card p-4',
-                isUsed && 'border-primary ring-1 ring-primary',
-              )}
-            >
-              <div>
-                <div className="flex items-start justify-between gap-3">
-                  <h2 className="font-sans font-semibold">{name}</h2>
-                  <p className="flex shrink-0 items-center gap-1 text-sm font-medium text-primary tabular-nums">
-                    {isUsed && <CircleCheck aria-hidden className="size-4" />}
-                    {isUsed ? t.relics.inUse : isOwned ? t.relics.owned : t.quests.coins(price)}
-                  </p>
-                </div>
-                <p className="text-sm text-muted-foreground">{t.relicDescriptions[id]}</p>
-              </div>
-              <Button
-                variant={isUsed ? 'outline' : 'secondary'}
-                className="h-11"
-                aria-label={`${name}: ${label}`}
-                disabled={isDisabled}
-                onClick={(event) => change(id, event.timeStamp)}
-              >
-                {label}
-              </Button>
-            </li>
-          )
-        })}
-      </ul>
+      {[
+        { title: t.relics.general, ids: relicIds.filter((id) => !relics[id].classId) },
+        {
+          title: t.relics.classOnly,
+          description: t.relics.classOnlyDescription,
+          ids: relicIds.filter((id) => relics[id].classId),
+        },
+      ].map(({ title, description, ids }) => (
+        <section key={title} aria-label={title} className="flex flex-col gap-2">
+          <h2 className="text-lg font-semibold">{title}</h2>
+          {description && <p className="text-sm text-muted-foreground">{description}</p>}
+          <ul className="grid gap-2 sm:grid-cols-2">{ids.map(renderRelic)}</ul>
+        </section>
+      ))}
     </PageLayout>
   )
 }

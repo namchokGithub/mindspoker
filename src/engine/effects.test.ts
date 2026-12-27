@@ -4,7 +4,7 @@ import { createDefaultConfig, validateConfig } from './config'
 import { previewHand, startRun } from './game'
 import { getActiveRules } from './rules'
 import { act, createState } from './testing'
-import type { Effect, GameConfig, ModifierDefinition } from './types'
+import type { Effect, GameConfig, ModifierDefinition, GameState } from './types'
 
 function modifier(id: string, parts: Partial<ModifierDefinition>): ModifierDefinition {
   return { id, ruleChanges: [], retriggers: [], effects: [], ...parts }
@@ -141,6 +141,7 @@ describe('rule changes', () => {
       handSize: 11,
       flushSize: 4,
       straightSize: 5,
+      straightGaps: 0,
       allPlayedCardsScore: true,
     })
     expect(getActiveRules({ ...state, modifiers: [] })).toEqual(createDefaultConfig().rules)
@@ -306,4 +307,70 @@ describe('modifier validation', () => {
     expect(() => validateConfig({ ...config, modifierDefinitions: [add4, add4] })).toThrow('repeat')
     expect(() => validateConfig({ ...config, startingModifierIds: ['missing'] })).toThrow('missing')
   })
+})
+
+describe('a repeated hand', () => {
+  const echo = modifier('echo', {
+    effects: [
+      {
+        trigger: 'handScored',
+        conditions: [{ type: 'repeatedHand' }],
+        operations: [{ type: 'timesMultiplier', amount: 2 }],
+      },
+    ],
+  })
+  const create = (state: Partial<GameState> = {}) =>
+    createState('KS KD 9H 9C 5S 3D', {
+      drawPile: '2C 4D 6H 7S 8D',
+      config: { ...withModifiers(echo), rounds: [{ targetScore: 9999 }, { targetScore: 9999 }] },
+      state,
+    })
+  const kings = ['card-0', 'card-1']
+  const nines = ['card-2', 'card-3']
+  const getMultiplier = (state: GameState, cardIds: string[]) =>
+    previewHand(state, cardIds)!.multiplier
+
+  it('needs the same type as the last hand of the round', () => {
+    const state = create()
+    expect(getMultiplier(state, kings)).toBe(2)
+
+    const next = act(state, { type: 'playHand', cardIds: kings }).state
+    expect(next.lastHandType).toBe('pair')
+    expect(getMultiplier(next, nines)).toBe(4)
+    expect(getMultiplier(next, ['card-2'])).toBe(1)
+    expect(state.lastHandType).toBeNull()
+  })
+
+  it('is not interrupted by a discard', () => {
+    const played = act(create(), { type: 'playHand', cardIds: kings }).state
+    const { state } = act(played, { type: 'discardHand', cardIds: ['card-4'] })
+    expect(getMultiplier(state, nines)).toBe(4)
+  })
+
+  it('counts a royal straight flush as a straight flush', () => {
+    const state = createState('10H JH QH KH AH', {
+      config: withModifiers(echo),
+      state: { lastHandType: 'straightFlush' },
+    })
+    const plain = { ...state, lastHandType: null }
+    expect(getMultiplier(state, state.hand)).toBe(getMultiplier(plain, state.hand) * 2)
+  })
+
+  it('starts again in the next round', () => {
+    const won = act(create({ score: 9998 }), { type: 'playHand', cardIds: kings }).state
+    expect(act(won, { type: 'nextRound' }).state.lastHandType).toBeNull()
+  })
+})
+
+it('lets a modifier allow a missing rank in a straight', () => {
+  const gap = modifier('gap', {
+    ruleChanges: [{ rule: 'straightGaps', operation: 'set', value: 1 }],
+  })
+  const hand = '5S 6D 8H 9C 10S'
+  const getType = (config: Partial<GameConfig>) => {
+    const state = createState(hand, { config })
+    return previewHand(state, state.hand)!.handType
+  }
+  expect(getType(withModifiers(gap))).toBe('straight')
+  expect(getType({})).toBe('highCard')
 })

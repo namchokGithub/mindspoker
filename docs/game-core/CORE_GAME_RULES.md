@@ -192,6 +192,7 @@ Modifier เปลี่ยนกฎต่อไปนี้ได้ตลอ�
 | Hand Size              | 8       | เพิ่มจำนวน                   |
 | Flush Size             | 5       | กำหนดค่าใหม่ 3–5 ใบ          |
 | Straight Size          | 5       | กำหนดค่าใหม่ 3–5 ใบ          |
+| Straight Gaps          | 0       | กำหนดค่าใหม่ 0 หรือ 1        |
 | All Played Cards Score | ไม่ใช่    | ไพ่ที่เล่นทุกใบเป็น Scoring Card |
 
 - เริ่มจากค่าเริ่มต้น แล้วใช้ Rule Changes ของ Modifier จากซ้ายไปขวา ถ้ากำหนดค่ากฎเดียวกันหลายครั้ง ค่าทางขวาสุดมีผล
@@ -202,6 +203,8 @@ Modifier เปลี่ยนกฎต่อไปนี้ได้ตลอ�
 - Scoring Cards ของ Flush คือไพ่ทุกใบใน Suit นั้น
 - Scoring Cards ของ Straight คือไพ่ต่อเนื่องชุดที่ยาวที่สุด ถ้ายาวเท่ากันให้ใช้ชุดที่ Rank สูงกว่า และถ้ามี Rank ซ้ำให้ใช้ใบที่เลือกก่อน
 - Straight Flush ต้องเป็นไพ่ชุดเดียวที่ต่อเนื่องและ Suit เดียวกัน โดยมีจำนวนถึงทั้ง Flush Size และ Straight Size
+
+เมื่อ Straight Gaps เป็น 1 Straight ขาด Rank ตรงกลางได้ 1 ตำแหน่ง เช่น 5, 6, 8, 9, 10 โดยใช้จำนวนไพ่เท่าเดิม ใช้กับ Straight Flush ด้วย แต่ Royal Straight Flush ต้องมี 10, J, Q, K, A ครบ
 
 ## Play & Discard Rules
 
@@ -400,6 +403,23 @@ Class ที่ปลดล็อกด้วย Quest ใช้วิธีจ�
 | Cursed Mirror   | 40   | Multiplier +3 ทุกมือที่เล่น แต่ถือไพ่ลดลง 1 ใบ             |
 | Blood Chalice   | 50   | Sacrifice เพิ่ม 1 ครั้งต่อ Round                       |
 | Last Candle     | 50   | Multiplier ×1.5 ทุกมือที่เล่น แต่ Play ลดลง 1 ครั้งต่อ Round |
+| Broken Compass  | 50   | Straight ข้าม Rank ได้ 1 ตำแหน่ง                       |
+| Echo Crystal    | 40   | Multiplier ×1.5 เมื่อเล่นมือประเภทเดียวกับครั้งก่อนใน Round เดียวกัน |
+
+การ Discard และ Sacrifice ไม่ทำให้ Echo Crystal ขาดช่วง และ Royal Straight Flush นับเป็นประเภทเดียวกับ Straight Flush
+
+Relics ต่อไปนี้ใช้ได้กับ Class เดียว ราคาชิ้นละ 30 เหรียญ ซื้อได้เมื่อปลดล็อก Class แล้ว และใช้ช่องร่วมกับชิ้นอื่น
+
+| Relic               | Class      | ผล                                                        |
+| ------------------- | ---------- | --------------------------------------------------------- |
+| Traveler's Map      | Wanderer   | รางวัลหลัง Round มีให้เลือกเพิ่ม 1 อย่าง                         |
+| High Roller's Ring  | Gambler    | Contract ที่สำเร็จจ่าย 2 เท่า รวมโบนัสของ Loaded Dice            |
+| Philosopher's Stone | Alchemist  | Sacrifice High Card ได้ และวิวัฒนาการ 1 ใบ                   |
+| War Table           | Strategist | Play ที่เหลือจ่ายเพิ่มครั้งละ $2                                 |
+| Golden Ledger       | Merchant   | เปลี่ยนสินค้าครั้งแรกในแต่ละร้านฟรี หลังจากนั้นแพงขึ้นครั้งละ $3      |
+| Jester's Mask       | Trickster  | Multiplier +3 เมื่อเล่น Straight, Flush หรือ Straight Flush |
+
+เมื่อเปลี่ยน Class ชิ้นที่ไม่ตรงจะหยุดทำงานและกลับมาเมื่อเปลี่ยนกลับ เว้นแต่ถูกชิ้นอื่นใช้ช่องแทนแล้ว
 
 Relic แต่ละชิ้นเป็น Modifier ที่มีตั้งแต่เริ่ม Run จึงทำงานตามลำดับในแถว Modifier และเรียงใหม่ได้
 
@@ -410,6 +430,24 @@ Relic แต่ละชิ้นเป็น Modifier ที่มีตั้�
 | ไม่มี                                             | 89%                        | 16%    |
 | 1 ชิ้น                                            | 89% ถึง 96%                 | 6% ถึง 29% |
 | Lost Hourglass, Merchant's Coin และ Royal Crown | 99%                        | 45%    |
+
+ผลของ Relics ที่เพิ่มทีหลัง วัดหลังมี Opponent (บอทเก่ง แบบละ 200 Run เทียบใน Class เดียวกัน)
+
+| Relic               | Normal ไม่ใช้ | Normal ใช้ | Hard ไม่ใช้ | Hard ใช้ |
+| ------------------- | ----------- | --------- | --------- | ------- |
+| Broken Compass      | 88%         | 96%       | 51%       | 54%     |
+| Echo Crystal        | 88%         | 95%       | 51%       | 57%     |
+| Last Candle (เทียบ)  | 88%         | 92%       | 51%       | 60%     |
+| Traveler's Map      | 88%         | 87%       | 51%       | 50%     |
+| High Roller's Ring  | 85%         | 88%       | 32%       | 37%     |
+| Philosopher's Stone | 90%         | 88%       | 46%       | 51%     |
+| War Table           | 84%         | 92%       | 51%         | 57%       |
+| Golden Ledger       | 87%         | 92%       | 44%       | 54%     |
+| Jester's Mask       | 87%         | 92%       | 44%         | 56%       |
+
+เมื่อใช้ครบ 3 ช่องใน Hard ชุดใหม่ที่แรงที่สุดที่ลองชนะ 71% (Wanderer) และ 73% (Trickster) ส่วน Royal Crown, Blood Chalice และ Loaded Dice ชนะ 66%
+
+ความต่างไม่กี่จุดอาจเป็นความคลาดเคลื่อนของการจำลอง ถ้า High Roller's Ring เพิ่มเงินเดิมพันด้วย Gambler จะชนะน้อยลง (72% ใน Normal) จึงคงเงินเดิมพันเดิม
 
 บอทอ่อน Sacrifice ทุกครั้งที่ทำได้ Blood Chalice จึงทำให้ชนะน้อยลง (6%) เมื่อใช้ครบ 3 ช่อง Normal ง่ายเกินไปสำหรับผู้เล่นเก่ง จึงมีระดับ Hard
 

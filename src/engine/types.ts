@@ -44,12 +44,15 @@ export interface GameRules {
   handSize: number
   flushSize: number
   straightSize: number
+  /** How many ranks may be missing inside a straight. */
+  straightGaps: 0 | 1
   allPlayedCardsScore: boolean
 }
 
 export type RuleChange =
   | { rule: 'handSize'; operation: 'add'; amount: number }
   | { rule: 'flushSize' | 'straightSize'; operation: 'set'; value: 3 | 4 | 5 }
+  | { rule: 'straightGaps'; operation: 'set'; value: 0 | 1 }
   | { rule: 'allPlayedCardsScore'; operation: 'set'; value: boolean }
 
 // Modifiers
@@ -59,6 +62,8 @@ export type Condition =
   | { type: 'cardRank'; ranks: Rank[] }
   | { type: 'handType'; handTypes: PokerHandType[] }
   | { type: 'cardCount'; min: number }
+  /** The previous hand played in this round had the same type. */
+  | { type: 'repeatedHand' }
 
 export type Amount = number | { counter: string; times: number }
 
@@ -352,6 +357,8 @@ export interface GameState {
   playsRemaining: number
   discardsRemaining: number
   sacrificesRemaining: number
+  /** The last hand played in this round. Discards and sacrifices do not change it. */
+  lastHandType: PokerHandType | null
 
   deck: Card[]
   /** Gives the ID of the next new card, so the ID of a removed card is never used again. */

@@ -33,7 +33,7 @@ function groupBy<K>(cards: Card[], getKey: (card: Card) => K): Card[][] {
 }
 
 /** Returns the longest run, highest rank first. The higher run wins a tie. */
-function findLongestRun(cards: Card[]): Card[] {
+function findLongestRun(cards: Card[], maxGaps: number): Card[] {
   const byOrder = new Map<number, Card>()
   for (const card of cards) {
     const order = RANK_ORDER[card.rank]
@@ -45,7 +45,14 @@ function findLongestRun(cards: Card[]): Card[] {
   let longest: Card[] = []
   for (let high = HIGH_ACE; high > LOW_ACE; high--) {
     const run: Card[] = []
-    for (let order = high; byOrder.has(order); order--) run.push(byOrder.get(order)!)
+    let gapsLeft = maxGaps
+    for (let order = high; ; order--) {
+      const card = byOrder.get(order)
+      if (card) run.push(card)
+      // A gap must have a card on both sides, and is never wider than one rank.
+      else if (run.length > 0 && gapsLeft > 0 && byOrder.has(order - 1)) gapsLeft--
+      else break
+    }
     if (run.length > longest.length) longest = run
   }
   return longest
@@ -67,16 +74,19 @@ function findBestHand(cards: Card[], rules: GameRules, hasSuit: HasSuit): [Poker
   const rankGroups = groupBy(cards, ({ rank }) => rank).sort((a, b) => b.length - a.length)
   const [largest, second = []] = rankGroups
 
-  const suitedRun = findLargest(suitGroups.map(findLongestRun))
+  const suitedRun = findLargest(
+    suitGroups.map((group) => findLongestRun(group, rules.straightGaps)),
+  )
   if (suitedRun.length >= Math.max(rules.flushSize, rules.straightSize)) {
-    const isRoyal = suitedRun.length === 5 && suitedRun[0].rank === 'A'
+    const isRoyal =
+      suitedRun.length === 5 && suitedRun[0].rank === 'A' && suitedRun[4].rank === '10'
     return [isRoyal ? 'royalStraightFlush' : 'straightFlush', suitedRun]
   }
   if (largest.length >= 4) return ['fourOfAKind', largest.slice(0, 4)]
   if (largest.length === 3 && second.length === 2) return ['fullHouse', cards]
   if (suited.length >= rules.flushSize) return ['flush', suited]
 
-  const run = findLongestRun(cards)
+  const run = findLongestRun(cards, rules.straightGaps)
   if (run.length >= rules.straightSize) return ['straight', run]
   if (largest.length === 3) return ['threeOfAKind', largest]
   if (largest.length === 2 && second.length === 2) return ['twoPair', [...largest, ...second]]

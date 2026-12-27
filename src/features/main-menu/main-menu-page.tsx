@@ -25,7 +25,7 @@ import { formatNumber } from '@/lib/format-number'
 import { version } from '@/lib/version'
 import { useGameStore } from '@/stores/game-store'
 import { createNextRunConfig } from '@/stores/next-run-config'
-import { getActiveProfile, useProfilesStore } from '@/stores/profiles-store'
+import { getActiveProfile, useProfilesStore, getUsedRelicIds } from '@/stores/profiles-store'
 import { useRecordsStore } from '@/stores/records-store'
 import { useSettingsStore } from '@/stores/settings-store'
 
@@ -89,7 +89,7 @@ export function MainMenuPage() {
             {choosing === 'difficulty' ? t.menu.chooseDifficulty : t.menu.chooseChallenge}
             {choosing === 'challenge' &&
               profile &&
-              (profile.classId !== 'wanderer' || profile.relicIds.length > 0) &&
+              (profile.classId !== 'wanderer' || getUsedRelicIds(profile).length > 0) &&
               ` ${t.menu.challengesIgnoreSetup}`}
             {canContinue && ` ${t.menu.runWillBeLost}`}
           </p>
@@ -168,7 +168,7 @@ export function MainMenuPage() {
           <Button asChild variant="outline" className="h-12 text-base">
             <Link to="/relics">
               <Gem aria-hidden />
-              {t.menu.relics(profile?.relicIds.length ?? 0, RELIC_SLOTS)}
+              {t.menu.relics(profile ? getUsedRelicIds(profile).length : 0, RELIC_SLOTS)}
             </Link>
           </Button>
           <Button asChild variant="outline" className="h-12 text-base">

@@ -166,6 +166,7 @@ interface GameState {
   playsRemaining: number
   discardsRemaining: number
   sacrificesRemaining: number // เริ่มใหม่ทุก Round
+  lastHandType: PokerHandType | null // มือล่าสุดที่เล่นใน Round นี้
 
   deck: Card[]
   nextCardIndex: number // ใช้ตั้ง ID ของไพ่ใบใหม่

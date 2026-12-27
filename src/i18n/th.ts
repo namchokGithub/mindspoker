@@ -172,7 +172,7 @@ export const th: Messages = {
     buy: 'ซื้อ',
     buyItem: (name, price) => `ซื้อ ${name} ราคา $${price}`,
     needMoney: (amount) => `ขาดอีก $${amount}`,
-    newItems: (price) => `เปลี่ยนสินค้า $${price}`,
+    newItems: (price) => (price === 0 ? 'เปลี่ยนสินค้าฟรี' : `เปลี่ยนสินค้า $${price}`),
     withReason: (label, reason) => `${label} (${reason})`,
   },
 
@@ -243,7 +243,7 @@ export const th: Messages = {
     levelUp: (hand) => `${hand} เพิ่ม 1 เลเวล`,
     bought: (name, price) => `ซื้อราคา $${price}: ${name}`,
     contractAccepted: (name, stake) => `รับสัญญาเดิมพัน วาง $${stake}: ${name}`,
-    newItems: (price) => `เปลี่ยนสินค้าในร้านค้า $${price}`,
+    newItems: (price) => (price === 0 ? 'เปลี่ยนสินค้าในร้านค้าฟรี' : `เปลี่ยนสินค้าในร้านค้า $${price}`),
     removed: (card, price) => `ลบไพ่ราคา $${price}: ${card}`,
   },
 
@@ -265,13 +265,13 @@ export const th: Messages = {
     pair: () => 'ไพ่แต้มเดียวกัน 2 ใบ',
     twoPair: () => 'ไพ่คู่ 2 คู่ที่แต้มต่างกัน',
     threeOfAKind: () => 'ไพ่แต้มเดียวกัน 3 ใบ',
-    straight: ({ straightSize }) =>
-      `ไพ่แต้มเรียงกัน ${straightSize} ใบ ดอกใดก็ได้ A เป็นได้ทั้งแต้มสูงสุดและต่ำสุด`,
+    straight: ({ straightSize, straightGaps }) =>
+      `ไพ่แต้มเรียงกัน ${straightSize} ใบ ดอกใดก็ได้ A เป็นได้ทั้งแต้มสูงสุดและต่ำสุด${straightGaps > 0 ? ' ข้ามได้ 1 แต้ม' : ''}`,
     flush: ({ flushSize }) => `ไพ่ดอกเดียวกัน ${flushSize} ใบ ไม่ต้องเรียงแต้ม`,
     fullHouse: () => 'ไพ่แต้มเดียวกัน 3 ใบ กับอีกแต้ม 2 ใบ',
     fourOfAKind: () => 'ไพ่แต้มเดียวกัน 4 ใบ',
-    straightFlush: ({ flushSize, straightSize }) =>
-      `ไพ่แต้มเรียงกัน ${Math.max(flushSize, straightSize)} ใบ ดอกเดียวกันทั้งหมด`,
+    straightFlush: ({ flushSize, straightSize, straightGaps }) =>
+      `ไพ่แต้มเรียงกัน ${Math.max(flushSize, straightSize)} ใบ ดอกเดียวกันทั้งหมด${straightGaps > 0 ? ' ข้ามได้ 1 แต้ม' : ''}`,
     royalStraightFlush: () => '10, J, Q, K และ A ดอกเดียวกัน',
   },
 
@@ -411,6 +411,11 @@ export const th: Messages = {
     use: 'ใช้',
     remove: 'เลิกใช้',
     slotsFull: 'ช่องเต็มแล้ว',
+    general: 'ใช้ได้ทุกคลาส',
+    classOnly: 'เฉพาะคลาส',
+    classOnlyDescription: 'แต่ละชิ้นใช้ได้กับคลาสของตัวเองเท่านั้น เปลี่ยนคลาสได้ตอนเริ่มเกมใหม่',
+    onlyFor: (className) => `ใช้ได้กับ ${className} เท่านั้น`,
+    unlockFirst: (className) => `ต้องปลดล็อก ${className} ก่อน`,
   },
 
   relicNames: en.relicNames,
@@ -424,6 +429,14 @@ export const th: Messages = {
     'blood-chalice': 'สละไพ่ได้เพิ่ม 1 ครั้งต่อรอบ',
     'cursed-mirror': 'ตัวคูณ +3 ทุกครั้งที่เล่น แต่ถือไพ่ได้น้อยลง 1 ใบ',
     'last-candle': 'ตัวคูณ ×1.5 ทุกครั้งที่เล่น แต่เล่นได้น้อยลง 1 ครั้งต่อรอบ',
+    'broken-compass': 'Straight ข้ามแต้มได้ 1 ตำแหน่ง เช่น 5, 6, 8, 9, 10',
+    'echo-crystal': 'ตัวคูณ ×1.5 เมื่อเล่นมือประเภทเดิมติดกันในรอบเดียวกัน',
+    'travelers-map': 'มีรางวัลหลังจบรอบให้เลือกเพิ่ม 1 อย่าง',
+    'high-rollers-ring': 'ทำสัญญาเดิมพันสำเร็จ ได้คืน 2 เท่า โดยวางเงินเท่าเดิม',
+    'philosophers-stone': 'สละ High Card ได้ และวิวัฒน์ไพ่ 1 ใบ',
+    'war-table': 'จำนวนครั้งที่ยังเล่นได้ตอนชนะรอบ จ่ายเพิ่มครั้งละ $2',
+    'golden-ledger': 'เปลี่ยนสินค้าครั้งแรกในแต่ละร้านค้าฟรี หลังจากนั้นแพงขึ้นครั้งละ $3',
+    'jesters-mask': 'ตัวคูณ +3 เมื่อเล่น Straight, Flush หรือ Straight Flush',
   },
 
   classNames: en.classNames,

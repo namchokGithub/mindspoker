@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { startRun } from '@/engine'
-import { playCheckedRun } from '@/engine/testing'
+import { previewHand, startRun, type PokerHandType } from '@/engine'
+import { createState, parseCards, playCheckedRun } from '@/engine/testing'
 
 import { classIds, createClassConfig, getClass } from './classes'
 import { createGameConfig } from './game-config'
@@ -28,16 +28,56 @@ it('adds the changes of every relic', () => {
     sacrificesPerRound: 2,
     rules: { handSize: 7 },
     playsPerRound: normal.playsPerRound - 1,
+    rewardChoices: normal.rewardChoices + 1,
+    moneyPerPlayLeft: normal.moneyPerPlayLeft + 2,
+    sacrificeEvolutions: { ...normal.sacrificeEvolutions, highCard: 1 },
   })
-  config.contractDefinitions.forEach(({ payout }, index) =>
-    expect(payout).toBe(normal.contractDefinitions[index].payout + 3),
-  )
+  expect(config.shop).toMatchObject({ rerollPrice: 0, rerollPriceIncrease: 3 })
+  // High Roller's Ring also doubles the bonus of Loaded Dice.
+  config.contractDefinitions.forEach(({ stake, payout }, index) => {
+    expect(stake).toBe(normal.contractDefinitions[index].stake)
+    expect(payout).toBe((normal.contractDefinitions[index].payout + 3) * 2)
+  })
   // Relics can only be bought with coins.
   expect(config.rewardPool).toEqual(normal.rewardPool)
 })
 
 it('changes something with every relic', () => {
-  for (const id of relicIds) expect(relics[id].effects ?? relics[id].change).toBeDefined()
+  for (const id of relicIds) {
+    const { ruleChanges, effects, change } = relics[id]
+    expect(ruleChanges ?? effects ?? change).toBeDefined()
+  }
+})
+
+it('gives the same rules in any order, and keeps the order of the modifiers', () => {
+  const ids: RelicId[] = ['high-rollers-ring', 'loaded-dice']
+  const config = applyRelics(normal, ids)
+  expect(config.contractDefinitions).toEqual(
+    applyRelics(normal, ids.toReversed()).contractDefinitions,
+  )
+  expect(getRelics(config)).toEqual(ids)
+})
+
+it('has one relic for each class', () => {
+  const owners = relicIds.flatMap((id) => relics[id].classId ?? [])
+  expect(owners.toSorted()).toEqual(classIds.toSorted())
+})
+
+function preview(id: RelicId, hand: string, lastHandType: PokerHandType | null = null) {
+  const deck = parseCards(hand).map(({ rank, suit }) => ({ rank, suit }))
+  const config = { ...applyRelics(normal, [id]), deck }
+  const state = createState(hand, { config, state: { lastHandType } })
+  return previewHand(state, state.hand)!
+}
+
+it('applies the effects of the relics that change hands', () => {
+  expect(preview('broken-compass', '5S 6D 8H 9C 10S').handType).toBe('straight')
+  expect(preview('echo-crystal', 'KS KD').multiplier).toBe(2)
+  expect(preview('echo-crystal', 'KS KD', 'pair').multiplier).toBe(3)
+  expect(preview('jesters-mask', 'KS KD').multiplier).toBe(2)
+  for (const hand of ['5S 6D 7H 8C 9S', '2H 5H 7H 9H KH', '10H JH QH KH AH']) {
+    expect(preview('jesters-mask', hand).multiplier).toBe(preview('old-key', hand).multiplier + 3)
+  }
 })
 
 describe.each(classIds)('%s', (classId) => {

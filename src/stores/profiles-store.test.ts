@@ -157,6 +157,47 @@ describe('relics', () => {
     store().toggleRelic(fourth)
     expect(getProfile().relicIds).toEqual([second, third, fourth])
   })
+
+  it('uses a class relic only with its class, and brings it back after switching', () => {
+    store().create('A')
+    earn(99)
+    store().buyRelic('high-rollers-ring')
+    expect(getProfile()).toMatchObject({ ownedRelicIds: ['high-rollers-ring'], relicIds: [] })
+    store().toggleRelic('high-rollers-ring')
+    expect(getProfile().relicIds).toEqual([])
+
+    store().setClass('gambler')
+    store().toggleRelic('high-rollers-ring')
+    expect(getRelics(createNextRunConfig())).toEqual(['high-rollers-ring'])
+    store().setClass('wanderer')
+    expect(getRelics(createNextRunConfig())).toEqual([])
+    store().setClass('gambler')
+    expect(getRelics(createNextRunConfig())).toEqual(['high-rollers-ring'])
+  })
+
+  it('gives the slot of a relic of another class to a new one', () => {
+    store().create('A')
+    earn(99)
+    store().setClass('gambler')
+    for (const id of ['old-key', 'high-rollers-ring', 'royal-crown'] as const) store().buyRelic(id)
+    store().setClass('wanderer')
+    store().buyRelic('last-candle')
+
+    expect(getRelics(createNextRunConfig())).toEqual(['old-key', 'royal-crown', 'last-candle'])
+    store().setClass('gambler')
+    expect(getRelics(createNextRunConfig())).toEqual(['old-key', 'royal-crown', 'last-candle'])
+  })
+
+  it('does not sell the relic of a locked class', () => {
+    store().create('A')
+    earn(99)
+    store().buyRelic('jesters-mask')
+    expect(getProfile().ownedRelicIds).toEqual([])
+
+    useRecordsStore.setState({ completedChallenges: ['no-shop'] })
+    store().buyRelic('jesters-mask')
+    expect(getProfile().ownedRelicIds).toEqual(['jesters-mask'])
+  })
 })
 
 describe('names', () => {

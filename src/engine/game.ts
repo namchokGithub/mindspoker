@@ -24,10 +24,10 @@ import type {
 } from './types'
 
 /** Increase when the shape of GameState changes. */
-const SCHEMA_VERSION = 11
+const SCHEMA_VERSION = 12
 
 /** Increase when the same input gives a different result. */
-export const ENGINE_VERSION = 12
+export const ENGINE_VERSION = 13
 
 interface PendingTrigger {
   trigger: EffectTrigger
@@ -110,6 +110,7 @@ function beginRound(turn: Turn, round: number) {
     playsRemaining: config.playsPerRound,
     discardsRemaining: config.discardsPerRound,
     sacrificesRemaining: config.sacrificesPerRound,
+    lastHandType: null,
     drawPile: items,
     hand: [],
     playedPile: [],
@@ -385,6 +386,7 @@ function playHand(turn: Turn, cardIds: string[]) {
   const { result, modifiers, events: scoringEvents } = scoreHand(state, cardIds)
 
   state.modifiers = modifiers
+  state.lastHandType = result.handType
   state.hand = state.hand.filter((id) => !cardIds.includes(id))
   state.playedPile = [...state.playedPile, ...cardIds]
   state.playsRemaining--
@@ -584,6 +586,7 @@ export function startRun(options: { runId: string; seed: string; config: GameCon
       playsRemaining: 0,
       discardsRemaining: 0,
       sacrificesRemaining: 0,
+      lastHandType: null,
       deck: createDeck(config),
       nextCardIndex: config.deck.length,
       drawPile: [],

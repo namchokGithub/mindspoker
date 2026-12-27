@@ -75,7 +75,12 @@ export function RewardPicker({ game, onChoose }: RewardPickerProps) {
             </p>
           )}
         </div>
-        <div className="grid w-full gap-2 sm:grid-cols-3">
+        <div
+          className={cn(
+            'grid w-full gap-2',
+            game.rewardOptions.length === 4 ? 'sm:grid-cols-2' : 'sm:grid-cols-3',
+          )}
+        >
           {game.rewardOptions.map((reward, index) => {
             const { kind, name, description } = describeReward(reward, game, t)
             return (

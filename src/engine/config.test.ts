@@ -43,6 +43,7 @@ describe('validateConfig', () => {
     ['rules.handSize', (c) => (c.rules.handSize = 0)],
     ['rules.flushSize', (c) => (c.rules.flushSize = 2)],
     ['rules.straightSize', (c) => (c.rules.straightSize = 6)],
+    ['rules.straightGaps', (c) => (c.rules.straightGaps = 2 as 1)],
     ['maxSelectedCards', (c) => (c.maxSelectedCards = 6)],
     ['minSelectedCards', (c) => (c.minSelectedCards = 0)],
     ['minSelectedCards', (c) => Object.assign(c, { minSelectedCards: 4, maxSelectedCards: 3 })],

@@ -235,6 +235,7 @@ type Condition =
   | { type: 'cardRank'; ranks: Rank[] }
   | { type: 'handType'; handTypes: PokerHandType[] }
   | { type: 'cardCount'; min: number }
+  | { type: 'repeatedHand' } // มือก่อนหน้าใน Round นี้เป็นประเภทเดียวกัน ใช้ได้กับ handScored เท่านั้น
 
 type Amount = number | { counter: string; times: number }
 
@@ -351,12 +352,14 @@ interface GameRules {
   handSize: number
   flushSize: number
   straightSize: number
+  straightGaps: 0 | 1 // จำนวน Rank ที่ขาดได้ใน Straight
   allPlayedCardsScore: boolean
 }
 
 type RuleChange =
   | { rule: 'handSize'; operation: 'add'; amount: number }
   | { rule: 'flushSize' | 'straightSize'; operation: 'set'; value: 3 | 4 | 5 }
+  | { rule: 'straightGaps'; operation: 'set'; value: 0 | 1 }
   | { rule: 'allPlayedCardsScore'; operation: 'set'; value: boolean }
 
 getActiveRules(state: GameState): GameRules

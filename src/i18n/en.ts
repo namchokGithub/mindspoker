@@ -10,7 +10,7 @@ import type { ChapterId, QuestId } from '@/content/quests'
 import type { RelicId } from '@/content/relics'
 import type { GameConfig, GameRules, PokerHandType, Suit } from '@/engine'
 
-type HandSizes = Pick<GameRules, 'flushSize' | 'straightSize'>
+type HandSizes = Pick<GameRules, 'flushSize' | 'straightSize' | 'straightGaps'>
 
 /**
  * The source of every text in the app. Other languages must have the same shape, so a missing text
@@ -197,7 +197,7 @@ export const en = {
     buy: 'Buy',
     buyItem: (name: string, price: number) => `Buy ${name} for $${price}`,
     needMoney: (amount: number) => `Need $${amount} more`,
-    newItems: (price: number) => `New items for $${price}`,
+    newItems: (price: number) => (price === 0 ? 'New items for free' : `New items for $${price}`),
     /** Adds the reason why a button is disabled. */
     withReason: (label: string, reason: string) =>
       `${label} (${reason.charAt(0).toLowerCase()}${reason.slice(1)})`,
@@ -276,7 +276,8 @@ export const en = {
     levelUp: (hand: string) => `${hand}, 1 level up`,
     bought: (name: string, price: number) => `Bought for $${price}: ${name}`,
     contractAccepted: (name: string, stake: number) => `Contract for $${stake}: ${name}`,
-    newItems: (price: number) => `New shop items for $${price}`,
+    newItems: (price: number) =>
+      price === 0 ? 'New shop items for free' : `New shop items for $${price}`,
     removed: (card: string, price: number) => `Removed for $${price}: ${card}`,
   },
 
@@ -312,13 +313,13 @@ export const en = {
     pair: () => '2 cards of the same rank.',
     twoPair: () => '2 pairs of different ranks.',
     threeOfAKind: () => '3 cards of the same rank.',
-    straight: ({ straightSize }: HandSizes) =>
-      `${straightSize} cards in a row, of any suit. An ace can be high or low.`,
+    straight: ({ straightSize, straightGaps }: HandSizes) =>
+      `${straightSize} cards in a row, of any suit. An ace can be high or low.${straightGaps > 0 ? ' 1 rank can be skipped.' : ''}`,
     flush: ({ flushSize }: HandSizes) => `${flushSize} cards of the same suit, in any order.`,
     fullHouse: () => '3 cards of one rank and 2 of another.',
     fourOfAKind: () => '4 cards of the same rank.',
-    straightFlush: ({ flushSize, straightSize }: HandSizes) =>
-      `${Math.max(flushSize, straightSize)} cards in a row, all of one suit.`,
+    straightFlush: ({ flushSize, straightSize, straightGaps }: HandSizes) =>
+      `${Math.max(flushSize, straightSize)} cards in a row, all of one suit.${straightGaps > 0 ? ' 1 rank can be skipped.' : ''}`,
     royalStraightFlush: () => '10, J, Q, K, and A of one suit.',
   } satisfies Record<PokerHandType, (sizes: HandSizes) => string>,
 
@@ -476,6 +477,12 @@ export const en = {
     use: 'Use',
     remove: 'Stop using',
     slotsFull: 'All slots are full',
+    general: 'For every class',
+    classOnly: 'For one class',
+    classOnlyDescription:
+      'Each works only with its own class. Switch the class when you start a new run.',
+    onlyFor: (className: string) => `Only works with ${className}`,
+    unlockFirst: (className: string) => `Unlock ${className} first`,
   },
 
   relicNames: {
@@ -487,6 +494,14 @@ export const en = {
     'blood-chalice': 'Blood Chalice',
     'cursed-mirror': 'Cursed Mirror',
     'last-candle': 'Last Candle',
+    'broken-compass': 'Broken Compass',
+    'echo-crystal': 'Echo Crystal',
+    'travelers-map': "Traveler's Map",
+    'high-rollers-ring': "High Roller's Ring",
+    'philosophers-stone': "Philosopher's Stone",
+    'war-table': 'War Table',
+    'golden-ledger': 'Golden Ledger',
+    'jesters-mask': "Jester's Mask",
   } satisfies Record<RelicId, string>,
 
   relicDescriptions: {
@@ -498,6 +513,15 @@ export const en = {
     'blood-chalice': '1 more sacrifice each round.',
     'cursed-mirror': '+3 multiplier on every hand. Hold 1 fewer card.',
     'last-candle': '×1.5 multiplier on every hand. 1 fewer play each round.',
+    'broken-compass': 'A straight can skip 1 rank, such as 5, 6, 8, 9, 10.',
+    'echo-crystal': '×1.5 multiplier when you play the same hand type twice in a row in a round.',
+    'travelers-map': 'Choose from 1 more reward after each round.',
+    'high-rollers-ring': 'Completed contracts pay twice as much. The stake stays the same.',
+    'philosophers-stone': 'High Card can be sacrificed, and evolves 1 card.',
+    'war-table': 'Each play left when you win a round pays $2 more.',
+    'golden-ledger':
+      'The first new items in each shop are free. Each time after that costs $3 more.',
+    'jesters-mask': '+3 multiplier on every Straight, Flush, and Straight Flush.',
   } satisfies Record<RelicId, string>,
 
   classNames: {

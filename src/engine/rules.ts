@@ -17,6 +17,9 @@ export function getActiveRules(state: GameState): GameRules {
         case 'handSize':
           rules.handSize += change.amount
           break
+        case 'straightGaps':
+          rules.straightGaps = change.value
+          break
         case 'allPlayedCardsScore':
           rules.allPlayedCardsScore = change.value
           break
@@ -42,7 +45,7 @@ export function getRoundMoney({ config, playsRemaining }: GameState): number {
   return config.roundMoney + config.moneyPerPlayLeft * playsRemaining
 }
 
-function getLeveledHandType(handType: PokerHandType): LeveledHandType {
+export function getLeveledHandType(handType: PokerHandType): LeveledHandType {
   return handType === 'royalStraightFlush' ? 'straightFlush' : handType
 }
 

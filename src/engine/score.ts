@@ -1,7 +1,7 @@
 import { getEvolution, hasSuit } from './card'
 import { getRetriggerSources, runEffects, type EffectContext } from './effects'
 import { evaluateHand } from './evaluate-hand'
-import { getActiveRules, getHandBase } from './rules'
+import { getActiveRules, getHandBase, getLeveledHandType } from './rules'
 import type {
   Card,
   EffectSource,
@@ -135,7 +135,13 @@ export function scoreHand(state: GameState, cardIds: string[]): ScoreOutcome {
     }
   }
 
-  runScoringEffects('handScored', { handType, cardCount: cardIds.length })
+  const { lastHandType } = state
+  runScoringEffects('handScored', {
+    handType,
+    cardCount: cardIds.length,
+    isRepeatedHand:
+      lastHandType !== null && getLeveledHandType(lastHandType) === getLeveledHandType(handType),
+  })
 
   return {
     result: {

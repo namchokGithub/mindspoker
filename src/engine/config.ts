@@ -28,7 +28,10 @@ const TRIGGER_SUPPORT: Record<
 > = {
   cardsDrawn: { conditions: ['cardCount'], operations: ['drawCards', 'addCounter'] },
   cardScored: { conditions: CARD_CONDITIONS, operations: SCORING_OPERATIONS },
-  handScored: { conditions: ['handType', 'cardCount'], operations: SCORING_OPERATIONS },
+  handScored: {
+    conditions: ['handType', 'cardCount', 'repeatedHand'],
+    operations: SCORING_OPERATIONS,
+  },
   cardsDiscarded: { conditions: ['cardCount'], operations: ['drawCards', 'addCounter'] },
   roundEnded: { conditions: [], operations: ['addCounter'] },
 }
@@ -37,7 +40,13 @@ const TRIGGER_SUPPORT: Record<
 export function createDefaultConfig(): GameConfig {
   return {
     deck: SUITS.flatMap((suit) => RANKS.map((rank) => ({ rank, suit }))),
-    rules: { handSize: 8, flushSize: 5, straightSize: 5, allPlayedCardsScore: false },
+    rules: {
+      handSize: 8,
+      flushSize: 5,
+      straightSize: 5,
+      straightGaps: 0,
+      allPlayedCardsScore: false,
+    },
     minSelectedCards: 1,
     maxSelectedCards: 5,
     playsPerRound: 4,
@@ -156,6 +165,7 @@ function validateAmount(name: string, amount: Amount) {
 function validateModifier({ id, ruleChanges, retriggers, effects }: ModifierDefinition) {
   for (const change of ruleChanges) {
     if (change.rule === 'handSize') assertInteger(`${id}.handSize`, change.amount, 1)
+    if (change.rule === 'straightGaps') assertInteger(`${id}.straightGaps`, change.value, 0, 1)
     if (change.rule === 'flushSize' || change.rule === 'straightSize') {
       assertInteger(`${id}.${change.rule}`, change.value, 3, 5)
     }
@@ -184,6 +194,7 @@ export function validateConfig(config: GameConfig): void {
   assertInteger('rules.handSize', config.rules.handSize, 1)
   assertInteger('rules.flushSize', config.rules.flushSize, 3, 5)
   assertInteger('rules.straightSize', config.rules.straightSize, 3, 5)
+  assertInteger('rules.straightGaps', config.rules.straightGaps, 0, 1)
   assertInteger('maxSelectedCards', config.maxSelectedCards, 1, 5)
   assertInteger('minSelectedCards', config.minSelectedCards, 1, config.maxSelectedCards)
   assertInteger('playsPerRound', config.playsPerRound, 1)
