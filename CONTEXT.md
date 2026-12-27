@@ -17,7 +17,7 @@
 - **Core:** React 19, TypeScript `~6.0.3` (stay `< 6.1` until `typescript-eslint` supports newer), Vite 8
 - **Routing:** React Router 8 (`createBrowserRouter` with `basename: import.meta.env.BASE_URL`)
 - **Styling & UI:** Tailwind CSS v4 (`@tailwindcss/vite`), shadcn/ui (`radix-ui`, `class-variance-authority`, `tw-animate-css`), Lucide React
-- **Animation:** Motion 15, `lottie-web` (main menu logo animation only), PixiJS 8 (`src/components/scene/palace-effects.ts`, loaded on demand)
+- **Animation:** Motion 15, `lottie-web` (main menu logo animation only), PixiJS 8 (`palace-effects.ts` and `table-effects.ts` in `src/components/scene/`, loaded on demand)
 - **State:** Zustand 5
 - **Persistence & Validation:** Dexie.js 4 (IndexedDB), Zod 4 (imported from `zod/mini`)
 - **Audio:** Howler.js (SFX only; music not implemented)
@@ -83,7 +83,7 @@ src/
   i18n/             # Language registry (languages.ts), en.ts, th.ts, use-messages.ts
   features/         # Screen modules:
     main-menu/      #   Menu, logo with magic ring, profile badge, class picker
-    gameplay/       #   Poker table, play area, shop, rewards, contracts, sacrifice, dialogs
+    gameplay/       #   Fixed game stage with its zones, and overlays for results, rewards, and the shop
     profiles/       #   Profile management (up to 5) and first-visit welcome screen
     quests/         #   Story timeline, class stories, side quests
     relics/         #   Loadout with 3 slots, collection with filters

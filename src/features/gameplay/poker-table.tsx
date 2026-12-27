@@ -1,48 +1,42 @@
 import type { ReactNode } from 'react'
 
+import { TableEffects, type TableBurst } from '@/components/scene/table-effects-layer'
 import { cn } from '@/lib/utils'
 
-/**
- * The table fills the free space up to a limit, so tall screens do not get an empty panel.
- * The rim and lines are CSS because a stretched SVG would distort them.
- */
 interface PokerTableProps {
-  /** Reserves space for a score, so selecting cards does not move the hand. */
-  isPlaying: boolean
+  burst: TableBurst | null
   children: ReactNode
 }
 
-export function PokerTable({ isPlaying, children }: PokerTableProps) {
+/**
+ * An ellipse with one shape at every size. Wide screens show all of it. Narrow screens work like a
+ * camera that is closer: the table covers the zone, and the edge cuts off its rim and chips.
+ */
+export function PokerTable({ burst, children }: PokerTableProps) {
   return (
-    <div
-      className={cn(
-        'relative flex w-full sm:max-h-152 sm:flex-1 rounded-[3.5rem] border border-card-edge/50 bg-table-rim p-2 shadow-xl sm:rounded-full sm:p-4',
-        isPlaying ? 'min-h-48 sm:min-h-60 [@media(min-height:740px)]:min-h-60' : 'min-h-40',
-      )}
-    >
-      <div className="relative flex w-full flex-col items-center justify-center rounded-[3rem] border border-card-edge/70 bg-radial from-felt to-felt-edge px-3 py-4 sm:rounded-full sm:px-16">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-2 rounded-[2.5rem] border border-card-edge/30 sm:inset-4 sm:rounded-full"
-        />
-        <ChipPile className="left-[7%]" />
-        <ChipPile className="right-[7%] -scale-x-100" />
-        <div className="relative flex w-full flex-col items-center gap-1">{children}</div>
+    <div className="@container-size relative flex size-full items-center overflow-hidden">
+      {/* The smallest height keeps the cards inside the ellipse. */}
+      <div className="absolute top-1/2 left-1/2 aspect-[2.1] h-[max(100cqh,13rem)] -translate-1/2 rounded-[50%] border border-card-edge/50 bg-table-rim p-[max(0.5rem,2.5cqh)] wide:h-[max(min(100cqh,100cqw/2.1),15rem)]">
+        <div className="relative size-full overflow-hidden rounded-[50%] border border-card-edge/70 bg-radial from-felt to-felt-edge">
+          <div className="absolute inset-[3%] rounded-[50%] border border-card-edge/30" />
+          <ChipPile className="left-[5%]" />
+          <ChipPile className="right-[5%] -scale-x-100" />
+          <div className="absolute inset-0">
+            <TableEffects burst={burst} />
+          </div>
+        </div>
       </div>
+      <div className="relative w-full">{children}</div>
     </div>
   )
 }
 
-/** Decoration for wide screens only. */
 function ChipPile({ className }: { className: string }) {
   return (
     <svg
       aria-hidden
       viewBox="0 0 120 120"
-      className={cn(
-        'pointer-events-none absolute top-1/2 hidden w-20 -translate-y-1/2 md:block tall:w-28',
-        className,
-      )}
+      className={cn('pointer-events-none absolute top-1/2 w-[13%] -translate-y-1/2', className)}
     >
       <Chip x={38} y={42} className="text-primary" />
       <Chip x={80} y={54} className="text-table-rim" />

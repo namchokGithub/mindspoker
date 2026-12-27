@@ -1,7 +1,9 @@
 import { motion } from 'motion/react'
+import type { ReactNode } from 'react'
 
 import { CardFace } from '@/components/cards/card-face'
 import { getCardEffectName, getCardName } from '@/components/cards/card-name'
+import type { TableBurst } from '@/components/scene/table-effects-layer'
 import { Button } from '@/components/ui/button'
 import { getEvolution } from '@/content/evolutions'
 import {
@@ -13,10 +15,10 @@ import {
   type ScoringStep,
 } from '@/engine'
 import { PokerTable } from '@/features/gameplay/poker-table'
-import { getContributions } from '@/features/gameplay/score-breakdown'
+import { getContributions, type Contribution } from '@/features/gameplay/score-breakdown'
 import type { Messages } from '@/i18n/en'
 import { useMessages } from '@/i18n/use-messages'
-import { formatNumber } from '@/lib/format-number'
+import { formatCompact } from '@/lib/format-number'
 import { cn } from '@/lib/utils'
 import { getModifierName } from '@/features/gameplay/modifier-text'
 
@@ -38,11 +40,8 @@ interface PlayAreaProps {
   discardMoney: number
   /** The scoring step being shown, or undefined when there is no animation. */
   step: ScoringStep | undefined
+  burst: TableBurst | null
   onSkip: () => void
-  /** Shown on the empty table, where narrow screens have room for it. */
-  challengeRule?: string
-  /** Missing when the player cannot move on yet. */
-  nextAction?: { label: string; onClick: () => void }
 }
 
 function getHandLabel({ handType, handLevel }: ScoringResult, t: Messages): string {
@@ -71,21 +70,71 @@ function getStepLabel(
   return `${getSourceName(step.source, game, t)}: ${text}`
 }
 
-export function PlayArea({
-  game,
-  preview,
-  lastPlayed,
-  lastSacrifice,
-  discardMoney,
-  step,
-  onSkip,
-  challengeRule,
-  nextAction,
-}: PlayAreaProps) {
+/** What the lines below the cards say. Every line keeps its height when it is empty. */
+interface TableText {
+  label: ReactNode
+  score?: ReactNode
+  /** What special cards and modifiers added to the score. */
+  contributions?: Contribution[]
+}
+
+function getTableText(
+  { game, preview, lastPlayed, lastSacrifice, discardMoney, step }: PlayAreaProps,
+  t: Messages,
+): TableText {
+  const result = (preview ?? lastPlayed)?.result
+  if (result && step) {
+    return {
+      label: getStepLabel(step, result, game, t),
+      score: `${formatCompact(step.after.chips)} × ${formatCompact(step.after.multiplier)}`,
+    }
+  }
+  if (result) {
+    return {
+      label: (
+        <>
+          <span className="font-normal">{preview ? t.table.selected : t.table.lastPlayed}: </span>
+          {getHandLabel(result, t)}
+        </>
+      ),
+      score: (
+        <>
+          {formatCompact(result.totalChips)} × {formatCompact(result.multiplier)} ={' '}
+          <strong className="text-gold">{formatCompact(result.finalScore)}</strong>
+        </>
+      ),
+      contributions: getContributions(result, game, t),
+    }
+  }
+  if (lastSacrifice) {
+    return {
+      label: t.sacrifice.done(t.handNames[lastSacrifice.handType]),
+      score: (
+        <span className="text-[0.8em] text-gold">
+          {t.sacrifice.evolved(
+            lastSacrifice.evolvedCardIds.length,
+            t.evolutionNames[getEvolution(lastSacrifice.evolutionId).id],
+          )}
+        </span>
+      ),
+    }
+  }
+  return {
+    label: game.status === 'playing' && t.table.empty,
+    score: discardMoney > 0 && (
+      <span className="text-[0.8em] text-gold">
+        {t.evolutionNames.tribute}: {t.effects.addMoney(discardMoney)}
+      </span>
+    ),
+  }
+}
+
+/** The cards on the table and their score. Its rows never move or grow. */
+export function PlayArea(props: PlayAreaProps) {
   const t = useMessages()
-  const outcome = step || game.status === 'playing' ? null : t.table[game.status]
+  const { game, preview, lastPlayed, lastSacrifice, step, burst, onSkip } = props
   const shown = preview ?? lastPlayed
-  const result = shown?.result
+  const { label, score, contributions = [] } = getTableText(props, t)
   const activeCardId =
     step?.type === 'card' || step?.type === 'retrigger'
       ? step.cardId
@@ -94,98 +143,44 @@ export function PlayArea({
         : undefined
 
   return (
-    <section
-      aria-label={t.table.label}
-      aria-live={step ? 'off' : 'polite'}
-      className="flex flex-1 flex-col items-center justify-center text-center"
-    >
-      <PokerTable isPlaying={game.status === 'playing' || step !== undefined}>
-        {outcome && <h2 className="text-2xl font-bold text-gold tall:sm:text-4xl">{outcome}</h2>}
-        {outcome && game.status === 'runLost' && (
-          <p>
-            {t.table.lostSummary(
-              formatNumber(game.score),
-              formatNumber(game.targetScore),
-              game.round,
-            )}
-          </p>
-        )}
-        {nextAction && (
-          <Button autoFocus className="my-2 h-11 px-6" onClick={nextAction.onClick}>
-            {nextAction.label}
-          </Button>
-        )}
-
-        {(shown || game.status === 'playing') && (
+    <section aria-label={t.table.label} aria-live={step ? 'off' : 'polite'} className="h-full">
+      <PokerTable burst={burst}>
+        <div className="table-rows">
           <TableCards
             label={preview ? t.table.selectedCards : t.table.playedCards}
             cards={((shown ?? lastSacrifice)?.cardIds ?? []).map((cardId) =>
               game.deck.find(({ id }) => id === cardId)!,
             )}
             slotCount={game.config.maxSelectedCards}
-            highlightedCardIds={result?.scoringCardIds ?? lastSacrifice?.evolvedCardIds ?? []}
-            popsIn={!result && lastSacrifice !== null}
+            highlightedCardIds={shown?.result.scoringCardIds ?? lastSacrifice?.evolvedCardIds ?? []}
+            popsIn={!shown && lastSacrifice !== null}
             activeCardId={activeCardId}
           />
-        )}
-
-        {result && step && (
-          <>
-            <p className="font-medium">{getStepLabel(step, result, game, t)}</p>
-            <p className="font-score text-2xl font-bold tabular-nums tall:sm:text-4xl">
-              {formatNumber(step.after.chips)} × {formatNumber(step.after.multiplier)}
-            </p>
-            <Button variant="ghost" className="h-11 px-6" onClick={onSkip}>
+          <p className="max-w-full self-center truncate px-2 text-[length:clamp(0.875rem,min(7cqh,4.2cqw),1.25rem)] leading-tight font-semibold">
+            {label}
+          </p>
+          <p className="max-w-full self-center truncate px-2 font-score text-[length:clamp(1.125rem,min(10cqh,5.6cqw),2.25rem)] leading-tight font-bold tabular-nums">
+            {score}
+          </p>
+          {step ? (
+            <Button variant="ghost" className="h-11 min-w-24 px-6" onClick={onSkip}>
               {t.table.skip}
             </Button>
-          </>
-        )}
-
-        {result && !step && (
-          <>
-            <p className="font-semibold tall:sm:text-xl">
-              <span className="font-normal">
-                {preview ? t.table.selected : t.table.lastPlayed}:{' '}
-              </span>
-              {getHandLabel(result, t)}
-            </p>
-            <p className="font-score text-lg font-bold tabular-nums tall:sm:text-3xl">
-              {formatNumber(result.totalChips)} × {formatNumber(result.multiplier)} ={' '}
-              <strong className="text-gold">{formatNumber(result.finalScore)}</strong>
-            </p>
-            <ul className="text-sm">
-              {getContributions(result, game, t).map(({ id, text }) => (
-                <li key={id}>{text}</li>
-              ))}
-            </ul>
-          </>
-        )}
-
-        {!result && lastSacrifice && (
-          <>
-            <p className="font-semibold tall:sm:text-xl">
-              {t.sacrifice.done(t.handNames[lastSacrifice.handType])}
-            </p>
-            <p className="text-gold tall:sm:text-lg">
-              {t.sacrifice.evolved(
-                lastSacrifice.evolvedCardIds.length,
-                t.evolutionNames[getEvolution(lastSacrifice.evolutionId).id],
-              )}
-            </p>
-          </>
-        )}
-
-        {!result && !lastSacrifice && game.status === 'playing' && (
-          <>
-            {discardMoney > 0 && (
-              <p className="font-semibold text-gold tall:sm:text-xl">
-                {t.evolutionNames.tribute}: {t.effects.addMoney(discardMoney)}
-              </p>
-            )}
-            <p>{t.table.empty}</p>
-            {challengeRule && <p className="text-sm sm:hidden">{challengeRule}</p>}
-          </>
-        )}
+          ) : (
+            contributions.length > 0 && (
+              // Focusable, so the list can be scrolled with the keyboard.
+              <ul
+                tabIndex={0}
+                aria-label={t.table.breakdown}
+                className="flex w-full max-w-[min(100%,max(24rem,125cqh))] flex-wrap content-start justify-center gap-x-3 overflow-y-auto rounded-md mask-[linear-gradient(to_bottom,black_calc(100%-0.75rem),transparent)] px-3 pb-3 text-xs outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset wide:text-sm"
+              >
+                {contributions.map(({ id, text }) => (
+                  <li key={id}>{text}</li>
+                ))}
+              </ul>
+            )
+          )}
+        </div>
       </PokerTable>
     </section>
   )
@@ -212,24 +207,17 @@ function TableCards({
   popsIn,
 }: TableCardsProps) {
   const t = useMessages()
-  const slotClass = 'w-10 min-[360px]:w-11 sm:w-14 tall:md:w-20'
-
   return (
     // Not announced, because the hand buttons and the score already are.
-    <ul
-      aria-label={label}
-      aria-live="off"
-      className="flex gap-1.5 pt-2 pb-1 tall:md:gap-3 tall:md:pb-4"
-    >
+    <ul aria-label={label} aria-live="off" className="flex gap-[min(1.6cqw,0.75rem)]">
       {cards.map((card) => (
         <li
           key={card.id}
           aria-label={getCardName(card, t)}
           className={cn(
-            slotClass,
-            'transition-transform duration-150 motion-reduce:transition-none',
+            'w-(--table-card) transition-transform duration-150 motion-reduce:transition-none',
             !highlightedCardIds.includes(card.id) && 'brightness-60',
-            card.id === activeCardId && '-translate-y-2',
+            card.id === activeCardId && '-translate-y-1 wide:-translate-y-2',
           )}
         >
           <motion.span
@@ -248,10 +236,7 @@ function TableCards({
         <li
           key={index}
           aria-hidden
-          className={cn(
-            slotClass,
-            'aspect-5/7 rounded-lg border border-dashed border-card-edge/50 bg-background/15',
-          )}
+          className="aspect-5/7 w-(--table-card) rounded-lg border border-dashed border-card-edge/50 bg-background/15"
         />
       ))}
     </ul>

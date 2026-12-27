@@ -121,12 +121,19 @@ export const th: Messages = {
     unavailable: 'ตอนนี้ยังทำไม่ได้',
   },
 
-  table: {
-    label: 'โต๊ะไพ่',
+  result: {
     roundWon: 'ชนะรอบนี้',
     runWon: 'ชนะทั้งเกม',
     runLost: 'จบเกม',
-    lostSummary: (score, target, round) => `รอบ ${round}: ได้ ${score} จาก ${target} คะแนน`,
+    summary: (score, target, round) => `รอบ ${round}: ได้ ${score} จาก ${target} คะแนน`,
+    earned: (money) => `ได้เงิน $${money}`,
+    roundsWon: (count) => `ชนะไปแล้ว ${count} รอบ`,
+    continue: 'ไปต่อ',
+  },
+
+  table: {
+    label: 'โต๊ะไพ่',
+    breakdown: 'ที่มาของคะแนน',
     selectedCards: 'ไพ่ที่เลือก',
     playedCards: 'ไพ่ที่เล่น',
     selected: 'ที่เลือก',
@@ -146,6 +153,7 @@ export const th: Messages = {
 
   modifierBar: {
     label: 'Modifier',
+    empty: 'ยังไม่มี Modifier',
     relic: 'เรลิก:',
     count: (count) => `(นับได้ ${count})`,
     moveLeft: (name) => `ย้าย ${name} ไปทางซ้าย`,
@@ -154,8 +162,6 @@ export const th: Messages = {
 
   reward: {
     title: 'เลือกรางวัล',
-    summary: (round, score) => `ชนะรอบ ${round} ด้วย ${score} คะแนน`,
-    earned: (money) => `ได้เงิน $${money}`,
     selectOne: 'เลือก 1 อย่าง',
     take: 'รับรางวัล',
     skip: 'ข้าม',
@@ -168,6 +174,7 @@ export const th: Messages = {
 
   shop: {
     title: 'ร้านค้า',
+    closedTitle: 'ก่อนเริ่มรอบถัดไป',
     sold: 'ขายแล้ว',
     buy: 'ซื้อ',
     buyItem: (name, price) => `ซื้อ ${name} ราคา $${price}`,

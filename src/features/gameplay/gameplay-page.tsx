@@ -1,40 +1,27 @@
-import { BookOpen, History, Layers } from 'lucide-react'
 import { useReducedMotionConfig } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 
-import { PageLayout } from '@/app/page-layout'
 import { playSound } from '@/audio/play-sound'
 import { CardHand } from '@/components/cards/card-hand'
-import { Button } from '@/components/ui/button'
+import { PalaceBackdrop } from '@/components/scene/palace-backdrop'
 import { getChallenge } from '@/content/challenges'
 import { getClass } from '@/content/classes'
-import {
-  applyAction,
-  getRaise,
-  previewHand,
-  type GameAction,
-  type GameConfig,
-  type GameEvent,
-  type GameState,
-} from '@/engine'
-import { ContractPanel, ContractStatus } from '@/features/gameplay/contract-panel'
-import { DeckView } from '@/features/gameplay/deck-view'
-import { HandGuide } from '@/features/gameplay/hand-guide'
-import { InfoDialog } from '@/features/gameplay/info-dialog'
-import { getErrorMessage } from '@/features/gameplay/labels'
+import { getRaise, previewHand, type GameConfig, type GameEvent, type GameState } from '@/engine'
+import { ActionBar } from '@/features/gameplay/action-bar'
+import { GameStage, PHONE_LANDSCAPE } from '@/features/gameplay/game-stage'
 import { ModifierBar } from '@/features/gameplay/modifier-bar'
-import { NextOpponent, OpponentBeaten, OpponentPanel } from '@/features/gameplay/opponent-panel'
 import { PlayArea } from '@/features/gameplay/play-area'
-import { QuestNotice } from '@/features/gameplay/quest-notice'
-import { RewardPicker } from '@/features/gameplay/reward-picker'
-import { RunHistory } from '@/features/gameplay/run-history'
-import { SacrificeDialog } from '@/features/gameplay/sacrifice-dialog'
-import { ShopPanel } from '@/features/gameplay/shop-panel'
-import { sortCards, type SortKey } from '@/features/gameplay/sort-cards'
+import { QuestNotice, type QuestResults } from '@/features/gameplay/quest-notice'
+import { RunHeader } from '@/features/gameplay/run-header'
+import { RunStats } from '@/features/gameplay/run-stats'
 import { useSelectionStore } from '@/features/gameplay/selection-store'
+import { sortCards, type SortKey } from '@/features/gameplay/sort-cards'
+import { StageOverlay } from '@/features/gameplay/stage-overlay'
+import { getStagePhase } from '@/features/gameplay/stage-phase'
+import { StageStatus } from '@/features/gameplay/stage-status'
 import { useScoreSequence } from '@/features/gameplay/use-score-sequence'
 import { useMessages } from '@/i18n/use-messages'
-import { formatCompact } from '@/lib/format-number'
+import { useMediaQuery } from '@/lib/use-media-query'
 import { useGameStore } from '@/stores/game-store'
 import { createNextRunConfig } from '@/stores/next-run-config'
 
@@ -47,6 +34,26 @@ const rewardEvents: GameEvent['type'][] = [
   'CONTRACT_ACCEPTED',
 ]
 
+type EventBatch = NonNullable<ReturnType<typeof useGameStore.getState>['eventBatch']>
+
+const roundEndEvents: GameEvent['type'][] = ['ROUND_WON', 'RUN_WON', 'RUN_LOST']
+
+function getQuestResults(batch: EventBatch): QuestResults | null {
+  const results = {
+    quests: batch.completedQuests,
+    completedChapters: batch.completedChapters,
+    completedClassChapters: batch.completedClassChapters,
+    hasWonRun: batch.events.some(({ type }) => type === 'RUN_WON'),
+  }
+  const isEmpty =
+    !results.hasWonRun &&
+    results.quests.length +
+      results.completedChapters.length +
+      results.completedClassChapters.length ===
+      0
+  return isEmpty ? null : results
+}
+
 function getDiscardMoney(events: GameEvent[]): number {
   return events.reduce(
     (total, event) =>
@@ -57,17 +64,7 @@ function getDiscardMoney(events: GameEvent[]): number {
   )
 }
 
-/** Long enough to ignore the second tap of a double tap. */
-const DOUBLE_TAP_MS = 400
-
-// Three buttons above two on narrow screens, and one row on wide screens.
-const topButtonClass = 'col-span-2 h-11 px-1 sm:col-span-1'
-const bottomButtonClass = 'col-span-3 h-11 px-1 sm:col-span-1'
-
-type NextAction = 'nextRound' | 'continueRun'
-
 export function GameplayPage() {
-  const t = useMessages()
   const game = useGameStore((state) => state.game)
 
   useEffect(() => {
@@ -77,43 +74,9 @@ export function GameplayPage() {
   }, [])
 
   return (
-    <PageLayout title={t.game.title} actions={game && <RunInfo game={game} />}>
-      {game && <Game key={game.runId} game={game} />}
-    </PageLayout>
-  )
-}
-
-/** Read-only details of the run, in the page header. */
-function RunInfo({ game }: { game: GameState }) {
-  const t = useMessages()
-  const actions = useGameStore((state) => state.actions)
-
-  return (
     <>
-      <InfoDialog
-        label={t.deck.button}
-        icon={Layers}
-        title={t.deck.title}
-        description={t.deck.description}
-      >
-        <DeckView game={game} />
-      </InfoDialog>
-      <InfoDialog
-        label={t.guide.button}
-        icon={BookOpen}
-        title={t.guide.title}
-        description={t.guide.description}
-      >
-        <HandGuide game={game} />
-      </InfoDialog>
-      <InfoDialog
-        label={t.history.button}
-        icon={History}
-        title={t.history.title}
-        description={t.history.description}
-      >
-        <RunHistory game={game} actions={actions} />
-      </InfoDialog>
+      <PalaceBackdrop isQuiet />
+      {game && <Game key={game.runId} game={game} />}
     </>
   )
 }
@@ -125,16 +88,28 @@ function Game({ game }: { game: GameState }) {
   const eventBatch = useGameStore((state) => state.eventBatch)
   const dispatch = useGameStore((state) => state.dispatch)
   const startRun = useGameStore((state) => state.startRun)
+  const isPhoneLandscape = useMediaQuery(PHONE_LANDSCAPE)
 
-  const { config, status } = game
-  const isPlaying = status === 'playing'
-
-  const isInstant = useReducedMotionConfig() === true
-  const { played, step, skip } = useScoreSequence(eventBatch, isInstant)
-  const isAnimating = step !== undefined
+  const { config, opponent } = game
+  const isPlaying = game.status === 'playing'
   const challengeId = getChallenge(config)
   const classId = getClass(config)
-  const isEndless = game.round > config.rounds.length
+
+  const isInstant = useReducedMotionConfig() === true
+  const { played, step, burst, skip } = useScoreSequence(eventBatch, isInstant)
+  const isAnimating = step !== undefined
+
+  const [seenVictoryId, setSeenVictoryId] = useState(eventBatch?.id)
+  const phase = getStagePhase(game, {
+    isAnimating,
+    hasSeenVictory:
+      seenVictoryId === eventBatch?.id ||
+      !eventBatch?.events.some(({ type }) => type === 'ROUND_WON'),
+  })
+
+  // At the end of a round, the overlay shows these. A notice would cover its title.
+  const hasEndedRound = eventBatch?.events.some(({ type }) => roundEndEvents.includes(type))
+  const questResults = eventBatch && getQuestResults(eventBatch)
 
   const reveal = eventBatch?.events.find((event) => event.type === 'OPPONENT_REVEALED')
   const soundedBatchId = useRef(eventBatch?.id)
@@ -154,15 +129,6 @@ function Game({ game }: { game: GameState }) {
   // Leaving the page or starting another run removes the old selection.
   useEffect(() => clear, [clear])
 
-  // The engine decides whether an action is allowed, so the rules stay in one place.
-  const getError = (type: 'playHand' | 'discardHand') => {
-    const result = applyAction(game, { type, cardIds: selectedIds })
-    return result.ok ? null : result.error
-  }
-  const playError = getError('playHand')
-  const discardError = getError('discardHand')
-  const error = playError ?? discardError
-
   const submit = (type: 'playHand' | 'discardHand') => {
     // Read the latest selection, because rapid clicks can arrive before a render.
     const { selectedIds: cardIds } = useSelectionStore.getState()
@@ -170,29 +136,20 @@ function Game({ game }: { game: GameState }) {
   }
   const sacrificed = eventBatch?.events.find((event) => event.type === 'HAND_SACRIFICED') ?? null
   const discardMoney = eventBatch ? getDiscardMoney(eventBatch.events) : 0
-  const statusRef = useRef<HTMLParagraphElement>(null)
+  const hintRef = useRef<HTMLParagraphElement>(null)
   const select = (id: string) => {
     skip()
     const before = useSelectionStore.getState().selectedIds
     toggle(id, config.maxSelectedCards)
     if (useSelectionStore.getState().selectedIds !== before) playSound('select')
   }
-  // A double tap on the reward dialog must not buy an item or skip the shop behind it.
-  const rewardClosedAt = useRef(-Infinity)
-  const dispatchAfterReward = (action: GameAction) => {
-    if (performance.now() - rewardClosedAt.current >= DOUBLE_TAP_MS) dispatch(action)
-  }
   const restart = (options: { seed?: string; config: GameConfig }) => {
     clear()
     startRun(options)
   }
 
-  const canDo = (type: NextAction) => !isAnimating && applyAction(game, { type }).ok
-  const nextAction = canDo('nextRound') ? 'nextRound' : canDo('continueRun') ? 'continueRun' : null
-
   const preview = previewHand(game, selectedIds)
   // The answer of the opponent also waits for the animation.
-  const { opponent } = game
   const shownOpponent =
     opponent && isAnimating && reveal
       ? {
@@ -206,8 +163,7 @@ function Game({ game }: { game: GameState }) {
     isAnimating && reveal?.card.isRaise
       ? game.targetScore - getRaise(game, reveal.definitionId)
       : game.targetScore
-  const hasWonRound = !isAnimating && (status === 'roundWon' || status === 'runWon')
-  // The result of a contract also waits for the animation. The line stays, so the hand never moves.
+  // The result of a contract also waits for the animation.
   const isContractDecided = eventBatch?.events.some(
     ({ type }) => type === 'CONTRACT_COMPLETED' || type === 'CONTRACT_FAILED',
   )
@@ -217,206 +173,101 @@ function Game({ game }: { game: GameState }) {
       : game.contract
   // The score rises when the animation ends, although the game state is already final.
   const shownScore = isAnimating && played ? game.score - played.result.finalScore : game.score
-  const stats = [
-    {
-      label: t.game.round,
-      value: isEndless ? game.round : `${game.round}/${config.rounds.length}`,
-    },
-    { label: t.game.target, value: formatCompact(targetScore) },
-    { label: t.game.score, value: formatCompact(shownScore) },
-    { label: t.game.hands, value: game.playsRemaining },
-    { label: t.game.discards, value: game.discardsRemaining },
-  ]
 
   return (
     <>
       <QuestNotice
         noticeId={eventBatch?.id}
-        quests={(!isAnimating && eventBatch?.completedQuests) || []}
-        completedChapters={(!isAnimating && eventBatch?.completedChapters) || []}
-        completedClassChapters={(!isAnimating && eventBatch?.completedClassChapters) || []}
-        hasWonRun={!isAnimating && !!eventBatch?.events.some(({ type }) => type === 'RUN_WON')}
+        results={isAnimating || hasEndedRound ? null : questResults}
       />
-      <div className="sticky top-0 z-10 overflow-hidden rounded-xl panel">
-        <dl className="grid grid-cols-5 divide-x">
-          {stats.map(({ label, value }) => (
-            <div key={label} className="px-1 py-2 text-center max-[360px]:px-0 sm:p-3">
-              <dt className="text-xs text-muted-foreground">{label}</dt>
-              <dd className="font-score font-bold tabular-nums max-[360px]:text-sm sm:text-lg">
-                {value}
-              </dd>
-            </div>
-          ))}
-        </dl>
-        {/* The numbers above say the same. */}
-        <div aria-hidden className="h-1 bg-background">
-          <div
-            className="h-full origin-left bg-gold transition-transform duration-300 motion-reduce:transition-none"
-            style={{ transform: `scaleX(${Math.min(shownScore / targetScore, 1)})` }}
+      <GameStage
+        header={
+          <RunHeader game={game}>
+            {!isPhoneLandscape && (
+              <p className="flex flex-col leading-tight wide:flex-row wide:items-baseline wide:gap-3">
+                <span className="truncate text-sm font-semibold text-gold wide:text-base">
+                  {challengeId ? t.challengeNames[challengeId] : classId && t.classNames[classId]}
+                </span>
+                <span className="font-score font-bold tabular-nums">
+                  <span className="sr-only">{t.game.money} </span>${game.money}
+                </span>
+              </p>
+            )}
+          </RunHeader>
+        }
+        hud={
+          <RunStats
+            game={game}
+            score={shownScore}
+            targetScore={targetScore}
+            isColumn={isPhoneLandscape}
           />
-        </div>
-      </div>
-
-      <p className="-my-1 flex justify-between gap-2 text-sm text-muted-foreground sm:-my-3">
-        <span>
-          {t.game.cardsDrawn}{' '}
-          <span className="font-semibold text-foreground tabular-nums">
-            {game.deck.length - game.drawPile.length}/{game.deck.length}
-          </span>
-        </span>
-        {challengeId && (
-          <span className="text-center">
-            <span className="font-semibold text-gold">{t.challengeNames[challengeId]}</span>
-            <span className="max-sm:hidden">: {t.challengeRules[challengeId]}</span>
-          </span>
-        )}
-        {/* The first class changes nothing. */}
-        {classId && classId !== 'wanderer' && (
-          <span className="text-center">
-            <span className="font-semibold text-gold">{t.classNames[classId]}</span>
-            <span className="max-sm:hidden">: {t.classRules[classId]}</span>
-          </span>
-        )}
-        <span>
-          {t.game.money}{' '}
-          <span className="font-semibold text-foreground tabular-nums">${game.money}</span>
-        </span>
-      </p>
-
-      {shownOpponent &&
-        (hasWonRound ? (
-          <OpponentBeaten game={game} />
-        ) : (
-          <OpponentPanel game={{ ...game, targetScore }} opponent={shownOpponent} />
-        ))}
-
-      {shownContract && <ContractStatus game={game} contract={shownContract} />}
-
-      <PlayArea
-        game={game}
-        preview={preview && { cardIds: selectedIds, result: preview }}
-        challengeRule={challengeId && t.challengeRules[challengeId]}
-        lastPlayed={selectedIds.length === 0 ? played : null}
-        lastSacrifice={selectedIds.length === 0 ? sacrificed : null}
-        discardMoney={selectedIds.length === 0 ? discardMoney : 0}
-        step={step}
-        onSkip={skip}
-        nextAction={
-          nextAction
-            ? {
-                label: nextAction === 'nextRound' ? t.game.nextRound : t.game.continueInEndless,
-                onClick: () => dispatchAfterReward({ type: nextAction }),
-              }
-            : undefined
+        }
+        status={
+          <StageStatus
+            game={{ ...game, targetScore }}
+            opponent={shownOpponent}
+            contract={shownContract}
+          />
+        }
+        table={
+          <PlayArea
+            game={game}
+            preview={preview && { cardIds: selectedIds, result: preview }}
+            lastPlayed={selectedIds.length === 0 ? played : null}
+            lastSacrifice={selectedIds.length === 0 ? sacrificed : null}
+            discardMoney={selectedIds.length === 0 ? discardMoney : 0}
+            step={step}
+            burst={burst}
+            onSkip={skip}
+          />
+        }
+        modifiers={
+          <ModifierBar
+            modifiers={game.modifiers}
+            canReorder={isPlaying}
+            isVertical={isPhoneLandscape}
+            onReorder={(modifierIds) => dispatch({ type: 'reorderModifiers', modifierIds })}
+          />
+        }
+        hand={
+          <CardHand
+            cards={sortCards(
+              game.deck.filter(({ id }) => game.hand.includes(id)),
+              sortKey,
+            )}
+            selectedIds={selectedIds}
+            limit={config.maxSelectedCards}
+            isActive={isPlaying}
+            onSelect={select}
+          />
+        }
+        actions={
+          <ActionBar
+            game={game}
+            selectedIds={selectedIds}
+            sortKey={sortKey}
+            hintRef={hintRef}
+            onSort={setSortKey}
+            onClear={clear}
+            onSubmit={submit}
+            onSacrifice={(evolvedCardIds, evolutionId) => {
+              const action = { type: 'sacrificeHand', evolvedCardIds, evolutionId } as const
+              if (dispatch({ ...action, cardIds: selectedIds }) === null) clear()
+            }}
+          />
         }
       />
-
-      <ModifierBar
-        modifiers={game.modifiers}
-        canReorder={isPlaying || status === 'roundWon'}
-        onReorder={(modifierIds) => dispatch({ type: 'reorderModifiers', modifierIds })}
+      <StageOverlay
+        phase={phase}
+        game={game}
+        questResults={questResults}
+        onAction={dispatch}
+        onContinue={() => setSeenVictoryId(eventBatch?.id)}
+        onNewRun={() => restart({ config: challengeId ? config : createNextRunConfig() })}
+        onReplay={() => restart(game)}
+        onClosed={() => hintRef.current?.focus()}
       />
-
-      {isPlaying && (
-        <CardHand
-          cards={sortCards(
-            game.deck.filter(({ id }) => game.hand.includes(id)),
-            sortKey,
-          )}
-          selectedIds={selectedIds}
-          limit={config.maxSelectedCards}
-          onSelect={select}
-        />
-      )}
-
-      {!isPlaying && isAnimating ? null : game.rewardOptions.length > 0 ? (
-        <RewardPicker
-          game={game}
-          onChoose={(optionIndex) => {
-            rewardClosedAt.current = performance.now()
-            dispatch({ type: 'chooseReward', optionIndex })
-          }}
-        />
-      ) : isPlaying ? (
-        <div className="flex flex-col items-center gap-2">
-          <p
-            ref={statusRef}
-            tabIndex={-1}
-            aria-live="polite"
-            className="min-h-5 text-center text-sm text-muted-foreground outline-none"
-          >
-            {t.game.selectedCount(
-              selectedIds.length,
-              selectedIds.length === config.maxSelectedCards,
-            )}{' '}
-            {error && <span id="action-hint">{getErrorMessage(error, config, t)}</span>}
-          </p>
-          <div className="grid w-full max-w-xl grid-cols-6 gap-2 sm:grid-cols-5">
-            <Button
-              className={topButtonClass}
-              disabled={playError !== null}
-              aria-describedby={playError ? 'action-hint' : undefined}
-              onClick={() => submit('playHand')}
-            >
-              {t.game.playHand}
-            </Button>
-            <Button
-              variant="secondary"
-              className={topButtonClass}
-              disabled={discardError !== null}
-              aria-describedby={discardError ? 'action-hint' : undefined}
-              onClick={() => submit('discardHand')}
-            >
-              {t.game.discard}
-            </Button>
-            <SacrificeDialog
-              game={game}
-              cardIds={selectedIds}
-              className={topButtonClass}
-              onSacrifice={(evolvedCardIds, evolutionId) => {
-                const action = { type: 'sacrificeHand', evolvedCardIds, evolutionId } as const
-                if (dispatch({ ...action, cardIds: selectedIds }) === null) clear()
-              }}
-              onDone={() => statusRef.current?.focus()}
-            />
-            <Button
-              variant="outline"
-              className={bottomButtonClass}
-              disabled={selectedIds.length === 0}
-              onClick={clear}
-            >
-              {t.game.clear}
-            </Button>
-            <Button
-              variant="outline"
-              className={bottomButtonClass}
-              onClick={() => setSortKey(sortKey === 'rank' ? 'suit' : 'rank')}
-            >
-              {sortKey === 'rank' ? t.game.sortBySuit : t.game.sortByRank}
-            </Button>
-          </div>
-        </div>
-      ) : status === 'roundWon' ? (
-        <>
-          {game.nextOpponentId && <NextOpponent game={game} definitionId={game.nextOpponentId} />}
-          <ContractPanel game={game} onAction={dispatchAfterReward} />
-          {game.shop && <ShopPanel game={game} shop={game.shop} onAction={dispatchAfterReward} />}
-        </>
-      ) : (
-        <div className="flex flex-wrap justify-center gap-2">
-          <Button
-            autoFocus={!nextAction}
-            variant={nextAction ? 'outline' : 'default'}
-            className="h-11 px-6"
-            onClick={() => restart({ config: challengeId ? config : createNextRunConfig() })}
-          >
-            {t.game.newRun}
-          </Button>
-          <Button variant="outline" className="h-11 px-6" onClick={() => restart(game)}>
-            {t.game.replaySeed}
-          </Button>
-        </div>
-      )}
     </>
   )
 }

@@ -1,4 +1,3 @@
-import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import { Button } from '@/components/ui/button'
@@ -12,27 +11,22 @@ import {
 } from '@/components/ui/dialog'
 import { useMessages } from '@/i18n/use-messages'
 
-interface InfoDialogProps {
-  label: string
-  icon: LucideIcon
+export interface InfoDialogProps {
+  /** The button that opens the dialog. */
+  trigger: ReactNode
   title: string
   description: string
   /** Only rendered while the dialog is open. */
   children: ReactNode
 }
 
-/** A button that opens read-only information. */
-export function InfoDialog({ label, icon: Icon, title, description, children }: InfoDialogProps) {
+/** Read-only information behind a button. */
+export function InfoDialog({ trigger, title, description, children }: InfoDialogProps) {
   const t = useMessages()
 
   return (
     <Dialog>
-      <DialogTrigger asChild>
-        <Button variant="outline" className="h-11 max-sm:px-2">
-          <Icon aria-hidden className="max-sm:hidden" />
-          {label}
-        </Button>
-      </DialogTrigger>
+      <DialogTrigger asChild>{trigger}</DialogTrigger>
       <DialogContent
         showCloseButton={false}
         className="max-h-[calc(100dvh-2rem)] grid-rows-[auto_minmax(0,1fr)_auto] sm:max-w-lg"

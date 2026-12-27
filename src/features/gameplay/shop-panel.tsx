@@ -1,5 +1,5 @@
 import { RefreshCw } from 'lucide-react'
-import { useRef } from 'react'
+import type { RefObject } from 'react'
 
 import { CardFace } from '@/components/cards/card-face'
 import { Button } from '@/components/ui/button'
@@ -12,33 +12,21 @@ interface ShopPanelProps {
   game: GameState
   shop: Shop
   onAction: (action: GameAction) => void
+  /** Takes the focus after the last card that can be removed. */
+  headingRef: RefObject<HTMLElement | null>
 }
 
-export function ShopPanel({ game, shop, onAction }: ShopPanelProps) {
+/** The items for sale, and the other ways to spend money. */
+export function ShopPanel({ game, shop, onAction, headingRef }: ShopPanelProps) {
   const t = useMessages()
-  const headingRef = useRef<HTMLHeadingElement>(null)
   // The engine decides whether an action is allowed, so the rules stay in one place.
   const canDo = (action: GameAction) => applyAction(game, action).ok
 
   const reroll: GameAction = { type: 'rerollShop' }
 
   return (
-    <section aria-labelledby="shop-heading" className="flex flex-col gap-3">
-      <div className="flex items-center justify-between gap-2">
-        <h2
-          ref={headingRef}
-          id="shop-heading"
-          tabIndex={-1}
-          className="text-lg font-semibold outline-none"
-        >
-          {t.shop.title}
-        </h2>
-        <p aria-live="polite" className="font-score font-bold text-gold tabular-nums">
-          {t.game.money}: ${game.money}
-        </p>
-      </div>
-
-      <ul className="grid gap-2 sm:grid-cols-3 lg:grid-cols-5">
+    <div className="flex flex-col gap-3">
+      <ul className="grid gap-2 sm:grid-cols-3">
         {shop.items.map(({ reward, price, sold }, itemIndex) => {
           const { kind, name, description } = describeReward(reward, game, t)
           const buy: GameAction = { type: 'buyItem', itemIndex }
@@ -104,6 +92,6 @@ export function ShopPanel({ game, shop, onAction }: ShopPanelProps) {
           fallbackFocusRef={headingRef}
         />
       </div>
-    </section>
+    </div>
   )
 }

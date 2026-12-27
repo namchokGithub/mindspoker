@@ -144,13 +144,21 @@ export const en = {
     unavailable: 'This action is not available now.',
   },
 
-  table: {
-    label: 'Play area',
+  /** The result of a round or a run. */
+  result: {
     roundWon: 'Round won',
     runWon: 'Run victory',
     runLost: 'Game over',
-    lostSummary: (score: string, target: string, round: number) =>
+    summary: (score: string, target: string, round: number) =>
       `You scored ${score} of ${target} in round ${round}.`,
+    earned: (money: number) => `You earned $${money}.`,
+    roundsWon: (count: number) => `Rounds won: ${count}`,
+    continue: 'Continue',
+  },
+
+  table: {
+    label: 'Play area',
+    breakdown: 'Score details',
     selectedCards: 'Selected cards',
     playedCards: 'Played cards',
     selected: 'Selected',
@@ -170,6 +178,7 @@ export const en = {
 
   modifierBar: {
     label: 'Modifiers',
+    empty: 'No modifiers yet',
     relic: 'Relic.',
     count: (count: number) => `Current count: ${count}.`,
     moveLeft: (name: string) => `Move ${name} left`,
@@ -178,8 +187,6 @@ export const en = {
 
   reward: {
     title: 'Choose a reward',
-    summary: (round: number, score: string) => `Round ${round} won with ${score} points.`,
-    earned: (money: number) => `You earned $${money}.`,
     selectOne: 'Select one',
     take: 'Take reward',
     skip: 'Skip',
@@ -194,6 +201,8 @@ export const en = {
 
   shop: {
     title: 'Shop',
+    /** Used instead of the title when a challenge has no shop. */
+    closedTitle: 'Before the next round',
     sold: 'Sold',
     buy: 'Buy',
     buyItem: (name: string, price: number) => `Buy ${name} for $${price}`,

@@ -37,7 +37,7 @@ export function PlayingCard({
       whileTap={{ scale: 0.97 }}
       transition={{ type: 'spring', stiffness: 500, damping: 30 }}
       className={cn(
-        'block w-14 shrink-0 cursor-pointer rounded-lg outline-none select-none focus-visible:ring-4 focus-visible:ring-ring sm:w-16 md:w-20 lg:w-24',
+        'block w-(--hand-card) cursor-pointer rounded-lg outline-none select-none focus-visible:ring-4 focus-visible:ring-ring',
         unavailable && 'cursor-not-allowed brightness-60',
         className,
       )}

@@ -9,47 +9,93 @@ import {
   type GameAction,
   type GameState,
 } from '@/engine'
+import { StatusButton } from '@/features/gameplay/status-button'
+import type { Messages } from '@/i18n/en'
 import { useMessages } from '@/i18n/use-messages'
 import { cn } from '@/lib/utils'
 
 const statusIcons = { active: ScrollText, completed: CircleCheck, failed: CircleX }
 
-/** The accepted contract with its rule and result, in one or two short lines. */
-export function ContractStatus({ game, contract }: { game: GameState; contract: Contract }) {
-  const t = useMessages()
+interface ContractProps {
+  game: GameState
+  contract: Contract
+}
+
+function describeContract({ game, contract }: ContractProps, t: Messages) {
   const { id } = getContract(contract.definitionId)
   const { stake, payout } = getContractDefinition(game.config, id)
-  const Icon = statusIcons[contract.status]
-  const result = {
-    active: t.contract.wins(payout),
-    completed: t.contract.completed(payout),
-    failed: t.contract.failed(stake),
-  }[contract.status]
+  return {
+    name: t.contractNames[id],
+    rule: t.contractRules[id],
+    terms: t.contract.terms(stake, payout),
+    result: {
+      active: t.contract.wins(payout),
+      completed: t.contract.completed(payout),
+      failed: t.contract.failed(stake),
+    }[contract.status],
+  }
+}
+
+/** The contract of this round, with its result as soon as it is decided. */
+export function ContractStatus(props: ContractProps) {
+  const t = useMessages()
+  const { name, rule, terms, result } = describeContract(props, t)
+  const { status } = props.contract
+
+  return (
+    <>
+      <StatusButton
+        icon={statusIcons[status]}
+        title={name}
+        detail={result}
+        isDimmed={status === 'failed'}
+        description={rule}
+        className="flex-2"
+      >
+        <p>{terms}</p>
+        {status !== 'active' && <p className="font-semibold">{result}</p>}
+      </StatusButton>
+      <p role="status" className="sr-only">
+        {name}: {result}
+      </p>
+    </>
+  )
+}
+
+/** One line for the result of the round. */
+export function ContractResult(props: ContractProps) {
+  const t = useMessages()
+  const { name, result } = describeContract(props, t)
+  const { status } = props.contract
+  const Icon = statusIcons[status]
 
   return (
     <p
-      role="status"
       className={cn(
-        '-my-1 flex items-center justify-center gap-1.5 text-center text-sm sm:-my-3',
-        contract.status === 'failed' && 'text-muted-foreground',
+        'flex items-center justify-center gap-1.5 font-semibold',
+        status === 'failed' ? 'text-muted-foreground' : 'text-gold',
       )}
     >
-      <Icon
-        aria-hidden
-        className={cn('size-4 shrink-0', contract.status !== 'failed' && 'text-gold')}
-      />
-      <span className="text-balance">
-        <span className="font-semibold">{t.contractNames[id]}</span>: {t.contractRules[id]}{' '}
-        <span
-          className={cn(
-            'font-semibold whitespace-nowrap',
-            contract.status !== 'failed' && 'text-gold',
-          )}
-        >
-          {result}
-        </span>
-      </span>
+      <Icon aria-hidden className="size-4 shrink-0" />
+      {name}: {result}
     </p>
+  )
+}
+
+/** The contract that was just accepted for the next round. */
+export function AcceptedContract(props: ContractProps) {
+  const t = useMessages()
+  const { name, rule, result } = describeContract(props, t)
+
+  return (
+    <div role="status" className="flex items-center gap-3 rounded-lg panel border-gold p-3">
+      <ScrollText aria-hidden className="size-6 shrink-0 text-gold" />
+      <div>
+        <p className="font-semibold">{name}</p>
+        <p className="text-sm text-muted-foreground">{rule}</p>
+        <p className="font-score text-sm font-bold text-gold tabular-nums">{result}</p>
+      </div>
+    </div>
   )
 }
 
@@ -61,7 +107,6 @@ interface ContractPanelProps {
 /** Optional contracts for the next round. Accepting one closes the offer. */
 export function ContractPanel({ game, onAction }: ContractPanelProps) {
   const t = useMessages()
-  if (game.contractOffers.length === 0) return null
 
   return (
     <section aria-labelledby="contract-heading" className="flex flex-col gap-2">

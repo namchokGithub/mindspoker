@@ -1,20 +1,21 @@
-import {
-  CanvasSource,
-  Container,
-  isWebGLSupported,
-  Sprite,
-  Texture,
-  WebGLRenderer,
-  type BLEND_MODES,
-} from 'pixi.js'
+import { Sprite, type BLEND_MODES, type Texture } from 'pixi.js'
 
+import {
+  createContext,
+  createEffectsScene,
+  fade,
+  getTint,
+  getToken,
+  loop,
+  paintDot,
+  paintFog,
+  paintSpot,
+  TURN,
+  wave,
+} from '@/components/scene/effects-scene'
 import { fitFrame, getRose, type Point } from '@/components/scene/palace-frame'
 import { suitPaths } from '@/components/scene/suit-paths'
 import type { Suit } from '@/engine'
-
-/** Slow movement looks the same at this rate, and it halves the work of a 60 Hz screen. */
-const FRAMES_PER_SECOND = 30
-const MAX_RESOLUTION = 1.5
 
 /** The parts of the page that the effects follow. */
 interface View {
@@ -49,13 +50,6 @@ interface Layer {
   blend: BLEND_MODES
   motion: Motion
 }
-
-const TURN = Math.PI * 2
-const wave = (value: number) => 0.5 + 0.5 * Math.sin(value * TURN)
-/** Goes from 0 to 1 and starts again. */
-const loop = (value: number) => value - Math.floor(value)
-/** Fades in at the start of a loop and out at its end. */
-const fade = (part: number) => Math.sin(part * Math.PI)
 
 const motions = {
   /** Banks of fog that cross the hall and leave on the other side. */
@@ -225,49 +219,9 @@ const floatingCards: FloatingCard[] = [
   { suit: 'clubs', wide: { x: 0.86, y: 0.26 }, tall: { x: 0.8, y: 0.89 }, size: 0.62, turn: 0.2 },
 ]
 
-const getToken = (name: string) =>
-  getComputedStyle(document.documentElement).getPropertyValue(`--${name}`).trim()
-
-function createContext(width: number, height: number): CanvasRenderingContext2D {
-  const canvas = document.createElement('canvas')
-  canvas.width = width
-  canvas.height = height
-  const context = canvas.getContext('2d')
-  if (!context) throw new Error('This browser has no 2D canvas')
-  return context
-}
-
-/** Pixi cannot read oklch colors, so the browser converts them. */
-function getTint(name: string): number {
-  const context = createContext(1, 1)
-  context.fillStyle = getToken(name)
-  context.fillRect(0, 0, 1, 1)
-  const [red, green, blue] = context.getImageData(0, 0, 1, 1).data
-  return (red << 16) | (green << 8) | blue
-}
-
-/** Draws a soft white spot. The sprites add the colors. */
-function paintSpot(
-  context: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  radius: number,
-  alpha: number,
-) {
-  const gradient = context.createRadialGradient(x, y, 0, x, y, radius)
-  gradient.addColorStop(0, `rgb(255 255 255 / ${alpha})`)
-  gradient.addColorStop(0.35, `rgb(255 255 255 / ${alpha * 0.4})`)
-  gradient.addColorStop(1, 'rgb(255 255 255 / 0)')
-  context.fillStyle = gradient
-  context.fillRect(x - radius, y - radius, radius * 2, radius * 2)
-}
-
 const painters = {
-  dot() {
-    const context = createContext(64, 64)
-    paintSpot(context, 32, 32, 32, 1)
-    return context
-  },
+  dot: paintDot,
+  fog: paintFog,
   star() {
     const context = createContext(96, 96)
     paintSpot(context, 48, 48, 30, 0.6)
@@ -282,18 +236,6 @@ const painters = {
     ])
       context.quadraticCurveTo(48, 48, x, y)
     context.fill()
-    return context
-  },
-  fog() {
-    const context = createContext(512, 256)
-    for (let index = 0; index < 70; index++) {
-      const angle = Math.random() * TURN
-      const distance = Math.random()
-      const radius = 30 + Math.random() * 50
-      const x = 256 + Math.cos(angle) * distance * (256 - radius)
-      const y = 128 + Math.sin(angle) * distance * (128 - radius)
-      paintSpot(context, x, y, radius, 0.28)
-    }
     return context
   },
   ray() {
@@ -400,9 +342,6 @@ function paintCard(suit?: Suit): CanvasRenderingContext2D {
   return context
 }
 
-const toTexture = ({ canvas }: CanvasRenderingContext2D) =>
-  new Texture({ source: new CanvasSource({ resource: canvas }) })
-
 function createMotes(layer: Layer, texture: Texture): Mote[] {
   const tints = layer.colors.map(getTint)
   return Array.from({ length: layer.count }, (_, index) => {
@@ -432,40 +371,20 @@ function getView(width: number, height: number): View {
  * when the browser cannot do this quickly, so the page keeps its still background.
  */
 export async function createPalaceEffects(container: HTMLElement): Promise<{ destroy(): void }> {
-  // Drawing WebGL without a graphics card would slow down the whole game.
-  if (!isWebGLSupported(true)) throw new Error('Fast WebGL is not available')
-
-  const renderer = new WebGLRenderer()
-  await renderer.init({
-    width: container.clientWidth,
-    height: container.clientHeight,
-    resolution: Math.min(window.devicePixelRatio, MAX_RESOLUTION),
-    autoDensity: true,
-    backgroundAlpha: 0,
-    powerPreference: 'low-power',
-    // The scene needs sprites only, so Pixi does not have to load events, filters, and the like.
-    skipExtensionImports: true,
-  })
-
-  const stage = new Container()
-  const textures: Texture[] = []
-  const keep = (texture: Texture) => {
-    textures.push(texture)
-    return texture
-  }
+  const { stage, addTexture, start } = await createEffectsScene(container)
   const textureOf = new Map<Layer['texture'], Texture>()
   const animatedLayers = layers.map((layer) => {
-    const texture = textureOf.get(layer.texture) ?? keep(toTexture(painters[layer.texture]()))
+    const texture = textureOf.get(layer.texture) ?? addTexture(painters[layer.texture]())
     textureOf.set(layer.texture, texture)
     const motes = createMotes(layer, texture)
     stage.addChild(...motes.map((mote) => mote.sprite))
     return { ...layer, motes }
   })
 
-  const back = keep(toTexture(paintCard()))
+  const back = addTexture(paintCard())
   const glowTint = getTint('candle')
   const cards = floatingCards.map((card, index) => {
-    const face = keep(toTexture(paintCard(card.suit)))
+    const face = addTexture(paintCard(card.suit))
     const glow = new Sprite({ texture: textureOf.get('dot'), anchor: 0.5, blendMode: 'add' })
     glow.tint = glowTint
     const sprite = new Sprite({ texture: face, anchor: 0.5 })
@@ -474,9 +393,8 @@ export async function createPalaceEffects(container: HTMLElement): Promise<{ des
   })
 
   let view = getView(container.clientWidth, container.clientHeight)
-  let time = 0
 
-  const draw = () => {
+  const draw = (time: number) => {
     const density = Math.min(1, Math.sqrt((view.width * view.height) / (1280 * 800)))
     for (const { motes, motion, alpha } of animatedLayers) {
       motes.forEach((mote, index) => {
@@ -501,49 +419,14 @@ export async function createPalaceEffects(container: HTMLElement): Promise<{ des
       glow.setSize(width * 3.6)
       glow.alpha = 0.22 + 0.16 * wave(time * 0.12 + phase)
     }
-    renderer.render(stage)
   }
-
-  let request = 0
-  let last = 0
-  const tick = (now: number) => {
-    request = requestAnimationFrame(tick)
-    const elapsed = now - last
-    // Half a screen refresh of slack, or uneven timing would skip every other frame.
-    if (elapsed < 1000 / FRAMES_PER_SECOND - 8) return
-    last = now
-    // After a pause, the scene goes on from where it was.
-    time += Math.min(elapsed, 100) / 1000
-    draw()
-  }
-  const updateRunning = () => {
-    cancelAnimationFrame(request)
-    if (!document.hidden) request = requestAnimationFrame(tick)
-  }
-  const observer = new ResizeObserver(() => {
-    const { clientWidth: width, clientHeight: height } = container
-    // A hidden container has no size.
-    if (width === 0 || height === 0) return
-    view = getView(width, height)
-    renderer.resize(width, height)
-    // Resizing clears the canvas, and waiting for the next frame would show that.
-    draw()
-  })
-
-  renderer.canvas.className = 'animate-in fade-in [animation-duration:1s]'
-  container.append(renderer.canvas)
-  observer.observe(container)
-  document.addEventListener('visibilitychange', updateRunning)
-  updateRunning()
 
   return {
-    destroy() {
-      cancelAnimationFrame(request)
-      observer.disconnect()
-      document.removeEventListener('visibilitychange', updateRunning)
-      stage.destroy({ children: true })
-      for (const texture of textures) texture.destroy(true)
-      renderer.destroy({ removeView: true })
-    },
+    destroy: start({
+      resize(width, height) {
+        view = getView(width, height)
+      },
+      draw,
+    }),
   }
 }

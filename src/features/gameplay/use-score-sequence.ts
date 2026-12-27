@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 
 import { playSound } from '@/audio/play-sound'
+import type { TableBurst } from '@/components/scene/table-effects-layer'
 import type { GameEvent } from '@/engine'
 
 const MAX_STEP_MS = 320
@@ -16,7 +17,7 @@ interface EventBatch {
  * It only controls what is shown. The game state is already final.
  */
 export function useScoreSequence(batch: EventBatch | null, isInstant: boolean) {
-  // A batch that already exists when the page opens has been seen before.
+  // A batch that already exists when the page opens has been seen before, so it stays at Infinity.
   const [progress, setProgress] = useState({ batchId: batch?.id, index: Infinity })
 
   const played = batch?.events.find((event) => event.type === 'HAND_PLAYED') ?? null
@@ -36,10 +37,21 @@ export function useScoreSequence(batch: EventBatch | null, isInstant: boolean) {
     return () => clearTimeout(timer)
   }, [batchId, index, step, stepCount])
 
+  // The last burst is for the final score, also when the steps are skipped.
+  const burst: TableBurst | null =
+    !played || index === Infinity
+      ? null
+      : step
+        ? { id: `${batchId}-${index}`, size: 'small' }
+        : { id: `${batchId}-final`, size: 'large' }
+
   return {
     played,
     /** Undefined when the sequence has finished. */
     step,
-    skip: () => setProgress({ batchId, index: Infinity }),
+    burst,
+    skip: () => {
+      if (step) setProgress({ batchId, index: stepCount })
+    },
   }
 }

@@ -10,6 +10,9 @@
 
 @custom-variant dark (&:is(.dark *));
 @custom-variant tall (@media (min-height: 900px));
+/* The two layouts of the game stage besides the narrow one. */
+@custom-variant wide (@media (min-width: 64rem) and (min-height: 560px));
+@custom-variant phone-landscape (@media (orientation: landscape) and (max-height: 559px));
 
 @theme inline {
   /* Cinzel has no Thai letters, so the browser takes Thai headings from Chakra Petch. */
@@ -155,6 +158,79 @@
     mask-size: 51% 51%;
     mask-repeat: no-repeat;
   }
+  /*
+   * The fixed stage of the gameplay page. Every track depends only on the viewport, never on the
+   * content, so no state of the game can move a zone. The table takes the space that is left. The
+   * height is svh, because the address bar of a phone changes dvh.
+   */
+  .game-stage {
+    --stage-pad: clamp(0.25rem, 0.8svh, 0.75rem);
+    --stage-pad-x: 0.5rem;
+    --stage-gap: clamp(0.25rem, 0.8svh, 0.625rem);
+    --hand-card: clamp(3.25rem, min(17vw, 10svh), 6rem);
+    /* The room above the cards is for the lift of a selected card. */
+    --hand-height: calc(var(--hand-card) * 1.4 + 0.875rem);
+
+    display: grid;
+    height: 100svh;
+    overflow: hidden;
+    gap: var(--stage-gap);
+    padding: max(var(--stage-pad), env(safe-area-inset-top))
+      max(var(--stage-pad-x), env(safe-area-inset-right))
+      max(var(--stage-pad), env(safe-area-inset-bottom))
+      max(var(--stage-pad-x), env(safe-area-inset-left));
+    grid-template:
+      'header' 2.75rem
+      'hud' clamp(3rem, 6.5svh, 3.75rem)
+      'status' clamp(3rem, 6.5svh, 3.75rem)
+      'table' minmax(0, 1fr)
+      'modifiers' 2.75rem
+      'hand' var(--hand-height)
+      'actions' calc(5.5rem + var(--stage-gap)) / minmax(0, 1fr);
+  }
+  /* The table goes on to the edges of a narrow screen. */
+  .game-stage > [data-zone='table'] {
+    margin-inline: calc(var(--stage-pad-x) * -1);
+  }
+  @variant wide {
+    .game-stage > [data-zone='table'] {
+      margin-inline: 0;
+    }
+    .game-stage {
+      --stage-pad-x: max(1rem, (100vw - 72rem) / 2);
+      --hand-card: clamp(3.25rem, 10.5svh, 6rem);
+      grid-template-rows:
+        2.75rem clamp(3rem, 6.5svh, 3.75rem) clamp(3rem, 6.5svh, 3.75rem) minmax(0, 1fr)
+        2.75rem var(--hand-height) 2.75rem;
+    }
+  }
+  @variant phone-landscape {
+    .game-stage > [data-zone='table'] {
+      margin-inline: 0;
+    }
+    .game-stage {
+      --hand-card: clamp(3rem, 16svh, 4rem);
+      grid-template:
+        'header status actions' 2.75rem
+        'header table actions' 2.75rem
+        'hud table actions' 6.25rem
+        'modifiers table actions' minmax(0, 1fr)
+        'modifiers hand actions' var(--hand-height) / clamp(6.5rem, 16vw, 8.75rem) minmax(0, 1fr)
+        clamp(6rem, 15vw, 8.125rem);
+    }
+  }
+  /* The rows on the felt. Their container is the table zone, so they also depend on the viewport. */
+  .table-rows {
+    --table-card: clamp(2.5rem, min(15cqw, 24cqh), 6rem);
+
+    display: grid;
+    width: 100%;
+    justify-items: center;
+    row-gap: 1cqh;
+    grid-template-rows:
+      calc(var(--table-card) * 1.4) clamp(1.25rem, 8cqh, 1.75rem) clamp(1.625rem, 13cqh, 3rem)
+      clamp(2.75rem, 17cqh, 6rem);
+  }
 }
 
 @layer base {
@@ -172,8 +248,6 @@
   }
   html {
     @apply font-sans;
-    /* Keeps a focused element clear of the sticky stats. */
-    scroll-padding-top: 6rem;
   }
   /* Rapid taps must not zoom the page. */
   a,

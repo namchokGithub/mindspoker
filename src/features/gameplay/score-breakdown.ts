@@ -4,7 +4,7 @@ import type { Card, EffectSource, GameState, ScoringResult, ScoringStep } from '
 import type { Messages } from '@/i18n/en'
 import { getModifierName } from '@/features/gameplay/modifier-text'
 
-interface Contribution {
+export interface Contribution {
   id: string
   text: string
 }

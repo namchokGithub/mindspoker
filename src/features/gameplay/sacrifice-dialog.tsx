@@ -51,17 +51,10 @@ interface SacrificeDialogProps {
   onSacrifice: (evolvedCardIds: string[], evolutionId: EvolutionId) => void
   /** Moves the focus after a sacrifice, because the button that opened the dialog is disabled. */
   onDone: () => void
-  className?: string
 }
 
 /** The button always shows the status, so the reason is visible when it is disabled. */
-export function SacrificeDialog({
-  game,
-  cardIds,
-  onSacrifice,
-  onDone,
-  className,
-}: SacrificeDialogProps) {
+export function SacrificeDialog({ game, cardIds, onSacrifice, onDone }: SacrificeDialogProps) {
   const t = useMessages()
   const preview = previewSacrifice(game, cardIds)
   const isAllowed = typeof preview === 'object'
@@ -72,7 +65,7 @@ export function SacrificeDialog({
         <Button
           variant="secondary"
           disabled={!isAllowed}
-          className={cn('h-11 flex-col gap-0 px-1 leading-tight', className)}
+          className="h-11 flex-col gap-0 px-1 leading-tight"
         >
           <span>{t.sacrifice.button}</span>
           <span className="text-xs font-normal">{getStatus(preview, game, t)}</span>

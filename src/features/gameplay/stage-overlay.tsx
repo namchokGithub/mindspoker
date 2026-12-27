@@ -1,0 +1,114 @@
+import { useEffect, useRef, type ComponentType, type ReactNode } from 'react'
+
+import { Dialog, DialogContent } from '@/components/ui/dialog'
+import type { GameAction, GameState } from '@/engine'
+import type { QuestResults } from '@/features/gameplay/quest-notice'
+import { RewardPicker } from '@/features/gameplay/reward-picker'
+import { RunLostOverlay, RunWonOverlay } from '@/features/gameplay/run-result'
+import { ShopOverlay } from '@/features/gameplay/shop-overlay'
+import type { StagePhase } from '@/features/gameplay/stage-phase'
+import { VictoryOverlay } from '@/features/gameplay/victory-overlay'
+import { cn } from '@/lib/utils'
+
+export interface OverlayProps {
+  game: GameState
+  questResults: QuestResults | null
+  onAction: (action: GameAction) => void
+  /** Leaves the result of a won round. */
+  onContinue: () => void
+  onNewRun: () => void
+  onReplay: () => void
+}
+
+interface Overlay {
+  Content: ComponentType<OverlayProps>
+  isFullScreen?: boolean
+  className?: string
+}
+
+/** The other phases show the stage alone. */
+const overlays: Partial<Record<StagePhase, Overlay>> = {
+  victory: { Content: VictoryOverlay, className: 'sm:max-w-md' },
+  reward: { Content: RewardPicker, className: 'sm:max-w-2xl' },
+  shop: { Content: ShopOverlay, isFullScreen: true, className: 'bg-background/92 bg-none' },
+  runWon: {
+    Content: RunWonOverlay,
+    isFullScreen: true,
+    className: 'bg-background/50 bg-radial from-felt to-transparent',
+  },
+  runLost: { Content: RunLostOverlay, className: 'sm:max-w-xl' },
+}
+
+interface StageOverlayProps extends OverlayProps {
+  phase: StagePhase
+  /** Takes the focus when the stage is free again. */
+  onClosed: () => void
+}
+
+/**
+ * Shows results, rewards, and the shop above the stage. One dialog stays open between the phases,
+ * so the stage does not flash. It closes only by a choice, because the engine waits for one.
+ */
+export function StageOverlay({ phase, onClosed, ...props }: StageOverlayProps) {
+  const overlay = overlays[phase]
+  if (!overlay) return null
+  const { Content, isFullScreen = false, className } = overlay
+
+  return (
+    <Dialog open>
+      <DialogContent
+        showCloseButton={false}
+        className={cn(
+          'block p-0',
+          isFullScreen &&
+            'inset-0 max-w-none translate-0 rounded-none border-0 shadow-none sm:max-w-none',
+          className,
+        )}
+        onEscapeKeyDown={(event) => event.preventDefault()}
+        onInteractOutside={(event) => event.preventDefault()}
+        onCloseAutoFocus={(event) => {
+          event.preventDefault()
+          onClosed()
+        }}
+      >
+        <OverlayBody
+          key={phase}
+          className={
+            isFullScreen
+              ? 'mx-auto h-full max-w-6xl justify-center pt-[max(0.5rem,env(safe-area-inset-top))] pr-[max(0.5rem,env(safe-area-inset-right))] pb-[max(0.5rem,env(safe-area-inset-bottom))] pl-[max(0.5rem,env(safe-area-inset-left))] sm:gap-4'
+              : 'max-h-[calc(100svh-1rem)] gap-4 p-5'
+          }
+        >
+          <Content {...props} />
+        </OverlayBody>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+/** Long enough to ignore the rest of a rapid tap on the screen before. */
+const IGNORE_CLICKS_MS = 400
+
+/** Mounted again for each phase, so no overlay can be confirmed by a tap that was meant for another. */
+function OverlayBody({ className, children }: { className: string; children: ReactNode }) {
+  const openedAt = useRef(Infinity)
+  useEffect(() => {
+    openedAt.current = performance.now()
+  }, [])
+
+  return (
+    <div
+      className={cn(
+        'flex animate-in select-none flex-col gap-2 fade-in-0 motion-reduce:animate-none',
+        className,
+      )}
+      onClickCapture={(event) => {
+        if (performance.now() - openedAt.current >= IGNORE_CLICKS_MS) return
+        event.preventDefault()
+        event.stopPropagation()
+      }}
+    >
+      {children}
+    </div>
+  )
+}

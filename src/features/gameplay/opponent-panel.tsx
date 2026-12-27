@@ -21,8 +21,9 @@ import {
   type GameState,
   type OpponentState,
 } from '@/engine'
+import { StatusButton } from '@/features/gameplay/status-button'
 import { useMessages } from '@/i18n/use-messages'
-import { formatNumber } from '@/lib/format-number'
+import { formatCompact, formatNumber } from '@/lib/format-number'
 import { cn } from '@/lib/utils'
 
 const opponentIcons: Record<OpponentId, LucideIcon> = {
@@ -32,81 +33,114 @@ const opponentIcons: Record<OpponentId, LucideIcon> = {
   'past-self': Ghost,
 }
 
-interface OpponentPanelProps {
+interface OpponentStatusProps {
   game: GameState
   /** The part of the opponent that the player may see now. */
   opponent: OpponentState
 }
 
-/** The opponent of the current round, with its rule and cards. */
-export function OpponentPanel({ game, opponent }: OpponentPanelProps) {
+/** The opponent of the current round and its cards. The rule is in the dialog. */
+export function OpponentStatus({ game, opponent }: OpponentStatusProps) {
   const t = useMessages()
   const { id } = getOpponent(opponent.definitionId)
-  const Icon = opponentIcons[id]
   const { revealedCards, hiddenCards } = opponent
   const latest = revealedCards.at(-1)
   const raise = formatNumber(getRaise(game, id))
 
   return (
-    <section
-      aria-label={t.opponent.label}
-      className="flex items-center gap-2 rounded-xl panel px-3 py-2"
-    >
-      <Icon aria-hidden className="size-6 shrink-0 text-gold" />
-      <div className="min-w-0 flex-1 text-sm">
-        <h2 className="font-sans font-semibold">{t.opponentNames[id]}</h2>
-        <p className="text-muted-foreground">
-          {t.opponent.rule(t.opponentCards[id], raise)}
-          <span className="block">
-            {t.opponent.highest(formatNumber(getMaxTargetScore({ ...game, opponent })))}
-          </span>
-        </p>
-        <p aria-live="polite" className="sr-only">
-          {latest &&
-            t.opponent.revealed(
-              t.opponentNames[id],
-              getCardName(latest, t),
-              latest.isRaise ? raise : null,
-            )}
-        </p>
-      </div>
-      <ul aria-label={t.opponent.cards} className="flex shrink-0 gap-1 [perspective:20rem]">
-        <AnimatePresence initial={false}>
-          {revealedCards.map((card, index) => (
-            <motion.li
-              key={`revealed-${index}`}
-              aria-label={t.opponent.card(getCardName(card, t), card.isRaise)}
-              initial={{ rotateY: 90 }}
-              animate={{ rotateY: 0 }}
-              transition={{ duration: 0.3, ease: 'easeOut' }}
-              className="relative w-8 sm:w-9"
-            >
-              <CardFace
-                card={card}
-                className={cn(card.isRaise ? 'ring-2 ring-gold' : 'brightness-60')}
-              />
-              {card.isRaise && (
-                <span
-                  aria-hidden
-                  className="absolute -top-1.5 -right-1.5 rounded-full bg-gold p-0.5 text-gold-foreground"
-                >
-                  <ArrowUp className="size-3" strokeWidth={3} />
-                </span>
-              )}
-            </motion.li>
-          ))}
-        </AnimatePresence>
-        {hiddenCards.map((_, index) => (
-          <li
-            key={`hidden-${revealedCards.length + index}`}
-            aria-label={t.opponent.hiddenCard}
-            className="flex aspect-5/7 w-8 items-center justify-center rounded-lg border border-card-edge bg-primary sm:w-9"
+    <>
+      <StatusButton
+        icon={opponentIcons[id]}
+        title={t.opponentNames[id]}
+        detail={t.opponent.highest(formatCompact(getMaxTargetScore({ ...game, opponent })))}
+        description={t.opponent.rule(t.opponentCards[id], raise)}
+        aside={<MiniCards opponent={opponent} />}
+        className="flex-3"
+      >
+        <div className="flex flex-col gap-3">
+          <p>{t.opponent.howItWorks}</p>
+          <ul aria-label={t.opponent.cards} className="flex flex-wrap gap-2 p-1">
+            {revealedCards.map((card, index) => (
+              <li
+                key={index}
+                aria-label={t.opponent.card(getCardName(card, t), card.isRaise)}
+                className="relative w-14"
+              >
+                <CardFace card={card} className={getRaiseClass(card)} />
+                {card.isRaise && <RaiseMark />}
+              </li>
+            ))}
+            {hiddenCards.map((_, index) => (
+              <li key={index} aria-label={t.opponent.hiddenCard} className="w-14">
+                <CardBack />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </StatusButton>
+      <p aria-live="polite" className="sr-only">
+        {latest &&
+          t.opponent.revealed(
+            t.opponentNames[id],
+            getCardName(latest, t),
+            latest.isRaise ? raise : null,
+          )}
+      </p>
+    </>
+  )
+}
+
+/** Decoration for the status button. The dialog has the names of the cards. */
+function MiniCards({ opponent: { revealedCards, hiddenCards } }: { opponent: OpponentState }) {
+  return (
+    <span aria-hidden className="flex shrink-0 gap-0.5 min-[24rem]:gap-1 [perspective:20rem]">
+      <AnimatePresence initial={false}>
+        {revealedCards.map((card, index) => (
+          <motion.span
+            key={`revealed-${index}`}
+            initial={{ rotateY: 90 }}
+            animate={{ rotateY: 0 }}
+            transition={{ duration: 0.3, ease: 'easeOut' }}
+            className="relative w-6.5"
           >
-            <CircleHelp aria-hidden className="size-4 text-primary-foreground" />
-          </li>
+            <CardFace isCompact card={card} className={getRaiseClass(card)} />
+            {card.isRaise && <RaiseMark />}
+          </motion.span>
         ))}
-      </ul>
-    </section>
+      </AnimatePresence>
+      {hiddenCards.map((_, index) => (
+        <span key={`hidden-${revealedCards.length + index}`} className="w-6.5">
+          <CardBack className="rounded-sm" />
+        </span>
+      ))}
+    </span>
+  )
+}
+
+const getRaiseClass = ({ isRaise }: { isRaise: boolean }) =>
+  isRaise ? 'ring-2 ring-gold' : 'brightness-60'
+
+function RaiseMark() {
+  return (
+    <span
+      aria-hidden
+      className="absolute -top-1 -right-1 rounded-full bg-gold p-px text-gold-foreground"
+    >
+      <ArrowUp className="size-3" strokeWidth={3} />
+    </span>
+  )
+}
+
+function CardBack({ className }: { className?: string }) {
+  return (
+    <span
+      className={cn(
+        'flex aspect-5/7 w-full items-center justify-center rounded-lg border border-card-edge bg-primary',
+        className,
+      )}
+    >
+      <CircleHelp aria-hidden className="size-4 text-primary-foreground" />
+    </span>
   )
 }
 

@@ -12,7 +12,7 @@ Rules for all MindsPoker screens and components. The visual direction describes 
 
 - Make tap or click the primary input. Anything revealed on hover must also be available on touch and keyboard.
 - Treat dragging as optional. Provide tap and keyboard alternatives with the same result.
-- Give buttons and cards a tappable area of at least 44×44 CSS pixels. For overlapping cards, measure only the exposed area.
+- Give buttons and cards a tappable area of at least 44×44 CSS pixels. The hand is the one exception: it always stays on one line, so on narrow screens its cards overlap. At least 24px of each card must stay exposed at 320px wide, with its rank and suit.
 - Explain why an action is unavailable, using visible text near the control.
 - Keep keyboard focus visible and give icon-only buttons an accessible name.
 
@@ -21,7 +21,9 @@ Rules for all MindsPoker screens and components. The visual direction describes 
 - Support widths from 320px without horizontal page scrolling.
 - Hide all scrollbars. Scrolling must still work by touch, wheel, and keyboard.
 - Keep Score, Target, Hands, and Discards visible throughout gameplay, except behind an open dialog.
-- Selecting cards must not move the hand.
+- The gameplay page is a fixed stage (`GameStage`). The size and place of each zone depend only on the viewport, never on the content or the state of the game. Zones stay mounted and reserve their space when empty, and long content scrolls inside its zone. The sizes are in `.game-stage` in `src/index.css`.
+- Show results, rewards, and the shop as overlays above the stage (`StageOverlay`), one for each `StagePhase`. They ignore taps for 400ms after they open, so a rapid tap cannot confirm anything.
+- The stage has three layouts: narrow, wide, and phone landscape. On narrow screens the table is wider than the screen, and only its decoration may be cut off.
 - On mobile, place the hand and primary actions in the lower half of the screen.
 
 ## Animation
@@ -61,8 +63,8 @@ The creative direction is in `docs/THEME_CONCEPT.md`: a royal casino with arcane
 - **Stories:** `StoryJournal` shows a timeline. From 768px, the open entry is in a panel beside it. Below that, it opens under its title, and the current quest is always open. Do not nest anything else that opens and closes inside it
 - **Royal buttons:** `RoyalButton`, with a carved gold frame, for the few main actions of a page with a scene. Use one `primary` at most, and `Button` everywhere else
 - **Card face:** Ivory with a gold edge
-- **Special cards:** A magenta badge with an icon for each type. Cards at least 72px wide also show the name, and the accessible name always includes it. A Wild card shows all four suits instead of one
+- **Special cards:** A magenta badge with an icon for each type, at the bottom left, where overlapping cards do not cover it. Cards at least 72px wide also show the name, and the accessible name always includes it. A Wild card shows all four suits instead of one
 - **Evolved cards:** A dark square badge with a violet icon, with the same name rules as special cards
-- **Table:** Magenta felt with a dark rim, gold lines, and flat SVG chips. Card slots show the selected or played hand
+- **Table:** Magenta felt with a dark rim, gold lines, and flat SVG chips, always in the same proportions. Card slots show the selected or played hand. `TableEffects` adds PixiJS light on the felt, behind the cards and text, with a burst for each scoring step
 - **Type:** Cinzel for English headings and card ranks, Chakra Petch for Thai headings (600) and game titles / scores / multipliers (700), and IBM Plex Sans Thai for buttons (500–600) and body, descriptions, tooltips, and story text (400)
 - **Avoid:** Casino-style green felt and heavy 3D effects

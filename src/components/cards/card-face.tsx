@@ -46,8 +46,15 @@ export const evolutionIcons: Record<EvolutionId, LucideIcon> = {
 
 const isRedSuit = (suit: Suit) => suit === 'hearts' || suit === 'diamonds'
 
+interface CardFaceProps {
+  card: Omit<Card, 'id'>
+  /** Only a large rank and suit, for cards that are too small for the full face. */
+  isCompact?: boolean
+  className?: string
+}
+
 /** The look of a card. The parent sets its width and accessible name. */
-export function CardFace({ card, className }: { card: Omit<Card, 'id'>; className?: string }) {
+export function CardFace({ card, isCompact = false, className }: CardFaceProps) {
   const t = useMessages()
   const SuitIcon = suitIcons[card.suit]
   const EnhancementIcon = card.enhancementId && enhancementIcons[card.enhancementId]
@@ -56,6 +63,24 @@ export function CardFace({ card, className }: { card: Omit<Card, 'id'>; classNam
   const BadgeIcon = EnhancementIcon || EvolutionIcon
   const isWild = isAnySuit(card)
   const isRed = !isWild && isRedSuit(card.suit)
+
+  if (isCompact) {
+    return (
+      <span
+        aria-hidden
+        className={cn(
+          '@container flex aspect-5/7 w-full items-center justify-center rounded-sm border border-card-edge bg-card-face text-card-ink',
+          isRed && 'text-suit-red',
+          className,
+        )}
+      >
+        <span className="flex flex-col items-center font-heading text-[length:52cqw] leading-none font-bold">
+          {card.rank}
+          <SuitIcon className="mt-[8%] size-[44cqw] fill-current" />
+        </span>
+      </span>
+    )
+  }
 
   return (
     <span
@@ -78,7 +103,7 @@ export function CardFace({ card, className }: { card: Omit<Card, 'id'>; classNam
             return (
               <Icon
                 key={suit}
-                className={cn('size-[24cqw] fill-current', isRedSuit(suit) && 'text-suit-red')}
+                className={cn('size-[20cqw] fill-current', isRedSuit(suit) && 'text-suit-red')}
               />
             )
           })}
@@ -88,16 +113,17 @@ export function CardFace({ card, className }: { card: Omit<Card, 'id'>; classNam
       )}
       {BadgeIcon && (
         <>
+          {/* On the left, because the next card can cover the right side in a hand. */}
           <span
             className={cn(
-              'absolute top-[6%] right-[8%] flex size-[36cqw] items-center justify-center',
+              'absolute bottom-[8%] left-[7%] flex size-[30cqw] items-center justify-center',
               // The shape is different too, so color is not the only sign.
               EvolutionIcon
                 ? 'rounded-[20%] bg-card-ink text-arcane'
                 : 'rounded-full bg-primary text-primary-foreground',
             )}
           >
-            <BadgeIcon className="size-[24cqw]" />
+            <BadgeIcon className="size-[21cqw]" />
           </span>
           {/* Hidden on small cards, where the text would be too small to read. */}
           <span className="absolute inset-x-0 top-[42%] hidden text-center text-xs leading-none font-semibold text-card-ink @min-[4.5rem]:block">
