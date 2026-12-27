@@ -66,7 +66,7 @@ export const en = {
     deleteProfile: (name: string) => `Delete ${name}`,
     deleteTitle: (name: string) => `Delete ${name}?`,
     deleteWarning:
-      'The run, records, and completed challenges of this profile will be lost. This cannot be undone.',
+      'This deletes the run in progress, records, challenges, quests, coins, and relics of this profile. You cannot undo this.',
     confirmDelete: 'Delete',
     cancel: 'Cancel',
     newProfile: 'New profile',

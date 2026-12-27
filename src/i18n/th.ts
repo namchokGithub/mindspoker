@@ -49,7 +49,7 @@ export const th: Messages = {
     delete: 'ลบ',
     deleteProfile: (name) => `ลบ ${name}`,
     deleteTitle: (name) => `ลบ ${name}?`,
-    deleteWarning: 'เกมที่เล่นค้าง สถิติ และชาเลนจ์ที่ผ่านของโปรไฟล์นี้จะหายไป และกู้คืนไม่ได้',
+    deleteWarning: 'เกมที่เล่นค้าง สถิติ ชาเลนจ์ ภารกิจ เหรียญ และเรลิกของโปรไฟล์นี้จะหายไปทั้งหมด และกู้คืนไม่ได้',
     confirmDelete: 'ลบ',
     cancel: 'ยกเลิก',
     newProfile: 'โปรไฟล์ใหม่',
