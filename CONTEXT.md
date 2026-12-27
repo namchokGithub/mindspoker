@@ -159,12 +159,11 @@ Multi-tab safety: opening the app in a second tab marks the older tab as replace
 
 - **Recently Fixed (Unreleased in `CHANGELOG.md`):** Reloading a run with relics preserves progress; multi-tab overwrite protection with takeover button.
 - **Next Up:**
-  1. Real mobile testing (iPhone / Safari: audio, rapid taps, viewport edges).
-  2. Playwright E2E tests in `e2e/`.
-  3. Foil and Holographic card effects (CSS/SVG while keeping rank/suit readable).
-  4. Card flip and fan hand layout (Motion + reduced motion).
-  5. Background music via Howler (separate toggle from SFX).
-- **Unique Mechanic Backlog:** Playtesting `vigil` and `tribute`; Opponents (currently Target Score only); additional Relics requiring engine additions (`Broken Compass`, `Echo Crystal`, class-specific relics); story illustrations, class quests, story relics; Races.
+  1. Playwright E2E tests in `e2e/`.
+  2. Foil and Holographic card effects (CSS/SVG while keeping rank/suit readable).
+  3. Card flip and fan hand layout (Motion + reduced motion).
+  4. Background music via Howler (separate toggle from SFX).
+- **Unique Mechanic Backlog:** Opponents (currently Target Score only); additional Relics requiring engine additions (`Broken Compass`, `Echo Crystal`, class-specific relics); story illustrations, class quests, story relics; Races.
 - **Later / Optional:** PixiJS, `dnd-kit`, PWA, Tauri, Cloud Save.
 
 ## 11. Documentation Index

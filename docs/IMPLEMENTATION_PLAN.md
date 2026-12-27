@@ -6,7 +6,6 @@
 
 แนวคิดอยู่ใน `docs/unique-mechanic.md` แกนของเกมคือ Sacrifice + Card Evolution และเน้นความลุ้น งานที่ 1 (Sacrifice + Evolution), 2 (Poker Contracts), 3 (Evolution เพิ่มเส้นทาง), 4 (Profile), 5 (Class), 6 (Quest + Profile Currency), Relics 3 Slots, ระดับ Hard และ Main Quest กับ Story เสร็จแล้ว ดู `CHANGELOG.md` ส่วนที่ยังไม่มี:
 
-- Sacrifice ลองเล่นจริงแล้ว ลุ้นดี ส่วน Vigil และ Tribute ยังไม่ได้ลองเล่นจริง
 - ยังไม่ทำ Opponent โดยใช้ Target Score เป็นคู่ต่อสู้เดียว จึงยังไม่มี Quest ที่ต้องเอาชนะ Opponent
 - Relics ในแนวคิดที่ยังไม่มีคือ Broken Compass (ข้าม Rank ใน Straight), Echo Crystal (โบนัสเมื่อเล่นมือเดิมติดกัน) และแบบเฉพาะ Class สองชิ้นแรกต้องเพิ่มความสามารถใน Engine
 - เนื้อเรื่องยังไม่มีภาพประกอบ, Class Quest และ Relic จากเนื้อเรื่อง
@@ -18,7 +17,6 @@
 
 | งาน                       | รายละเอียด                                                 | ต้องตัดสินใจก่อน            |
 | ------------------------- | --------------------------------------------------------- | ----------------------- |
-| ลองบนมือถือจริง              | iPhone และ Safari: เสียง, การแตะรัว ๆ และขอบจอ               | -                       |
 | เทสต์ E2E                   | ตั้งค่า Playwright แล้ว แต่ยังไม่มีเทสต์ใน `e2e/`                   | -                       |
 | Foil และ Holographic       | เอฟเฟกต์บนไพ่ด้วย CSS และ SVG โดย Rank กับ Suit ยังอ่านง่าย     | ใช้กับไพ่แบบไหน            |
 | พลิกไพ่ และเรียงไพ่แบบพัด     | ใช้ Motion และรองรับ Reduced Motion                         | -                       |
