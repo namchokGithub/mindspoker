@@ -539,6 +539,7 @@ export const en = {
     needCoins: (count: number) => `Need ${count} more ${count === 1 ? 'coin' : 'coins'}`,
     owned: 'Owned',
     inUse: 'In use',
+    fromNextRun: 'From next run',
     use: 'Use',
     remove: 'Stop using',
     slotsFull: 'All slots are full',

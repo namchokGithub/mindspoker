@@ -6,6 +6,7 @@ import { PageLayout } from '@/app/page-layout'
 import { Button } from '@/components/ui/button'
 import { chapters, isClassUnlocked } from '@/content/quests'
 import {
+  getRelics,
   isStoryRelic,
   RELIC_SLOTS,
   relicIds,
@@ -14,7 +15,9 @@ import {
   type RelicId,
 } from '@/content/relics'
 import { useMessages } from '@/i18n/use-messages'
+import { canContinueRun } from '@/lib/can-continue-run'
 import { cn } from '@/lib/utils'
+import { useGameStore } from '@/stores/game-store'
 import {
   getActiveProfile,
   getBalance,
@@ -31,6 +34,7 @@ export function RelicsPage() {
   const t = useMessages()
   const records = useRecordsStore()
   const profile = useProfilesStore(getActiveProfile)
+  const game = useGameStore((state) => state.game)
   const { buyRelic, toggleRelic } = useProfilesStore()
   const changedAt = useRef(-Infinity)
   if (!profile) return null
@@ -39,6 +43,8 @@ export function RelicsPage() {
   const ownedRelicIds = getOwnedRelicIds(profile, records)
   const usedIds = getUsedRelicIds(profile)
   const balance = getBalance(profile, records)
+  // Null without a run in progress. A run keeps the relics it started with.
+  const runRelicIds = canContinueRun(game) ? getRelics(game.config) : null
   const isFull = usedIds.length >= RELIC_SLOTS
 
   // The same button buys and then removes, so a double tap must only buy.
@@ -85,7 +91,9 @@ export function RelicsPage() {
             <p className="flex shrink-0 items-center gap-1 text-sm font-medium text-gold tabular-nums">
               {isUsed && <CircleCheck aria-hidden className="size-4" />}
               {isUsed
-                ? t.relics.inUse
+                ? runRelicIds && !runRelicIds.includes(id)
+                  ? t.relics.fromNextRun
+                  : t.relics.inUse
                 : isOwned
                   ? t.relics.owned
                   : !isMissingStory && t.quests.coins(price)}

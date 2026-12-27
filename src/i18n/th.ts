@@ -463,6 +463,7 @@ export const th: Messages = {
     needCoins: (count) => `ขาดอีก ${count} เหรียญ`,
     owned: 'มีแล้ว',
     inUse: 'ใช้อยู่',
+    fromNextRun: 'มีผลเกมหน้า',
     use: 'ใช้',
     remove: 'เลิกใช้',
     slotsFull: 'ช่องเต็มแล้ว',
