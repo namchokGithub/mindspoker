@@ -29,6 +29,11 @@ export function PokerTable({ burst, children }: PokerTableProps) {
           <TableEffects burst={burst} />
         </div>
       </div>
+      {/* In the near corners of the half table, which the score leaves empty. */}
+      <div className="racetrack:hidden">
+        <ChipPile className="top-auto bottom-[2cqh] left-[3cqw] w-[min(22cqw,21cqh)] translate-y-0" />
+        <ChipPile className="top-auto right-[3cqw] bottom-[2cqh] w-[min(22cqw,21cqh)] translate-y-0 -scale-x-100" />
+      </div>
       {/* Lower on the half table, because only its far end is round. */}
       <div className="relative w-full pt-[7cqh] racetrack:pt-0">{children}</div>
     </div>
