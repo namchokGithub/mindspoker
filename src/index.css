@@ -13,9 +13,8 @@
 /* The two layouts of the game stage besides the narrow one. */
 @custom-variant wide (@media (min-width: 64rem) and (min-height: 560px));
 @custom-variant phone-landscape (@media (orientation: landscape) and (max-height: 559px));
-
-/* The table zone has room for the long shape of the table. */
-@custom-variant long-table (@container (min-aspect-ratio: 7/4));
+/* Both of them, which have room for a whole table. */
+@custom-variant racetrack (@media ((min-width: 64rem) and (min-height: 560px)) or ((orientation: landscape) and (max-height: 559px)));
 
 @theme inline {
   /* Cinzel has no Thai letters, so the browser takes Thai headings from Chakra Petch. */
@@ -222,13 +221,46 @@
         clamp(6rem, 15vw, 8.125rem);
     }
   }
+  /*
+   * The parts of the table are inside each other. The half table is wider than the screen, so its
+   * sides are out of view.
+   */
+  .table-top {
+    --unit: min(1cqh, 0.7cqw);
+
+    container-type: size;
+    width: 124cqw;
+    height: 100cqh;
+  }
+  .table-oval {
+    position: absolute;
+    inset: calc(var(--unit) * var(--inset)) calc(var(--unit) * var(--inset)) 0;
+    border-radius: 50% 50% 0 0 / calc(50cqh - var(--unit) * var(--inset))
+      calc(50cqh - var(--unit) * var(--inset)) 0 0;
+  }
+  @variant racetrack {
+    .table-top {
+      --corner: 50cqh;
+
+      width: min(100cqw - 0.5rem, 210cqh);
+      height: min(100cqh, 47cqw);
+    }
+    .table-oval {
+      inset: calc(var(--unit) * var(--inset));
+      border-radius: calc(var(--corner) - var(--unit) * var(--inset));
+    }
+  }
+  .table-oval:first-child {
+    /* Light from above on the padded rim. */
+    box-shadow:
+      inset 0 calc(var(--unit) * 2) calc(var(--unit) * 1.5) calc(var(--unit) * -0.5)
+        color-mix(in oklch, var(--foreground) 32%, transparent),
+      inset 0 calc(var(--unit) * -1.5) calc(var(--unit) * 1.5) calc(var(--unit) * -0.5)
+        color-mix(in oklch, var(--foreground) 14%, transparent);
+  }
   /* The rows on the felt. Their container is the table zone, so they also depend on the viewport. */
   .table-rows {
-    --table-card: clamp(2.5rem, min(15cqw, 19cqh), 6rem);
-
-    @variant long-table {
-      --table-card: clamp(2.5rem, min(15cqw, 24cqh), 6rem);
-    }
+    --table-card: clamp(2.5rem, min(15cqw, 24cqh), 6rem);
 
     display: grid;
     width: 100%;

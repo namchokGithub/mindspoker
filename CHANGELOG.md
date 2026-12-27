@@ -23,7 +23,7 @@ Unfinished runs from 0.4.0-beta cannot be continued. Profiles, coins, relics, an
 - The Relics page shows the three slots at the top, apart from the collection. The collection can be filtered by status and class, and starts with the class of the player. Every relic has an icon.
 - The gameplay page is a fixed stage. The table, hand, and buttons keep their places in every state, and the hand always stays on one line. Phones held sideways have their own layout.
 - Winning a round, choosing a reward, the shop, and the end of a run appear above the table instead of below it. The contracts are inside the shop.
-- The table has straight sides and round ends, with a padded rim and an inner track.
+- The table has straight sides and round ends, with a padded rim and an inner track. Upright phones show half of it, as seen from the seat of the player.
 - Moving light on the table, with sparks for each scoring step.
 - The badges of special and evolved cards are at the bottom left of the card.
 - The Settings page has the palace behind it, and explains each setting.

@@ -23,7 +23,7 @@ Rules for all MindsPoker screens and components. The visual direction describes 
 - Keep Score, Target, Hands, and Discards visible throughout gameplay, except behind an open dialog.
 - The gameplay page is a fixed stage (`GameStage`). The size and place of each zone depend only on the viewport, never on the content or the state of the game. Zones stay mounted and reserve their space when empty, and long content scrolls inside its zone. The sizes are in `.game-stage` in `src/index.css`.
 - Show results, rewards, and the shop as overlays above the stage (`StageOverlay`), one for each `StagePhase`. They ignore taps for 400ms after they open, so a rapid tap cannot confirm anything.
-- The stage has three layouts: narrow, wide, and phone landscape. The table has a long and a short shape, chosen by the space for it. Its round ends stay in view, and only their rim may be cut off.
+- The stage has three layouts: narrow, wide, and phone landscape. The narrow layout shows half of a table, whose sides are out of view.
 - On mobile, place the hand and primary actions in the lower half of the screen.
 
 ## Animation
@@ -65,6 +65,6 @@ The creative direction is in `docs/THEME_CONCEPT.md`: a royal casino with arcane
 - **Card face:** Ivory with a gold edge
 - **Special cards:** A magenta badge with an icon for each type, at the bottom left, where overlapping cards do not cover it. Cards at least 72px wide also show the name, and the accessible name always includes it. A Wild card shows all four suits instead of one
 - **Evolved cards:** A dark square badge with a violet icon, with the same name rules as special cards
-- **Table:** A racetrack shape with straight sides and round ends. Magenta felt with a thick dark rim, a darker inner track, gold lines between the seats, and flat SVG chips. Card slots show the selected or played hand. `TableEffects` adds PixiJS light on the felt, behind the cards and text, with a burst for each scoring step
+- **Table:** Magenta felt with a dark rim, gold lines, and flat SVG chips. It is a racetrack with straight sides, round ends, and an inner track. The narrow layout shows a half table from the seat of the player, with a round far end, a straight near edge, and plain felt. Card slots show the selected or played hand. `TableEffects` adds PixiJS light on the felt, behind the cards and text, with a burst for each scoring step
 - **Type:** Cinzel for English headings and card ranks, Chakra Petch for Thai headings (600) and game titles / scores / multipliers (700), and IBM Plex Sans Thai for buttons (500–600) and body, descriptions, tooltips, and story text (400)
 - **Avoid:** Casino-style green felt and heavy 3D effects
