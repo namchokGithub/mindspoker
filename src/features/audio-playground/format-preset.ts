@@ -8,7 +8,8 @@ const MAX_WIDTH = 100
 export const roundValue = (value: number) => Number(value.toFixed(4))
 
 function formatLayer(layer: SoundLayer): string {
-  const settings = Object.entries({ at: 0, ...layer })
+  // The defaults come first, so equal layers have the same order and can be compared as text.
+  const settings = Object.entries({ at: 0, ...LAYER_DEFAULTS, ...layer })
     .filter(([key, value]) => {
       if (key === 'frequency') return true
       return value !== (key === 'at' ? 0 : LAYER_DEFAULTS[key as keyof LayerSettings])

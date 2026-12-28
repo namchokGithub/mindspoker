@@ -88,7 +88,15 @@ const originalTracks = musicPlayer.tracks.map(({ id, tempo, parts }): MusicTrack
 export const trackIds = originalTracks.map(({ id }) => id)
 const getOriginalTrack = (id: MusicTrackId) => originalTracks.find((track) => track.id === id)!
 
-/** Drops each part of the saved data that is damaged or no longer exists. */
+const isSoundId = (id: string): id is SoundId => id in soundPresets
+
+const isEdited = (id: SoundId, preset: SoundPreset) =>
+  formatPreset(id, preset) !== formatPreset(id, soundPresets[id])
+
+/**
+ * Drops each part of the saved data that is damaged or no longer exists, and each sound that
+ * `sound-presets.ts` has in the same form by now.
+ */
 function restore(): PlaygroundState {
   let save
   try {
@@ -101,7 +109,7 @@ function restore(): PlaygroundState {
   const sounds: PlaygroundState['sounds'] = {}
   for (const [id, value] of Object.entries(save.sounds)) {
     const preset = presetSchema.safeParse(value).data
-    if (preset && id in soundPresets) sounds[id as SoundId] = preset
+    if (preset && isSoundId(id) && isEdited(id, preset)) sounds[id] = preset
   }
   const tracks: PlaygroundState['tracks'] = {}
   for (const original of originalTracks) {
@@ -138,7 +146,7 @@ export const usePreset = (id: SoundId): SoundPreset =>
 /** A sound that is the same as the original one again is not an edit. */
 export function editSound(id: SoundId, preset: SoundPreset) {
   const sounds = { ...usePlaygroundStore.getState().sounds, [id]: preset }
-  if (formatPreset(id, preset) === formatPreset(id, soundPresets[id])) delete sounds[id]
+  if (!isEdited(id, preset)) delete sounds[id]
   usePlaygroundStore.setState({ sounds })
 }
 
