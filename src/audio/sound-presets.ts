@@ -101,6 +101,22 @@ const paper = (
   filter: -Math.round(Math.max(from, to) * 1.6),
 })
 
+/**
+ * The edge of a card that hits something: a sharp tick that starts at once, unlike the soft swell of
+ * `paper`. A higher frequency sounds like a thinner, crisper card.
+ */
+const snap = (at: number, length: number, volume: number, frequency: number): SoundLayer => ({
+  at,
+  frequency,
+  volume,
+  noise: 3,
+  attack: 0.001,
+  decay: times(length, 0.25),
+  sustainVolume: 0.25,
+  release: times(length, 0.75),
+  filter: -Math.round(frequency * 1.8),
+})
+
 /** Something heavy that lands: a knock a fifth higher, and then its low note. */
 const thud = (note: Note, at: number, length: number, volume: number): SoundLayer => ({
   at,
@@ -118,11 +134,21 @@ const thud = (note: Note, at: number, length: number, volume: number): SoundLaye
 export const soundPresets = {
   'ui-tap': {
     group: 'ui',
-    volume: 0.21,
-    pitchVariation: 0.02,
-    voices: 3,
-    space: 0.02,
-    layers: [bell('F#5', 0, 0.08, 0.6), paper(0, 0.03, 0.2, 1800)],
+    volume: 0.31,
+    pitchVariation: 0.03,
+    voices: 5,
+    space: 0.07,
+    layers: [
+      {
+        frequency: 785.61,
+        volume: 0.3,
+        shape: 5,
+        decay: 0.024,
+        sustainVolume: 0.04,
+        release: 0.03,
+        filter: -2000,
+      },
+    ],
   },
   'ui-toggle': {
     group: 'ui',
@@ -177,37 +203,44 @@ export const soundPresets = {
   },
   'card-select': {
     group: 'cards',
-    volume: 0.16,
+    volume: 0.2,
     pitchVariation: 0.03,
     voices: 5,
     space: 0.03,
-    layers: [paper(0, 0.05, 0.3, 1400), bell('B4', 0, 0.06, 0.4), bell('F#5', 0.035, 0.1, 0.5)],
+    layers: [snap(0, 0.03, 0.4, 3000), bell('B4', 0, 0.06, 0.4), bell('F#5', 0.035, 0.1, 0.5)],
   },
   'card-deselect': {
     group: 'cards',
-    volume: 0.15,
+    volume: 0.18,
     pitchVariation: 0.03,
     voices: 5,
     space: 0.03,
-    layers: [paper(0, 0.05, 0.3, 1200), bell('F#5', 0, 0.06, 0.4), bell('B4', 0.035, 0.1, 0.5)],
+    layers: [snap(0, 0.03, 0.4, 2500), bell('F#5', 0, 0.06, 0.4), bell('B4', 0.035, 0.1, 0.5)],
   },
   'card-deal': {
     group: 'cards',
-    volume: 0.21,
+    volume: 0.19,
     pitchVariation: 0.07,
     voices: 8,
     space: 0.02,
-    layers: [paper(0, 0.055, 0.35, 1500, 900), thud('A3', 0.012, 0.045, 0.16)],
+    layers: [
+      // Slides off the deck, and then lands on the felt.
+      snap(0, 0.02, 0.3, 3600),
+      snap(0.022, 0.045, 0.6, 2400),
+      thud('A3', 0.022, 0.045, 0.2),
+    ],
   },
   'card-flip': {
     group: 'cards',
-    volume: 0.25,
+    volume: 0.19,
     pitchVariation: 0.06,
     voices: 8,
     space: 0.02,
     layers: [
-      paper(0, 0.06, 0.15, 800, 1700),
-      paper(0.055, 0.052, 0.3, 1950, 1250),
+      // The card bends, springs back, and lands.
+      snap(0, 0.014, 0.25, 2600),
+      snap(0.03, 0.018, 0.45, 3500),
+      snap(0.055, 0.05, 0.6, 2200),
       thud('D4', 0.055, 0.06, 0.1),
     ],
   },
@@ -218,8 +251,9 @@ export const soundPresets = {
     voices: 2,
     space: 0.12,
     layers: [
-      paper(0, 0.14, 0.25, 700, 1500),
-      paper(0.1, 0.09, 0.35, 1100, 600),
+      paper(0, 0.12, 0.1, 1400, 2400),
+      snap(0.1, 0.05, 0.6, 3000),
+      snap(0.118, 0.04, 0.35, 2300),
       thud('D3', 0.1, 0.2, 0.7),
       bell('D4', 0.1, 0.25, 0.4),
       bell('A4', 0.12, 0.3, 0.35),
@@ -228,33 +262,38 @@ export const soundPresets = {
   },
   'card-discard': {
     group: 'cards',
-    volume: 0.28,
+    volume: 0.37,
     pitchVariation: 0.04,
     voices: 3,
     space: 0.05,
     layers: [
-      paper(0, 0.28, 0.25, 1500, 450),
+      // Several cards that slide over each other, one edge after the other.
+      snap(0, 0.03, 0.4, 3000),
+      snap(0.045, 0.03, 0.3, 2600),
+      snap(0.095, 0.035, 0.22, 2200),
+      paper(0.02, 0.24, 0.1, 2000, 1100),
       bell('A4', 0.02, 0.14, 0.12),
       bell('E4', 0.1, 0.18, 0.12),
     ],
   },
   'deck-shuffle': {
     group: 'cards',
-    volume: 0.28,
+    volume: 0.25,
     pitchVariation: 0.03,
     voices: 1,
     space: 0.05,
     layers: [
       // The cards fall faster and faster, and then the deck is pushed together.
       ...Array.from({ length: 16 }, (_, index) =>
-        paper(
+        snap(
           times(0.52, 1 - (1 - index / 16) ** 1.5),
-          0.04,
-          index % 2 ? 0.15 : 0.2,
-          1100 + (index % 3) * 180 + index * 20,
+          0.022,
+          index % 2 ? 0.3 : 0.4,
+          2000 + (index % 3) * 300 + index * 30,
         ),
       ),
-      paper(0.56, 0.16, 0.24, 1300, 600),
+      paper(0.54, 0.09, 0.1, 1600, 2400),
+      snap(0.62, 0.05, 0.6, 2300),
       thud('A3', 0.62, 0.1, 0.2),
     ],
   },
