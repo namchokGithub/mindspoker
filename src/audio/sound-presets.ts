@@ -566,7 +566,7 @@ export const soundPresets = {
   },
   'tier-highCard': {
     group: 'tiers',
-    volume: 0.43,
+    volume: 0.365,
     pitchVariation: 0.01,
     voices: 2,
     space: 0.35,
@@ -574,7 +574,7 @@ export const soundPresets = {
   },
   'tier-pair': {
     group: 'tiers',
-    volume: 0.4,
+    volume: 0.34,
     pitchVariation: 0.01,
     voices: 1,
     space: 0.35,
@@ -582,7 +582,7 @@ export const soundPresets = {
   },
   'tier-twoPair': {
     group: 'tiers',
-    volume: 0.42,
+    volume: 0.357,
     pitchVariation: 0.01,
     voices: 1,
     space: 0.36,
@@ -596,7 +596,7 @@ export const soundPresets = {
   },
   'tier-threeOfAKind': {
     group: 'tiers',
-    volume: 0.34,
+    volume: 0.289,
     pitchVariation: 0,
     voices: 1,
     space: 0.37,
@@ -615,7 +615,7 @@ export const soundPresets = {
   },
   'tier-straight': {
     group: 'tiers',
-    volume: 0.34,
+    volume: 0.289,
     pitchVariation: 0,
     voices: 1,
     space: 0.38,
@@ -633,7 +633,7 @@ export const soundPresets = {
   },
   'tier-flush': {
     group: 'tiers',
-    volume: 0.3,
+    volume: 0.255,
     pitchVariation: 0,
     voices: 1,
     space: 0.4,
@@ -654,7 +654,7 @@ export const soundPresets = {
   },
   'tier-fullHouse': {
     group: 'tiers',
-    volume: 0.36,
+    volume: 0.306,
     pitchVariation: 0,
     voices: 1,
     space: 0.42,
@@ -677,7 +677,7 @@ export const soundPresets = {
   },
   'tier-fourOfAKind': {
     group: 'tiers',
-    volume: 0.34,
+    volume: 0.289,
     pitchVariation: 0,
     voices: 1,
     space: 0.44,
@@ -700,7 +700,7 @@ export const soundPresets = {
   },
   'tier-straightFlush': {
     group: 'tiers',
-    volume: 0.41,
+    volume: 0.348,
     pitchVariation: 0,
     voices: 1,
     space: 0.47,
@@ -726,10 +726,10 @@ export const soundPresets = {
   },
   'tier-royalStraightFlush': {
     group: 'tiers',
-    volume: 0.52,
+    volume: 0.48,
     pitchVariation: 0,
     voices: 1,
-    space: 0.5,
+    space: 0.42,
     layers: [
       // A deep bell opens the arpeggio, and a second one crowns it.
       bell('D3', 0, 0.7, 0.45),
@@ -739,12 +739,24 @@ export const soundPresets = {
       ),
       thud('D3', 0.62, 0.5, 0.45),
       bell('D3', 0.62, 0.85, 0.3),
-      ...chime('D6', 0.62, 2.1, 0.46),
-      choir('D4', 0.55, 1.75, 0.4),
-      choir('A4', 0.55, 1.55, 0.36),
-      choir('F#5', 0.6, 1.35, 0.28),
+      ...chime('D6', 0.62, 2.1, 0.24),
+      // Rounder than the other choirs, and each voice trembles at its own speed. Together they would
+      // pulse, which is harsh in such a long chord.
+      ...(
+        [
+          ['D4', 1.75, 0.34],
+          ['A4', 1.55, 0.26],
+          ['F#5', 1.35, 0.13],
+        ] as const
+      ).map(([note, length, volume], index) => ({
+        ...choir(note, 0.55, length, volume),
+        shapeCurve: 0.9,
+        tremolo: 0.07,
+        repeatTime: round(0.23 + index * 0.047),
+        filter: -1200,
+      })),
       ...(['F#6', 'A6', 'D7', 'A6'] as const).map((note, index) =>
-        glint(note, 0.8 + index * 0.17, 0.42, 0.2 - index * 0.03),
+        glint(note, 0.8 + index * 0.17, 0.42, 0.1 - index * 0.015),
       ),
     ],
   },
