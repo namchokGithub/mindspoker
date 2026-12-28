@@ -26,3 +26,12 @@ export function prepareCardPictures() {
     loaded.push(image)
   }
 }
+
+/** A picture for an animation, which needs it at once. */
+export function createCardPicture(picture: CardPicture): HTMLImageElement {
+  const image = new Image()
+  image.decoding = 'sync'
+  image.alt = ''
+  image.src = getCardPictureUrl(picture)
+  return image
+}

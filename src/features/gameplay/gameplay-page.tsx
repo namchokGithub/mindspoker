@@ -204,7 +204,7 @@ function Game({ game }: { game: GameState }) {
   const hintRef = useRef<HTMLParagraphElement>(null)
   const handRef = useRef<HTMLDivElement>(null)
   const tableCardsRef = useRef<HTMLUListElement>(null)
-  const deckRef = useRef<HTMLButtonElement>(null)
+  const deckRef = useRef<HTMLDivElement>(null)
   const cardEffectsRef = useRef<CardEffects>(null)
   const sealLayerRef = useRef<HTMLDivElement>(null)
   const stageRef = useRef<HTMLElement>(null)
@@ -299,7 +299,7 @@ function Game({ game }: { game: GameState }) {
       <GameStage
         stageRef={stageRef}
         header={
-          <RunHeader game={shownGame} isScoring={isAnimating} deckRef={deckRef}>
+          <RunHeader game={shownGame} isScoring={isAnimating}>
             {!isPhoneLandscape && (
               <p className="flex flex-col leading-tight wide:flex-row wide:items-baseline wide:gap-3">
                 <span className="truncate text-sm font-semibold text-gold wide:text-base">
@@ -337,6 +337,8 @@ function Game({ game }: { game: GameState }) {
             evolution={evolution.phase}
             cardsRef={tableCardsRef}
             handRef={handRef}
+            deckRef={deckRef}
+            drawPileCount={shownGame.drawPile.length}
             discardMoney={selectedIds.length === 0 ? discardMoney : 0}
             step={step}
             canSkip={isAnimating}

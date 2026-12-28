@@ -4,7 +4,7 @@ import { useImperativeHandle, type Ref } from 'react'
 import { useEffects } from '@/components/scene/use-effects'
 import type { Card, PokerHandType } from '@/engine'
 
-/** In seconds. The light of an evolution covers the card at this time, so its look can change. */
+/** In seconds. The light of an evolution is strongest at this time, when the card shows its back and changes. */
 export const EVOLUTION_PEAK = 0.4
 
 /** In seconds. The gold of a final score arrives at this time, so the total can change. */
@@ -19,7 +19,7 @@ export interface CardEffects {
   trail(from: DOMRect, to: DOMRect, delay: number): void
   /** Sparks rise from cards that fade away. */
   dissolve(places: DOMRect[]): void
-  /** Light grows, covers each card at `EVOLUTION_PEAK`, and breaks into sparks. */
+  /** Light grows around each card until `EVOLUTION_PEAK`, and breaks into sparks. */
   evolve(places: DOMRect[]): void
   /** Ghosts of a card that scores again move away from it. */
   echo(place: DOMRect, card: Card): void

@@ -42,6 +42,7 @@ export function CardFace({ card, isCompact = false, className }: CardFaceProps) 
   return (
     <span
       aria-hidden
+      data-card-face
       className={cn(
         'block aspect-5/7 w-full rounded-card shadow-md',
         !isWild && isRedSuit(card.suit) ? 'text-suit-red' : 'text-card-ink',

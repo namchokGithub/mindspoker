@@ -11,7 +11,7 @@ import { AnimatePresence, motion } from 'motion/react'
 
 import { CardFace } from '@/components/cards/card-face'
 import { getCardName } from '@/components/cards/card-name'
-import { getCardPictureUrl } from '@/components/cards/card-pictures'
+import { CardBack } from '@/components/cards/card-back'
 import { getOpponent, type OpponentId } from '@/content/opponents'
 import {
   getMaxTargetScore,
@@ -128,11 +128,6 @@ function RaiseMark() {
       <ArrowUp className="size-3" strokeWidth={3} />
     </span>
   )
-}
-
-/** The parent has the accessible name. */
-function CardBack() {
-  return <img src={getCardPictureUrl('back')} alt="" className="block aspect-5/7 w-full" />
 }
 
 /** The result of the round that was just won. */

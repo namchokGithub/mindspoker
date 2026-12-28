@@ -1,9 +1,12 @@
-import type { ReactNode } from 'react'
+import type { ReactNode, Ref } from 'react'
 
 import { TableEffects, type TableEffectsProps } from '@/components/scene/table-effects-layer'
+import { DeckPile } from '@/features/gameplay/deck-pile'
 import { cn } from '@/lib/utils'
 
 interface PokerTableProps extends TableEffectsProps {
+  deckRef: Ref<HTMLDivElement>
+  drawPileCount: number
   children: ReactNode
 }
 
@@ -12,7 +15,7 @@ interface PokerTableProps extends TableEffectsProps {
  * of the player: the far end is round, and the near edge is straight. The shapes are in `.table-top`
  * in `src/index.css`.
  */
-export function PokerTable({ children, ...effects }: PokerTableProps) {
+export function PokerTable({ deckRef, drawPileCount, children, ...effects }: PokerTableProps) {
   return (
     <div className="@container-size relative flex size-full items-center">
       {/* Only the table is cut off. The cards fly in from the hand. */}
@@ -24,11 +27,17 @@ export function PokerTable({ children, ...effects }: PokerTableProps) {
             <SeatLines />
             <div className="table-oval border border-card-edge/60 bg-background/30 [--inset:15]" />
             <ChipPile className="left-[calc(var(--unit)*9)]" />
-            <ChipPile className="right-[calc(var(--unit)*9)] -scale-x-100" />
+            {/* Below the cards that are left to draw. */}
+            <ChipPile className="top-[66%] right-[calc(var(--unit)*12)] -scale-x-100" />
           </div>
           <div className="table-oval overflow-hidden [--inset:6]">
             <TableEffects {...effects} />
           </div>
+          <DeckPile
+            ref={deckRef}
+            count={drawPileCount}
+            className="right-[12.5cqw] bottom-[25cqh] w-[min(9.5cqw,14cqh)] racetrack:top-[27%] racetrack:right-[calc(var(--unit)*13)] racetrack:bottom-auto racetrack:w-[7.5%]"
+          />
         </div>
         {/* In the near corners of the half table, which the score leaves empty. */}
         <div className="racetrack:hidden">

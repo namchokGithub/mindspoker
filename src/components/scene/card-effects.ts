@@ -43,8 +43,8 @@ const GHOST_COUNT = 16
 const DISSOLVE_DURATION = 0.7
 const EVOLUTION_DURATION = 1.1
 const ECHO_DURATION = 0.45
-/** The light covers the card this long before and after the peak, in case a frame comes late. */
-const COVER_MARGIN = 0.1
+/** The sparks of an evolution start within this time after the peak. */
+const SPARK_SPREAD = 0.1
 
 /** The painted card inside its texture. The empty border holds the glow. */
 const CARD_WIDTH = 160
@@ -64,20 +64,6 @@ function createCardContext(radius: number): CanvasRenderingContext2D {
   context.translate(CARD_BORDER, CARD_BORDER)
   context.beginPath()
   context.roundRect(0, 0, CARD_WIDTH, CARD_HEIGHT, radius)
-  return context
-}
-
-/** A solid card of light. */
-function paintLight(): CanvasRenderingContext2D {
-  const context = createCardContext(8)
-  const gradient = context.createRadialGradient(80, 112, 0, 80, 112, 138)
-  gradient.addColorStop(0, 'white')
-  gradient.addColorStop(0.45, 'white')
-  gradient.addColorStop(1, getToken('arcane'))
-  context.fillStyle = gradient
-  context.shadowColor = getToken('arcane')
-  context.shadowBlur = CARD_BORDER
-  context.fill()
   return context
 }
 
@@ -129,17 +115,15 @@ export async function createCardEffects(
   const { stage, addTexture, start } = await createEffectsScene(container)
   const dot = addTexture(paintDot())
   const star = addTexture(paintStar())
-  const light = addTexture(paintLight())
   const ghosts = new Map<string, Texture>()
   const [gold, goldLight, crimson, arcane] = ['gold', 'gold-light', 'crimson', 'arcane'].map(
     getTint,
   )
 
   const { addPool, draw, isIdle } = createParticles(stage)
-  // Later pools are in front. Sparks that add their color to the light would all be white.
+  // Later pools are in front. Sparks that add their color to the glow would all be white.
   const showTrail = addPool(TRAIL_COUNT)
   const showGlow = addPool(MAX_CARDS)
-  const showLight = addPool(MAX_CARDS)
   const showGhost = addPool(GHOST_COUNT)
   const showSpark = addPool(MAX_CARDS * SPARKS_PER_CARD)
 
@@ -226,21 +210,9 @@ export async function createCardEffects(
             sprite.alpha = 0.9 * growth * (1 - ramp(age, EVOLUTION_PEAK, EVOLUTION_DURATION)) ** 1.5
           },
         })
-        showLight({
-          texture: light,
-          duration: EVOLUTION_DURATION,
-          move(sprite, age) {
-            const rise = ramp(age, 0.05, EVOLUTION_PEAK - COVER_MARGIN)
-            const fall = ramp(age, EVOLUTION_PEAK + COVER_MARGIN, 0.85)
-            const scale = 1 + 0.05 * rise + 0.12 * easeOut(fall)
-            sprite.position.set(middleX, middleY)
-            setCardSize(sprite, width * scale, height * scale)
-            sprite.alpha = rise ** 2 * (1 - fall) ** 2
-          },
-        })
         for (let index = 0; index < SPARKS_PER_CARD; index++) {
           const from = getSparkStart(index)
-          const delay = EVOLUTION_PEAK + COVER_MARGIN * Math.random()
+          const delay = EVOLUTION_PEAK + SPARK_SPREAD * Math.random()
           const duration = (EVOLUTION_DURATION - delay) * (0.6 + Math.random() * 0.4)
           const reach = 0.5 + Math.random() * 0.9
           const size = width * (0.12 + Math.random() * 0.16)

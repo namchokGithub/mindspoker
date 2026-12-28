@@ -7,11 +7,16 @@ import {
   flyFrom,
   getCardElements,
   getCardPlaces,
+  turnCard,
   type CardPlaces,
 } from '@/components/cards/card-flight'
 import { getCardEffectName, getCardName } from '@/components/cards/card-name'
 import { RollingNumber } from '@/components/rolling-number'
-import type { CardEffects, PlayImpact } from '@/components/scene/card-effects-layer'
+import {
+  EVOLUTION_PEAK,
+  type CardEffects,
+  type PlayImpact,
+} from '@/components/scene/card-effects-layer'
 import type { TableBurst, TableSigil } from '@/components/scene/table-effects-layer'
 import { Button } from '@/components/ui/button'
 import { getEvolution } from '@/content/evolutions'
@@ -32,6 +37,9 @@ import { useMessages } from '@/i18n/use-messages'
 import { cn } from '@/lib/utils'
 import { getModifierName } from '@/features/gameplay/modifier-text'
 
+/** In seconds. Its middle is at `EVOLUTION_PEAK`. */
+const EVOLUTION_TURN = 0.8
+
 interface ShownHand {
   cardIds: string[]
   result: ScoringResult
@@ -51,6 +59,9 @@ interface PlayAreaProps {
   /** Where the cards on the table are. */
   cardsRef: RefObject<HTMLUListElement | null>
   handRef: RefObject<HTMLElement | null>
+  /** The pile on the table, and how many cards it has. */
+  deckRef: RefObject<HTMLDivElement | null>
+  drawPileCount: number
   /** Money earned by the last discard. Shown until the player selects a card. */
   discardMoney: number
   /** The scoring step being shown, or undefined when there is no animation. */
@@ -209,7 +220,16 @@ function getTableText(
 export function PlayArea(props: PlayAreaProps) {
   const t = useMessages()
   const { game, preview, lastPlayed, lastSacrifice, step, canSkip, burst, sigil, onSkip } = props
-  const { evolution, cardsRef, handRef, playId, playedPlacesRef, cardEffectsRef } = props
+  const {
+    evolution,
+    cardsRef,
+    handRef,
+    deckRef,
+    drawPileCount,
+    playId,
+    playedPlacesRef,
+    cardEffectsRef,
+  } = props
   const shown = preview ?? lastPlayed
   const { label, score, contributions = [] } = getTableText(props, t)
   const activeCardId =
@@ -221,7 +241,7 @@ export function PlayArea(props: PlayAreaProps) {
 
   return (
     <section aria-label={t.table.label} aria-live={step ? 'off' : 'polite'} className="h-full">
-      <PokerTable burst={burst} sigil={sigil}>
+      <PokerTable burst={burst} sigil={sigil} deckRef={deckRef} drawPileCount={drawPileCount}>
         <div className="table-rows isolate">
           <TableCards
             listRef={cardsRef}
@@ -339,7 +359,9 @@ function TableCards({
         : new Map<string, DOMRect>()
     getCardElements(listRef.current, [...places.keys()]).forEach((element, index) => {
       const from = places.get(element.dataset.cardId!)!
-      flyFrom(element, from, index * FLIGHT_INTERVAL, cardEffectsRef.current)
+      // Selecting happens often, so only a play turns the card around.
+      const turn = isPlayed ? 'spin' : 'lean'
+      flyFrom(element, from, index * FLIGHT_INTERVAL, turn, cardEffectsRef.current)
     })
     // When a card before them is gone, the others move to their new slots.
     if (isPreview && !isPlayed) {
@@ -347,7 +369,8 @@ function TableCards({
         const oldSlot = before.indexOf(id)
         if (oldSlot === -1 || oldSlot === slot) return
         const [element] = getCardElements(listRef.current, [id])
-        flyFrom(element, listRef.current!.children[oldSlot].getBoundingClientRect(), 0, null)
+        const from = listRef.current!.children[oldSlot].getBoundingClientRect()
+        flyFrom(element, from, 0, null, null)
       })
     }
     // Only other cards or a new play move.
@@ -358,13 +381,21 @@ function TableCards({
     if (evolution !== 'glowing') return
     const elements = getCardElements(listRef.current, highlightedCardIds)
     cardEffectsRef.current?.evolve(elements.map((element) => element.getBoundingClientRect()))
+    for (const element of elements)
+      turnCard(element, 'change', EVOLUTION_PEAK - EVOLUTION_TURN / 2, EVOLUTION_TURN)
     // Only the start of the phase plays the light. The cards are the same during all phases.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [evolution])
 
   return (
-    // Not announced, because the hand buttons and the score already are.
-    <ul ref={listRef} aria-label={label} aria-live="off" className="flex gap-[min(1.6cqw,0.75rem)]">
+    // Not announced, because the hand buttons and the score already are. A card that leaves the hand
+    // must not catch the next tap there.
+    <ul
+      ref={listRef}
+      aria-label={label}
+      aria-live="off"
+      className="pointer-events-none flex gap-[min(1.6cqw,0.75rem)]"
+    >
       {cards.map((card) => (
         <li
           key={card.id}

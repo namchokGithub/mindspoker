@@ -15,7 +15,7 @@ import { cn } from '@/lib/utils'
 
 interface CardHandProps {
   handRef: RefObject<HTMLDivElement | null>
-  /** New cards come from here. */
+  /** The pile on the table. New cards come from here. */
   deckRef: RefObject<HTMLElement | null>
   /** Has one element for each slot. Cards come back from here. */
   tableRef: RefObject<HTMLElement | null>
@@ -83,7 +83,8 @@ export function CardHand({
         holder.style.zIndex = '20'
         const delay = index * FLIGHT_INTERVAL
         const from = places.get(element.dataset.cardId!)!
-        const flight = flyFrom(element, from, delay, cardEffectsRef.current)
+        const turn = from === deck ? 'reveal' : 'lean'
+        const flight = flyFrom(element, from, delay, turn, cardEffectsRef.current)
         flight.onfinish = () => holder.style.removeProperty('z-index')
       })
   })

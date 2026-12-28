@@ -8,7 +8,8 @@ const phases = [
   // The last cards leave the hand a little later.
   { name: 'arriving', duration: FLIGHT_DURATION + FLIGHT_INTERVAL * 4 },
   { name: 'glowing', duration: EVOLUTION_PEAK },
-  { name: 'changed', duration: 0.5 },
+  // Until the card has turned back, and a moment to see it.
+  { name: 'changed', duration: 0.7 },
 ] as const
 
 export type EvolutionPhase = (typeof phases)[number]['name']
