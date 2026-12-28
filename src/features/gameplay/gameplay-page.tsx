@@ -313,6 +313,7 @@ function Game({ game }: { game: GameState }) {
             lastSacrifice={selectedIds.length === 0 ? sacrificed : null}
             evolution={evolution.phase}
             cardsRef={tableCardsRef}
+            handRef={handRef}
             discardMoney={selectedIds.length === 0 ? discardMoney : 0}
             step={step}
             canSkip={isAnimating}
@@ -341,6 +342,7 @@ function Game({ game }: { game: GameState }) {
             handRef={handRef}
             deckRef={deckRef}
             tableRef={tableCardsRef}
+            cardEffectsRef={cardEffectsRef}
             leavesToTable={(played ?? sacrificed) !== null}
             cards={sortCards(
               game.deck.filter(({ id }) => game.hand.includes(id) && !awayCardIds.includes(id)),

@@ -15,6 +15,8 @@ export type PlayImpact = 'normal' | 'strong' | 'legendary'
 
 /** Light above the cards. The places are those of `getBoundingClientRect`. */
 export interface CardEffects {
+  /** A few golden stars fall from a card that flies between two places after a delay in seconds. */
+  trail(from: DOMRect, to: DOMRect, delay: number): void
   /** Sparks rise from cards that fade away. */
   dissolve(places: DOMRect[]): void
   /** Light grows, covers each card at `EVOLUTION_PEAK`, and breaks into sparks. */
@@ -52,6 +54,7 @@ function MovingCardEffects({ ref }: CardEffectsLayerProps) {
   useImperativeHandle(
     ref,
     () => ({
+      trail: (from, to, delay) => effectsRef.current?.trail(from, to, delay),
       dissolve: (places) => effectsRef.current?.dissolve(places),
       evolve: (places) => effectsRef.current?.evolve(places),
       echo: (place, card) => effectsRef.current?.echo(place, card),

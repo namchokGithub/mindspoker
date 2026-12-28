@@ -1,8 +1,14 @@
 import { AnimatePresence, motion, useReducedMotionConfig } from 'motion/react'
-import { useEffect, useLayoutEffect, type ReactNode, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useRef, type ReactNode, type RefObject } from 'react'
 
 import { CardFace } from '@/components/cards/card-face'
-import { flyFrom, getCardElements, type CardPlaces } from '@/components/cards/card-flight'
+import {
+  FLIGHT_INTERVAL,
+  flyFrom,
+  getCardElements,
+  getCardPlaces,
+  type CardPlaces,
+} from '@/components/cards/card-flight'
 import { getCardEffectName, getCardName } from '@/components/cards/card-name'
 import { RollingNumber } from '@/components/rolling-number'
 import type { CardEffects, PlayImpact } from '@/components/scene/card-effects-layer'
@@ -43,6 +49,7 @@ interface PlayAreaProps {
   evolution: EvolutionPhase | undefined
   /** Where the cards on the table are. */
   cardsRef: RefObject<HTMLUListElement | null>
+  handRef: RefObject<HTMLElement | null>
   /** Money earned by the last discard. Shown until the player selects a card. */
   discardMoney: number
   /** The scoring step being shown, or undefined when there is no animation. */
@@ -199,7 +206,7 @@ function getTableText(
 export function PlayArea(props: PlayAreaProps) {
   const t = useMessages()
   const { game, preview, lastPlayed, lastSacrifice, step, canSkip, burst, sigil, onSkip } = props
-  const { evolution, cardsRef, playId, playedPlacesRef, cardEffectsRef } = props
+  const { evolution, cardsRef, handRef, playId, playedPlacesRef, cardEffectsRef } = props
   const shown = preview ?? lastPlayed
   const { label, score, contributions = [] } = getTableText(props, t)
   const activeCardId =
@@ -226,6 +233,7 @@ export function PlayArea(props: PlayAreaProps) {
             activeCardId={activeCardId}
             activeText={step && getChangeText(step, t)}
             stepId={burst?.id}
+            handRef={handRef}
             playId={playId}
             playedPlacesRef={playedPlacesRef}
             cardEffectsRef={cardEffectsRef}
@@ -268,12 +276,9 @@ export function PlayArea(props: PlayAreaProps) {
   )
 }
 
-/** In seconds, between two cards that fly to the table. */
-const PLAY_INTERVAL = 0.035
-
 interface TableCardsProps extends Pick<
   PlayAreaProps,
-  'playId' | 'playedPlacesRef' | 'cardEffectsRef'
+  'handRef' | 'playId' | 'playedPlacesRef' | 'cardEffectsRef'
 > {
   listRef: RefObject<HTMLUListElement | null>
   label: string
@@ -303,6 +308,7 @@ function TableCards({
   evolution,
   activeText,
   stepId,
+  handRef,
   playId,
   playedPlacesRef,
   cardEffectsRef,
@@ -311,14 +317,39 @@ function TableCards({
   const isStill = useReducedMotionConfig() === true
   const hasOldLook = evolution === 'arriving' || evolution === 'glowing'
 
+  const cardIds = cards.map(({ id }) => id)
+  const seenIds = useRef<string[]>([])
+
   useLayoutEffect(() => {
-    const places = playedPlacesRef.current
+    const before = seenIds.current
+    seenIds.current = cardIds
+    const playedPlaces = playedPlacesRef.current
     playedPlacesRef.current = new Map()
     if (isStill) return
+    const isPlayed = playedPlaces.size > 0
+    const newIds = cardIds.filter((id) => !before.includes(id))
+    // A selected card is on the table and in the hand. When a play is over, its cards are in no hand.
+    const places = isPlayed
+      ? playedPlaces
+      : isPreview
+        ? getCardPlaces(handRef.current, newIds)
+        : new Map<string, DOMRect>()
     getCardElements(listRef.current, [...places.keys()]).forEach((element, index) => {
-      flyFrom(element, places.get(element.dataset.cardId!)!, index * PLAY_INTERVAL)
+      const from = places.get(element.dataset.cardId!)!
+      flyFrom(element, from, index * FLIGHT_INTERVAL, cardEffectsRef.current)
     })
-  }, [playId, isStill, listRef, playedPlacesRef])
+    // When a card before them is gone, the others move to their new slots.
+    if (isPreview && !isPlayed) {
+      cards.forEach(({ id }, slot) => {
+        const oldSlot = before.indexOf(id)
+        if (oldSlot === -1 || oldSlot === slot) return
+        const [element] = getCardElements(listRef.current, [id])
+        flyFrom(element, listRef.current!.children[oldSlot].getBoundingClientRect(), 0, null)
+      })
+    }
+    // Only other cards or a new play move.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cardIds.join(), playId])
 
   useEffect(() => {
     if (evolution !== 'glowing') return

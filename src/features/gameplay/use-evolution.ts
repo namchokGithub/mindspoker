@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
 
-import { FLIGHT_DURATION } from '@/components/cards/card-flight'
+import { FLIGHT_DURATION, FLIGHT_INTERVAL } from '@/components/cards/card-flight'
 import { EVOLUTION_PEAK } from '@/components/scene/card-effects-layer'
 
 /** How long each phase takes, in seconds. The cards keep their old look until `changed`. */
 const phases = [
   // The last cards leave the hand a little later.
-  { name: 'arriving', duration: FLIGHT_DURATION + 0.15 },
+  { name: 'arriving', duration: FLIGHT_DURATION + FLIGHT_INTERVAL * 4 },
   { name: 'glowing', duration: EVOLUTION_PEAK },
   { name: 'changed', duration: 0.5 },
 ] as const

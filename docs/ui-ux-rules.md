@@ -29,7 +29,7 @@ Rules for all MindsPoker screens and components. The visual direction describes 
 ## Animation
 
 - Use 150–200ms for hover and selection, and 200–350ms for drawing and discarding. Springs should settle in a similar time.
-- Cards move between real places with `flyFrom`: from the deck button to the hand, one after another, and from the hand to a slot on the table. A card on its way is never in two places. Evolved cards change on the table and then go back to the hand.
+- Cards move between real places with `flyFrom`: from the deck button to the hand, and from the hand to a slot on the table when they are selected or played. Cards that are no longer selected fly back to the hand, and so do evolved cards after they change on the table. They leave one after another, and a few golden stars fall from each on its way. The button of a card in the hand does not move with it, so it can be tapped at once.
 - `CardEffects` adds PixiJS light above the cards for discards, evolutions, cards that score again, modifiers that change the score, and final scores. It draws nothing at other times.
 - Numbers on the table count to a new value in 250ms, and the final score in 400ms (`RollingNumber`). Screen readers get only the value itself.
 - Let players speed up or skip scoring sequences.

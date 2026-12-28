@@ -1,5 +1,6 @@
 import { Sprite, type Texture } from 'pixi.js'
 
+import { FLIGHT_DURATION } from '@/components/cards/card-flight'
 import { EVOLUTION_PEAK, type CardEffects } from '@/components/scene/card-effects-layer'
 import {
   createContext,
@@ -9,7 +10,14 @@ import {
   paintDot,
   TURN,
 } from '@/components/scene/effects-scene'
-import { createParticles, easeOut, paintStar, pick, ramp } from '@/components/scene/particles'
+import {
+  createParticles,
+  easeOut,
+  getMiddle,
+  paintStar,
+  pick,
+  ramp,
+} from '@/components/scene/particles'
 import { createScoreEffects } from '@/components/scene/score-effects'
 import { suitPaths } from '@/components/scene/suit-paths'
 import { isAnySuit } from '@/content/enhancements'
@@ -19,6 +27,9 @@ const MAX_CARDS = 5
 const SPARK_COLUMNS = 4
 const SPARK_ROWS = 6
 const SPARKS_PER_CARD = SPARK_COLUMNS * SPARK_ROWS
+/** Falling stars of each card on its way, and room for a full hand that comes in two parts. */
+const TRAIL_STARS = 10
+const TRAIL_COUNT = TRAIL_STARS * 16
 /** Room for the ghosts of the echoes before, which are still moving. */
 const GHOST_COUNT = 16
 
@@ -115,6 +126,7 @@ export async function createCardEffects(
 
   const { addPool, draw, isIdle } = createParticles(stage)
   // Later pools are in front. Sparks that add their color to the light would all be white.
+  const showTrail = addPool(TRAIL_COUNT)
   const showGlow = addPool(MAX_CARDS)
   const showLight = addPool(MAX_CARDS)
   const showGhost = addPool(GHOST_COUNT)
@@ -128,6 +140,33 @@ export async function createCardEffects(
   })
 
   return {
+    trail(from, to, delay) {
+      const start = getMiddle(from)
+      const end = getMiddle(to)
+      for (let index = 0; index < TRAIL_STARS; index++) {
+        const part = (index + Math.random()) / TRAIL_STARS
+        // The card is fast at first, so most of its way is behind it early.
+        const way = easeOut(part)
+        const x = start.x + (end.x - start.x) * way + (Math.random() - 0.5) * to.width * 0.8
+        const y = start.y + (end.y - start.y) * way + (Math.random() - 0.2) * to.height * 0.5
+        const drift = (Math.random() - 0.5) * to.width * 0.3
+        const fall = to.height * (0.25 + Math.random() * 0.35)
+        const size = 13 + Math.random() * 12
+        const duration = 0.6 + Math.random() * 0.4
+        showTrail({
+          texture: star,
+          tint: pick([gold, gold, goldLight]),
+          delay: delay + part * FLIGHT_DURATION,
+          duration,
+          move(sprite, age) {
+            const life = age / duration
+            sprite.position.set(x + drift * life, y + fall * life ** 1.6)
+            sprite.setSize(size * (1 - 0.5 * life))
+            sprite.alpha = ramp(life, 0, 0.15) * (1 - life ** 2)
+          },
+        })
+      }
+    },
     dissolve(places) {
       for (const { x, y, width, height } of places) {
         for (let index = 0; index < SPARKS_PER_CARD; index++) {

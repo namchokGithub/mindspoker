@@ -1,21 +1,25 @@
 import { AnimatePresence, motion, useReducedMotionConfig, type Variants } from 'motion/react'
 import { useLayoutEffect, useRef, type RefObject } from 'react'
 
-import { flyFrom, getCardPlaces } from '@/components/cards/card-flight'
+import {
+  FLIGHT_INTERVAL,
+  flyFrom,
+  getCardElements,
+  getCardPlaces,
+} from '@/components/cards/card-flight'
 import { PlayingCard } from '@/components/cards/playing-card'
+import type { CardEffects } from '@/components/scene/card-effects-layer'
 import type { Card } from '@/engine'
 import { useMessages } from '@/i18n/use-messages'
 import { cn } from '@/lib/utils'
-
-/** In seconds, between two cards that are drawn. */
-const DRAW_INTERVAL = 0.05
 
 interface CardHandProps {
   handRef: RefObject<HTMLDivElement | null>
   /** New cards come from here. */
   deckRef: RefObject<HTMLElement | null>
-  /** Cards that come back from the table are still there when they start. */
+  /** Has one element for each slot. Cards come back from here. */
   tableRef: RefObject<HTMLElement | null>
+  cardEffectsRef: RefObject<CardEffects | null>
   cards: Card[]
   selectedIds: string[]
   /** The number of cards that can be selected. */
@@ -38,6 +42,7 @@ export function CardHand({
   handRef,
   deckRef,
   tableRef,
+  cardEffectsRef,
   cards,
   selectedIds,
   limit,
@@ -47,28 +52,40 @@ export function CardHand({
 }: CardHandProps) {
   const t = useMessages()
   const isStill = useReducedMotionConfig() === true
-  const seenIds = useRef<string[]>([])
+  const seen = useRef<{ cardIds: string[]; selectedIds: string[] }>({
+    cardIds: [],
+    selectedIds: [],
+  })
   const cardIds = cards.map(({ id }) => id)
 
   useLayoutEffect(() => {
-    const newIds = cardIds.filter((id) => !seenIds.current.includes(id))
-    seenIds.current = cardIds
+    const before = seen.current
+    seen.current = { cardIds, selectedIds }
     const deck = deckRef.current?.getBoundingClientRect()
     if (isStill || !deck) return
+
+    const newIds = cardIds.filter((id) => !before.cardIds.includes(id))
+    // An evolved card is still on the table when it comes back.
     const tablePlaces = getCardPlaces(tableRef.current, newIds)
-    newIds.forEach((id, index) => {
-      const element = handRef.current?.querySelector<HTMLElement>(`[data-place="${id}"]`)
-      if (!element) return
-      // Above the table and the cards on their way before it.
-      element.style.zIndex = '20'
-      const delay = index * DRAW_INTERVAL
-      const flight = flyFrom(
-        element.firstElementChild as HTMLElement,
-        tablePlaces.get(id) ?? deck,
-        delay,
-      )
-      void flight.then(() => element.style.removeProperty('z-index'))
+    const places = new Map(newIds.map((id) => [id, tablePlaces.get(id) ?? deck]))
+    // A card that is no longer selected comes back from its slot.
+    before.selectedIds.forEach((id, slot) => {
+      const place = tableRef.current?.children[slot]?.getBoundingClientRect()
+      if (place && !selectedIds.includes(id) && !newIds.includes(id)) places.set(id, place)
     })
+
+    getCardElements(handRef.current, [...places.keys()])
+      // A card that leaves the hand is still there for a moment.
+      .filter(({ dataset }) => cardIds.includes(dataset.cardId!))
+      .forEach((element, index) => {
+        const holder = element.closest<HTMLElement>('[data-place]')!
+        // Above the table and the cards on their way before it.
+        holder.style.zIndex = '20'
+        const delay = index * FLIGHT_INTERVAL
+        const from = places.get(element.dataset.cardId!)!
+        const flight = flyFrom(element, from, delay, cardEffectsRef.current)
+        flight.onfinish = () => holder.style.removeProperty('z-index')
+      })
   })
 
   return (
