@@ -180,6 +180,19 @@
       )
     );
   }
+  /* Cuts the corners off, by `--cut` on each side. */
+  .chamfered {
+    clip-path: polygon(
+      var(--cut) 0,
+      calc(100% - var(--cut)) 0,
+      100% var(--cut),
+      100% calc(100% - var(--cut)),
+      calc(100% - var(--cut)) 100%,
+      var(--cut) 100%,
+      0 calc(100% - var(--cut)),
+      0 var(--cut)
+    );
+  }
   /* Cuts a round notch out of each corner, for the frame of RoyalButton. */
   .notched {
     mask:
