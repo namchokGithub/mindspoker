@@ -1,7 +1,7 @@
 import { useReducedMotionConfig } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 
-import { playSound } from '@/audio/play-sound'
+import { playSound, prepareSounds } from '@/audio/play-sound'
 import { getCardPlaces, type CardPlaces } from '@/components/cards/card-flight'
 import { CardHand } from '@/components/cards/card-hand'
 import { CardEffectsLayer, type CardEffects } from '@/components/scene/card-effects-layer'
@@ -91,6 +91,8 @@ function getPlayMoney(events: GameEvent[]): number {
 
 export function GameplayPage() {
   const game = useGameStore((state) => state.game)
+
+  useEffect(prepareSounds, [])
 
   useEffect(() => {
     // Returning to this page continues the current run.

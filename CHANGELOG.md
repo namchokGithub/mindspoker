@@ -43,6 +43,7 @@ Unfinished runs from 0.4.0-beta cannot be continued. Profiles, coins, relics, an
 - Money from a won round, new cards, and the state of the buttons change after the scoring, so they no longer give away the result.
 - A run with relics can be continued after the page is reloaded. Before, it was lost.
 - Opening the game in a second tab stops the first one, which can take over again with one button. Before, the tabs overwrote each other's progress.
+- Selecting the first card no longer freezes the picture for a moment. The sounds are prepared when the gameplay page opens.
 
 ## 0.4.0-beta - 2026-12-27
 
