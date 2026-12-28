@@ -1,4 +1,8 @@
+import { ChevronDown } from 'lucide-react'
+import { useId, useState } from 'react'
+
 import { MiniCards } from '@/components/cards/mini-cards'
+import { ARCANE_GRADIENTS } from '@/components/scene/arcane-gradients'
 import {
   getActiveRules,
   getHandBase,
@@ -8,7 +12,14 @@ import {
   type Rank,
   type Suit,
 } from '@/engine'
+import { CompendiumScroll } from '@/features/gameplay/compendium-dialog'
+import { ScoreFactors } from '@/features/gameplay/score-factors'
 import { useMessages } from '@/i18n/use-messages'
+import { formatNumber } from '@/lib/format-number'
+import { useMediaQuery } from '@/lib/use-media-query'
+import { cn } from '@/lib/utils'
+
+const STARTING_LEVEL = 1
 
 interface GuideEntry {
   handType: PokerHandType
@@ -81,38 +92,115 @@ function parseExample(example: string): Card[] {
   }))
 }
 
+/** A compact list. On narrow screens, each hand opens to show its description. */
 export function HandGuide({ game }: { game: GameState }) {
   const t = useMessages()
-  const rules = getActiveRules(game)
+  // The same width as the md classes below.
+  const isWide = useMediaQuery('(min-width: 48rem)')
 
   return (
-    <ul className="divide-y">
-      {guide.map(({ handType, example, scoringCount }) => {
-        const { level, chips, multiplier } = getHandBase(game, handType)
-        const evolveCount = game.config.sacrificeEvolutions[handType]
-        const cards = parseExample(example)
-        return (
-          <li key={handType} className="flex flex-col gap-2 py-3">
-            <div className="flex items-baseline justify-between gap-2">
-              <h3 className="font-semibold">
-                {t.handNames[handType]}
-                <span className="font-normal text-muted-foreground">{t.levelSuffix(level)}</span>
-              </h3>
-              <p className="shrink-0 font-semibold text-gold tabular-nums">
-                {chips} × {multiplier}
-              </p>
-            </div>
-            <p className="text-muted-foreground">
-              {t.handDescriptions[handType](rules)}
-              {evolveCount > 0 && ` ${t.guide.evolves(evolveCount)}`}
-            </p>
-            <MiniCards
-              cards={cards}
-              highlightedCardIds={cards.slice(0, scoringCount).map(({ id }) => id)}
+    <CompendiumScroll label={t.guide.title}>
+      <ul className="grid gap-1.5 md:grid-flow-col md:grid-cols-2 md:grid-rows-5 md:gap-2">
+        {guide.map((entry) => (
+          <GuideItem key={entry.handType} entry={entry} game={game} isExpandable={!isWide} />
+        ))}
+      </ul>
+    </CompendiumScroll>
+  )
+}
+
+interface GuideItemProps {
+  entry: GuideEntry
+  game: GameState
+  /** Hides the description behind a button. */
+  isExpandable: boolean
+}
+
+function GuideItem({ entry, game, isExpandable }: GuideItemProps) {
+  const { handType, example, scoringCount } = entry
+  const t = useMessages()
+  const id = useId()
+  const [isOpen, setIsOpen] = useState(false)
+
+  const { level, chips, multiplier } = getHandBase(game, handType)
+  const evolveCount = game.config.sacrificeEvolutions[handType]
+  const cards = parseExample(example)
+  const description = (
+    <>
+      {t.handDescriptions[handType](getActiveRules(game))}
+      {evolveCount > 0 && ` ${t.guide.evolves(evolveCount)}`}
+    </>
+  )
+
+  const badge = level > STARTING_LEVEL && (
+    <span className="rounded-full border border-gold/60 px-1.5 text-xs leading-snug font-semibold text-gold tabular-nums">
+      {t.guide.level(level)}
+    </span>
+  )
+
+  return (
+    <li className="rounded-lg panel">
+      <div
+        className={cn(
+          'relative grid gap-x-3 px-3 py-2',
+          isExpandable
+            ? "grid-cols-[minmax(0,1fr)_auto_1rem] items-center gap-y-0.5 [grid-template-areas:'name_cards_icon'_'score_cards_icon']"
+            : "grid-cols-[minmax(0,1fr)_auto] gap-y-1 [grid-template-areas:'name_score'_'text_cards']",
+        )}
+      >
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 [grid-area:name]">
+          <h3
+            id={`${id}-name`}
+            className="font-sans leading-tight font-semibold md:text-base md:leading-tight"
+            style={{ color: ARCANE_GRADIENTS[handType][1] }}
+          >
+            {t.handNames[handType]}
+          </h3>
+          {!isExpandable && badge}
+        </div>
+        <div className="flex flex-wrap items-center gap-x-2 [grid-area:score]">
+          <p className="font-score leading-tight font-bold tabular-nums md:ml-auto md:text-lg md:leading-tight">
+            <ScoreFactors chips={formatNumber(chips)} multiplier={formatNumber(multiplier)} />
+          </p>
+          {isExpandable && badge}
+        </div>
+        <div className="[grid-area:cards]">
+          <MiniCards
+            isCompact
+            cards={cards}
+            highlightedCardIds={cards.slice(0, scoringCount).map(({ id }) => id)}
+          />
+        </div>
+        {isExpandable ? (
+          <>
+            <ChevronDown
+              aria-hidden
+              className={cn(
+                'size-4 text-gold transition-transform duration-150 [grid-area:icon] motion-reduce:transition-none',
+                isOpen && 'rotate-180',
+              )}
             />
-          </li>
-        )
-      })}
-    </ul>
+            {/* Covers the whole row. The cards cannot be inside it, because they are a list. */}
+            <button
+              type="button"
+              aria-labelledby={`${id}-name`}
+              aria-expanded={isOpen}
+              aria-controls={isOpen ? `${id}-text` : undefined}
+              onClick={() => setIsOpen(!isOpen)}
+              className="absolute inset-0 cursor-pointer rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset"
+            />
+          </>
+        ) : (
+          <p className="text-[0.8125rem] leading-snug text-muted-foreground [grid-area:text]">
+            {description}
+          </p>
+        )}
+      </div>
+      {isExpandable && isOpen && (
+        <p id={`${id}-text`} className="mx-3 border-t py-2 text-muted-foreground">
+          {description}
+        </p>
+      )}
+    </li>
   )
 }

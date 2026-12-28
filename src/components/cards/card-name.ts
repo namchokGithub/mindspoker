@@ -13,6 +13,16 @@ export function getCardEffectName(
   return undefined
 }
 
+/** What the special or evolved card does. */
+export function getCardEffectDescription(
+  { enhancementId, evolutionId }: Pick<Card, 'enhancementId' | 'evolutionId'>,
+  t: Messages,
+): string | undefined {
+  if (enhancementId) return t.enhancementDescriptions[getEnhancement(enhancementId).id]
+  if (evolutionId) return t.evolutionDescriptions[getEvolution(evolutionId).id]
+  return undefined
+}
+
 export function getCardName(card: Omit<Card, 'id'>, t: Messages): string {
   return t.cardName(
     card.rank,

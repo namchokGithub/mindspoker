@@ -30,6 +30,8 @@
   --color-gold-light: var(--gold-light);
   --color-gold-deep: var(--gold-deep);
   --color-arcane: var(--arcane);
+  --color-chips: var(--chips);
+  --color-multiplier: var(--multiplier);
   --color-crimson: var(--crimson);
   --color-hall-shadow: var(--hall-shadow);
   --color-candle: var(--candle);
@@ -110,6 +112,9 @@
   --gold-deep: oklch(0.43 0.075 62);
   /* Magic and evolution. Lighter than the concept color, so it is readable on panels. */
   --arcane: oklch(0.76 0.12 302);
+  /* The two parts of a score. Both differ from the gold of the final score. */
+  --chips: oklch(0.89 0.095 66);
+  --multiplier: oklch(0.79 0.14 2);
 
   /* Ivory paper, which gets darker from the middle to the edge, with golden lines. */
   --card-face: oklch(0.983 0.0195 87.5);
@@ -155,6 +160,23 @@
       inset 0 0 0 4px var(--popover),
       inset 0 0 0 5px color-mix(in oklch, var(--gold) 30%, transparent),
       0 1rem 3rem oklch(0 0 0 / 50%);
+  }
+  /*
+   * The cards of one suit in the deck. The largest suit fits in one row, unless its cards would be
+   * too small to tap.
+   */
+  .suit-row {
+    --gap: 0.375rem;
+
+    display: grid;
+    gap: var(--gap);
+    grid-template-columns: repeat(
+      auto-fill,
+      minmax(
+        clamp(2.75rem, (100% + var(--gap)) / var(--suit-size) - var(--gap) - 0.1px, 4.25rem),
+        1fr
+      )
+    );
   }
   /* Cuts a round notch out of each corner, for the frame of RoyalButton. */
   .notched {
@@ -347,6 +369,10 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+  /* A short animation still shows its first frame, which is in another place. */
+  [data-reduced-motion='true'] [data-slot='dialog-content'] {
+    animation: none !important;
+  }
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -355,6 +381,9 @@
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
+    }
+    [data-slot='dialog-content'] {
+      animation: none !important;
     }
   }
 }

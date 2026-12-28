@@ -25,6 +25,7 @@ import {
 } from '@/engine'
 import { PokerTable } from '@/features/gameplay/poker-table'
 import { getContributions, type Contribution } from '@/features/gameplay/score-breakdown'
+import { ScoreFactors } from '@/features/gameplay/score-factors'
 import type { EvolutionPhase } from '@/features/gameplay/use-evolution'
 import type { Messages } from '@/i18n/en'
 import { useMessages } from '@/i18n/use-messages'
@@ -119,8 +120,10 @@ interface ScoreNumbersProps {
 function ScoreNumbers({ chips, multiplier, finalScore, isScoring, impact }: ScoreNumbersProps) {
   return (
     <>
-      <RollingNumber value={chips} pops={isScoring} /> ×{' '}
-      <RollingNumber value={multiplier} pops={isScoring} />
+      <ScoreFactors
+        chips={<RollingNumber value={chips} pops={isScoring} />}
+        multiplier={<RollingNumber value={multiplier} pops={isScoring} />}
+      />
       {finalScore !== undefined && (
         <>
           {' = '}

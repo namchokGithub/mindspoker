@@ -256,28 +256,49 @@ export const en = {
   deck: {
     button: 'Deck',
     title: 'Your deck',
-    description:
-      'Dimmed cards are already drawn in this round. All cards return in the next round.',
-    specialCards: 'Special cards',
-    evolvedCards: 'Evolved cards',
-    /** Follows the name of a suit. */
-    leftSuffix: (left: number, total: number) => `, ${left} of ${total} left`,
+    description: 'Dimmed cards are already drawn. All cards return in the next round.',
+    total: 'Cards',
+    left: 'Left to draw',
+    drawn: 'Drawn',
+    special: 'Special',
+    evolved: 'Evolved',
+    filter: 'Show cards',
+    all: 'All',
+    shown: (count: number) => `Showing ${count} ${count === 1 ? 'card' : 'cards'}.`,
+    noneLeft: 'No cards are left to draw in this round.',
+    /** Below the name of a suit. */
+    leftOf: (left: number, total: number) => `${left} of ${total} left`,
+    card: (card: string, isLeft: boolean) => (isLeft ? card : `${card}, drawn`),
+    details: 'Card details',
+    hint: 'Select a card to see what it does.',
   },
 
   guide: {
     button: 'Guide',
     title: 'Poker hands',
     description:
-      'Strongest first. The base score is chips × multiplier. Scoring cards add their chips. A Wild card counts as every suit.',
+      'Strongest first. The base score is chips × multiplier, and scoring cards add their chips.',
+    level: (level: number) => `Level ${level}`,
     evolves: (count: number) => `A sacrifice evolves ${count} ${count === 1 ? 'card' : 'cards'}.`,
   },
 
   history: {
     button: 'History',
     title: 'Run history',
-    description:
-      'Every hand, sacrifice, discard, reward, contract, opponent, and purchase in this run. Latest first.',
+    description: 'Everything that happened in this run, latest first.',
     round: (round: number) => `Round ${round}`,
+    statuses: { active: 'In progress', won: 'Won', lost: 'Lost' },
+    /** The type of an event, for screen readers. */
+    kinds: {
+      play: 'Play:',
+      discard: 'Discard:',
+      evolve: 'Sacrifice:',
+      purchase: 'Shop:',
+      reward: 'Reward:',
+      contract: 'Contract:',
+      opponent: 'Opponent:',
+      other: 'Run:',
+    },
     empty: 'Nothing played yet.',
     discarded: 'Discarded',
     continued: 'Run won. Continued in Endless.',

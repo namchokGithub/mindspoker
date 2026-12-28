@@ -8,10 +8,12 @@ interface MiniCardsProps {
   cards: Card[]
   /** Other cards are dimmed. All cards are shown normally when this is missing. */
   highlightedCardIds?: string[]
+  /** Smaller cards with only the rank and suit, for a list to compare. */
+  isCompact?: boolean
 }
 
 /** A small, read-only row of cards. */
-export function MiniCards({ cards, highlightedCardIds }: MiniCardsProps) {
+export function MiniCards({ cards, highlightedCardIds, isCompact }: MiniCardsProps) {
   const t = useMessages()
 
   return (
@@ -20,9 +22,12 @@ export function MiniCards({ cards, highlightedCardIds }: MiniCardsProps) {
         <li
           key={card.id}
           aria-label={getCardName(card, t)}
-          className={cn('w-9', highlightedCardIds?.includes(card.id) === false && 'opacity-40')}
+          className={cn(
+            isCompact ? 'w-6.5' : 'w-9',
+            highlightedCardIds?.includes(card.id) === false && 'opacity-40',
+          )}
         >
-          <CardFace card={card} />
+          <CardFace card={card} isCompact={isCompact} />
         </li>
       ))}
     </ul>

@@ -299,7 +299,7 @@ function Game({ game }: { game: GameState }) {
       <GameStage
         stageRef={stageRef}
         header={
-          <RunHeader game={shownGame} deckRef={deckRef}>
+          <RunHeader game={shownGame} isScoring={isAnimating} deckRef={deckRef}>
             {!isPhoneLandscape && (
               <p className="flex flex-col leading-tight wide:flex-row wide:items-baseline wide:gap-3">
                 <span className="truncate text-sm font-semibold text-gold wide:text-base">

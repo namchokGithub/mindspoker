@@ -33,6 +33,11 @@ Unfinished runs from 0.4.0-beta cannot be continued. Profiles, coins, relics, an
 - The palace behind the table is brighter. The glass of its window slowly changes, and on wide screens cards float beside the table. Light glows around the table.
 - New cards on ivory paper with golden lilies. Jacks, queens, and kings are slimes from the royal court, in the color of their suit. The rank and suit are larger, and the cards of opponents have a new back.
 - Special and evolved cards have a golden seal at the bottom left instead of a badge with a name. Each seal has its own animation, which plays when the effect of the card counts.
+- The deck, the guide, and the history open in the same book window, with golden lilies in its corners. On phones it slides up from the bottom. The rules of opponents and contracts use it too.
+- The deck shows its numbers at the top, and can be filtered by cards left to draw and by each special or evolved kind. Selecting a card shows what it does. Wide screens show each suit in one row.
+- The guide is a compact list. Each poker hand has the color of its magic, and only upgraded hands show their level. Wide screens show all ten hands at once, and on phones a hand opens to show its description.
+- The history is a timeline of rounds. The latest round is open, the others open with a tap, and every event has an icon for its type.
+- Chips and the multiplier have their own colors on the table, in the guide, and in the history.
 - The Settings page has the palace behind it, and explains each setting.
 - The Profiles page shows the emblem of the class and the progress of each profile.
 - The first visit is in Thai, whatever the browser's language. A saved language does not change.

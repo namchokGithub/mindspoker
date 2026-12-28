@@ -1,11 +1,13 @@
-import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 
-import { InfoDialog, type InfoDialogProps } from '@/features/gameplay/info-dialog'
+import {
+  CompendiumDialog,
+  CompendiumScroll,
+  type CompendiumDialogProps,
+} from '@/features/gameplay/compendium-dialog'
 import { cn } from '@/lib/utils'
 
-interface StatusButtonProps extends Omit<InfoDialogProps, 'trigger'> {
-  icon: LucideIcon
+interface StatusButtonProps extends Omit<CompendiumDialogProps, 'trigger' | 'size'> {
   /** The key number or the result. */
   detail: string
   isDimmed?: boolean
@@ -22,12 +24,15 @@ export function StatusButton({
   isDimmed = false,
   aside,
   className,
-  ...dialogProps
+  description,
+  children,
 }: StatusButtonProps) {
   return (
-    <InfoDialog
+    <CompendiumDialog
+      icon={Icon}
       title={title}
-      {...dialogProps}
+      description={description}
+      size="text"
       trigger={
         <button
           type="button"
@@ -52,6 +57,8 @@ export function StatusButton({
           {aside}
         </button>
       }
-    />
+    >
+      <CompendiumScroll label={title}>{children}</CompendiumScroll>
+    </CompendiumDialog>
   )
 }

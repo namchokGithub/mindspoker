@@ -4,15 +4,17 @@ import { Link } from 'react-router'
 
 import { Button } from '@/components/ui/button'
 import type { GameState } from '@/engine'
+import { CompendiumDialog } from '@/features/gameplay/compendium-dialog'
 import { DeckView } from '@/features/gameplay/deck-view'
 import { HandGuide } from '@/features/gameplay/hand-guide'
-import { InfoDialog } from '@/features/gameplay/info-dialog'
 import { RunHistory } from '@/features/gameplay/run-history'
 import { useMessages } from '@/i18n/use-messages'
 import { useGameStore } from '@/stores/game-store'
 
 interface RunHeaderProps {
   game: GameState
+  /** The history leaves out the latest play until its score is known. */
+  isScoring?: boolean
   /** The button that shows the deck. */
   deckRef?: Ref<HTMLButtonElement>
   /** Next to the button that leaves the page. Missing in a narrow column, which only has buttons. */
@@ -20,7 +22,7 @@ interface RunHeaderProps {
 }
 
 /** The way back to the menu, and read-only details of the run. */
-export function RunHeader({ game, deckRef, children }: RunHeaderProps) {
+export function RunHeader({ game, isScoring = false, deckRef, children }: RunHeaderProps) {
   const t = useMessages()
   const actions = useGameStore((state) => state.actions)
 
@@ -36,7 +38,7 @@ export function RunHeader({ game, deckRef, children }: RunHeaderProps) {
         </Link>
       </Button>
       {children && <div className="mr-auto min-w-0">{children}</div>}
-      <InfoDialog
+      <CompendiumDialog
         trigger={
           <InfoButton ref={deckRef} icon={Layers} label={t.deck.button}>
             <span className="text-xs leading-none tabular-nums wide:text-sm">
@@ -45,25 +47,31 @@ export function RunHeader({ game, deckRef, children }: RunHeaderProps) {
             </span>
           </InfoButton>
         }
+        icon={Layers}
         title={t.deck.title}
         description={t.deck.description}
+        size="deck"
       >
         <DeckView game={game} />
-      </InfoDialog>
-      <InfoDialog
+      </CompendiumDialog>
+      <CompendiumDialog
         trigger={<InfoButton icon={BookOpen} label={t.guide.button} />}
+        icon={BookOpen}
         title={t.guide.title}
         description={t.guide.description}
+        size="guide"
       >
         <HandGuide game={game} />
-      </InfoDialog>
-      <InfoDialog
+      </CompendiumDialog>
+      <CompendiumDialog
         trigger={<InfoButton icon={History} label={t.history.button} />}
+        icon={History}
         title={t.history.title}
         description={t.history.description}
+        size="history"
       >
-        <RunHistory game={game} actions={actions} />
-      </InfoDialog>
+        <RunHistory game={game} actions={isScoring ? actions.slice(0, -1) : actions} />
+      </CompendiumDialog>
     </div>
   )
 }
