@@ -92,7 +92,7 @@ Finished work is listed in [`CHANGELOG.md`](CHANGELOG.md), and remaining work in
 
 ## License
 
-Not yet determined.
+All rights reserved. See [`LICENSE`](LICENSE). Third-party software and fonts keep their own licenses.
 
 ---
 

@@ -1,0 +1,23 @@
+MindsPoker
+Copyright (c) 2026 Namchok Singhachai. All rights reserved.
+
+This repository, including its source code, artwork, animations, sounds, music,
+text, and game design documents, and the MindsPoker name, logo, and mascot
+(together, the "Work"), belongs to the copyright holder.
+
+No license is granted. Without prior written permission from the copyright
+holder, you may not copy, modify, distribute, publish, sublicense, sell, or
+create derivative works from any part of the Work, except where applicable law
+or the terms of the service that hosts this repository allow it.
+
+You may play the official demo, at the address given by the copyright holder,
+for personal and non-commercial use.
+
+Third-party software, fonts, and other materials in this repository or used by
+the Work are not covered by this notice. They remain under their own licenses.
+This includes the glossary-forge skill in .agents/skills/glossary-forge, which
+is under the MIT License in that directory.
+
+THE WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED.
+TO THE EXTENT PERMITTED BY LAW, THE COPYRIGHT HOLDER IS NOT LIABLE FOR ANY
+CLAIM, DAMAGES, OR OTHER LIABILITY ARISING FROM THE WORK OR ITS USE.
