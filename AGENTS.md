@@ -32,7 +32,7 @@ Installed (see `package.json` for versions):
 - **Language:** TypeScript 6.0. Stay below 6.1 until `typescript-eslint` supports newer versions.
 - **Framework & Routing:** React, React Router
 - **UI & Styling:** Tailwind CSS v4, shadcn/ui (Radix), Lucide React
-- **Animation:** Motion, `lottie-web` for the logo on the main menu and the nature slime on the table only (`LottiePlayer`), and PixiJS for the moving background and the light on the table, loaded on demand
+- **Animation:** Motion, `lottie-web` for the logo on the main menu (`LottiePlayer`), and PixiJS for the moving background and the light on the table, loaded on demand
 - **State Management:** Zustand
 - **Fonts:** Cinzel for English headings and card ranks, Chakra Petch for Thai headings and scores/multipliers, and IBM Plex Sans Thai for UI and body text, all self-hosted through Fontsource
 - **Languages:** Typed text files in `src/i18n`, without a library

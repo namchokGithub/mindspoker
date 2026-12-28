@@ -346,7 +346,7 @@
   /* The rows on the felt. Their container is the table zone, so they also depend on the viewport. */
   .table-rows {
     --table-card: clamp(2.5rem, min(15cqw, 24cqh), 6rem);
-    --slime: clamp(2.75rem, 17cqh, 5.5rem);
+    --memo-ring: clamp(2.75rem, 17cqh, 5.5rem);
     --memo-card: clamp(1.125rem, 8cqh, 1.625rem);
 
     display: grid;

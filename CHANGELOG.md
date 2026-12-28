@@ -14,7 +14,7 @@ Unfinished runs from 0.4.0-beta cannot be continued. Profiles, coins, relics, an
 - A short tutorial in the first run of a new profile that is not a challenge. Five steps light up one part of the page at a time and explain it, and it can be skipped at once. Profiles from before do not see it.
 - A guide in the main menu, with the same five steps and all poker hands.
 - Class stories. Each class has two scenes with their own goals, which together pay for the relic of that class.
-- Summon the Flora Deity: a slime on the table remembers the selected hand and its score, and shows how much more or less the next selection scores. Tapping the remembered hand selects it again.
+- Summon the Flora Deity: a magic ring on the table remembers the selected hand and its score, and shows how much more or less the next selection scores. Tapping the remembered hand selects it again.
 - Music for the menu, the table, opponents, and the shop. It fades from one track to the next.
 - Volume settings for everything, the music, and the sound effects. The first volume is 67%.
 - A button on the gameplay page and in the shop that turns the sound on or off.

@@ -12,7 +12,7 @@ import {
   type CardPlaces,
 } from '@/components/cards/card-flight'
 import type { Card, ScoringResult } from '@/engine'
-import { NatureSlime, type NatureSlimeHandle } from '@/features/gameplay/nature-slime'
+import { SummoningRing, type SummoningRingHandle } from '@/features/gameplay/summoning-ring'
 import { useMessages } from '@/i18n/use-messages'
 import { formatCompact } from '@/lib/format-number'
 import { cn } from '@/lib/utils'
@@ -31,9 +31,9 @@ interface HandMemoProps {
   /** The selected hand. */
   selected: ComparedHand | null
   deck: Card[]
-  /** False while the table shows something else, such as a score. The slime stays in its place. */
+  /** False while the table shows something else, such as a score. The ring stays in its place. */
   isActive: boolean
-  /** The selected cards on the table, from where they fly to the slime. */
+  /** The selected cards on the table, from where they fly to the ring. */
   tableRef: RefObject<HTMLElement | null>
   onRemember: () => void
   /** Selects the remembered hand again. */
@@ -41,7 +41,7 @@ interface HandMemoProps {
 }
 
 /**
- * The nature slime, which remembers a hand so that the player can compare the next one with it. It
+ * The summoning ring, which remembers a hand so that the player can compare the next one with it. It
  * only helps to look at scores: it changes nothing in the game.
  */
 export function HandMemo({
@@ -55,7 +55,7 @@ export function HandMemo({
 }: HandMemoProps) {
   const t = useMessages()
   const isStill = useReducedMotionConfig() === true
-  const slimeRef = useRef<NatureSlimeHandle>(null)
+  const ringRef = useRef<SummoningRingHandle>(null)
   const cardsRef = useRef<HTMLSpanElement>(null)
   const placesRef = useRef<CardPlaces>(new Map())
   const [wasEmpty, setWasEmpty] = useState(false)
@@ -68,7 +68,7 @@ export function HandMemo({
       playSound('effect-wild')
     } else if (memo) onRecall()
     else playSound('ui-error')
-    slimeRef.current?.react(selected ? 'remember' : memo ? 'recall' : 'ask')
+    ringRef.current?.react(selected ? 'remember' : memo ? 'recall' : 'ask')
   }
 
   const memoKey = memo?.cardIds.join()
@@ -86,7 +86,7 @@ export function HandMemo({
   const isBetter =
     memo !== null && selected !== null && selected.result.finalScore > memo.result.finalScore
   useEffect(() => {
-    if (isBetter) slimeRef.current?.react('cheer')
+    if (isBetter) ringRef.current?.react('cheer')
   }, [isBetter])
 
   const action = selected
@@ -108,7 +108,7 @@ export function HandMemo({
         onClick={summon}
         className="flex min-h-11 min-w-0 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl text-left outline-none focus-visible:ring-3 focus-visible:ring-ring disabled:cursor-default"
       >
-        <NatureSlime ref={slimeRef} className="w-(--slime)" />
+        <SummoningRing ref={ringRef} isAwake={memo !== null} className="w-(--memo-ring)" />
         {hasPrompt && (
           <span className={cn(bubbleClass, 'max-w-36 py-1 wide:max-w-52')}>
             <span className="block font-semibold text-gold group-has-[ul]/row:max-[24rem]:hidden">
@@ -127,7 +127,7 @@ export function HandMemo({
           )}
           onClick={() => {
             onRecall()
-            slimeRef.current?.react('recall')
+            ringRef.current?.react('recall')
           }}
           className={cn(
             bubbleClass,
