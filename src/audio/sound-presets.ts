@@ -102,19 +102,41 @@ const paper = (
 })
 
 /**
- * The edge of a card that hits something: a sharp tick that starts at once, unlike the soft swell of
- * `paper`. A higher frequency sounds like a thinner, crisper card.
+ * A card that touches something: a tick of noise over the whole range of hearing, which is over in
+ * about 10 ms. Noise in a narrow band, as in `paper`, has a pitch and sounds like wind. A higher
+ * brightness is a thinner edge or a faster move.
  */
-const snap = (at: number, length: number, volume: number, frequency: number): SoundLayer => ({
-  at,
+const touch = (at: number, volume: number, brightness: number, length = 0.018): SoundLayer => ({
+  at: round(at),
+  frequency: brightness,
+  volume: round(volume),
+  noise: 5,
+  attack: 0.0005,
+  decay: times(length, 0.25),
+  sustainVolume: 0.2,
+  release: times(length, 0.75),
+})
+
+/** A card that slides over the felt or another card: a thin, even hiss without low tones. */
+const slide = (at: number, length: number, volume: number, peak = 0.6): SoundLayer => ({
+  at: round(at),
+  frequency: 5000,
+  volume,
+  noise: 5,
+  attack: times(length, peak),
+  release: times(length, 1 - peak),
+  filter: 4800,
+})
+
+/** The table under a card that lands. It has no clear pitch, because it is over so soon. */
+const table = (at: number, volume: number, frequency = 140): SoundLayer => ({
+  at: round(at),
   frequency,
   volume,
-  noise: 3,
-  attack: 0.001,
-  decay: times(length, 0.25),
-  sustainVolume: 0.25,
-  release: times(length, 0.75),
-  filter: -Math.round(frequency * 1.8),
+  attack: 0.002,
+  decay: 0.01,
+  sustainVolume: 0.3,
+  release: 0.022,
 })
 
 /** Something heavy that lands: a knock a fifth higher, and then its low note. */
@@ -203,98 +225,118 @@ export const soundPresets = {
   },
   'card-select': {
     group: 'cards',
-    volume: 0.2,
-    pitchVariation: 0.03,
+    volume: 0.31,
+    pitchVariation: 0.08,
     voices: 5,
-    space: 0.03,
-    layers: [snap(0, 0.03, 0.4, 3000), bell('B4', 0, 0.06, 0.4), bell('F#5', 0.035, 0.1, 0.5)],
+    space: 0.02,
+    layers: [
+      // The card slides up between the others and clicks free.
+      slide(0, 0.055, 0.09, 0.75),
+      touch(0.04, 0.6, 2200),
+      touch(0.052, 0.35, 1100),
+    ],
   },
   'card-deselect': {
     group: 'cards',
-    volume: 0.18,
-    pitchVariation: 0.03,
+    volume: 0.32,
+    pitchVariation: 0.08,
     voices: 5,
-    space: 0.03,
-    layers: [snap(0, 0.03, 0.4, 2500), bell('F#5', 0, 0.06, 0.4), bell('B4', 0.035, 0.1, 0.5)],
+    space: 0.02,
+    layers: [
+      // Slides back down, and rests on the table.
+      slide(0, 0.05, 0.12, 0.4),
+      touch(0.036, 0.45, 950),
+      table(0.038, 0.4),
+    ],
   },
   'card-deal': {
     group: 'cards',
-    volume: 0.19,
-    pitchVariation: 0.07,
+    volume: 0.25,
+    pitchVariation: 0.08,
     voices: 8,
     space: 0.02,
     layers: [
-      // Slides off the deck, and then lands on the felt.
-      snap(0, 0.02, 0.3, 3600),
-      snap(0.022, 0.045, 0.6, 2400),
-      thud('A3', 0.022, 0.045, 0.2),
+      // Slides off the deck. One edge lands first, and then the whole card.
+      slide(0, 0.06, 0.13, 0.8),
+      touch(0.044, 0.6, 2000),
+      touch(0.057, 0.55, 1000),
+      table(0.057, 0.55),
     ],
   },
   'card-flip': {
     group: 'cards',
-    volume: 0.19,
-    pitchVariation: 0.06,
+    volume: 0.26,
+    pitchVariation: 0.07,
     voices: 8,
     space: 0.02,
     layers: [
-      // The card bends, springs back, and lands.
-      snap(0, 0.014, 0.25, 2600),
-      snap(0.03, 0.018, 0.45, 3500),
-      snap(0.055, 0.05, 0.6, 2200),
-      thud('D4', 0.055, 0.06, 0.1),
+      // A finger bends the edge until it springs free. Then the card lands flat.
+      touch(0, 0.2, 1500, 0.01),
+      touch(0.018, 0.6, 2400),
+      slide(0.02, 0.065, 0.08, 0.5),
+      touch(0.08, 0.65, 1700),
+      touch(0.09, 0.4, 950),
+      table(0.082, 0.5, 155),
     ],
   },
   'card-play': {
     group: 'cards',
-    volume: 0.2,
-    pitchVariation: 0.03,
+    volume: 0.32,
+    pitchVariation: 0.04,
     voices: 2,
-    space: 0.12,
+    space: 0.06,
     layers: [
-      paper(0, 0.12, 0.1, 1400, 2400),
-      snap(0.1, 0.05, 0.6, 3000),
-      snap(0.118, 0.04, 0.35, 2300),
-      thud('D3', 0.1, 0.2, 0.7),
-      bell('D4', 0.1, 0.25, 0.4),
-      bell('A4', 0.12, 0.3, 0.35),
-      glint('D6', 0.14, 0.25, 0.08),
+      // Five cards slide forward and slap down, not quite together.
+      slide(0, 0.13, 0.13, 0.85),
+      touch(0.112, 0.8, 1900, 0.024),
+      table(0.114, 0.9, 110),
+      touch(0.123, 0.5, 2300),
+      touch(0.139, 0.5, 1050),
+      table(0.141, 0.4, 140),
+      touch(0.163, 0.22, 2000),
+      slide(0.12, 0.13, 0.08, 0.1),
     ],
   },
   'card-discard': {
     group: 'cards',
-    volume: 0.37,
-    pitchVariation: 0.04,
+    volume: 0.42,
+    pitchVariation: 0.06,
     voices: 3,
-    space: 0.05,
+    space: 0.04,
     layers: [
-      // Several cards that slide over each other, one edge after the other.
-      snap(0, 0.03, 0.4, 3000),
-      snap(0.045, 0.03, 0.3, 2600),
-      snap(0.095, 0.035, 0.22, 2200),
-      paper(0.02, 0.24, 0.1, 2000, 1100),
-      bell('A4', 0.02, 0.14, 0.12),
-      bell('E4', 0.1, 0.18, 0.12),
+      // A push, and then the cards slide away over the felt and stop.
+      touch(0, 0.65, 1900),
+      table(0.002, 0.3),
+      slide(0.01, 0.24, 0.12, 0.35),
+      touch(0.022, 0.3, 2400),
+      touch(0.118, 0.16, 2100),
+      touch(0.215, 0.35, 1000),
+      table(0.217, 0.25),
     ],
   },
   'deck-shuffle': {
     group: 'cards',
-    volume: 0.25,
-    pitchVariation: 0.03,
+    volume: 0.35,
+    pitchVariation: 0.04,
     voices: 1,
-    space: 0.05,
+    space: 0.04,
     layers: [
-      // The cards fall faster and faster, and then the deck is pushed together.
-      ...Array.from({ length: 16 }, (_, index) =>
-        snap(
-          times(0.52, 1 - (1 - index / 16) ** 1.5),
-          0.022,
-          index % 2 ? 0.3 : 0.4,
-          2000 + (index % 3) * 300 + index * 30,
+      // The riffle: single cards snap down, faster and faster.
+      slide(0, 0.45, 0.05, 0.7),
+      ...Array.from({ length: 34 }, (_, index) =>
+        touch(
+          0.44 * (1 - (1 - index / 34) ** 1.5) + (index % 3) * 0.0025,
+          [0.4, 0.22, 0.34, 0.16, 0.28][index % 5],
+          1500 + ((index * 7) % 5) * 220,
+          0.012,
         ),
       ),
-      paper(0.54, 0.09, 0.1, 1600, 2400),
-      snap(0.62, 0.05, 0.6, 2300),
-      thud('A3', 0.62, 0.1, 0.2),
+      // The halves are pushed into each other, and the deck is knocked on the table twice.
+      slide(0.46, 0.15, 0.14, 0.7),
+      touch(0.61, 0.6, 1700, 0.024),
+      table(0.612, 0.7, 120),
+      touch(0.7, 0.45, 1050),
+      table(0.702, 0.5, 130),
     ],
   },
   'score-chips': {
