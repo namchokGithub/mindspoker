@@ -149,6 +149,18 @@ export const th: Messages = {
     chooseForMe: 'เลือกให้เลย',
   },
 
+  memo: {
+    name: 'อัญเชิญเทพแห่งพฤกษา',
+    selectFirst: 'เลือกไพ่ก่อนนะ',
+    remember: 'จำชุดนี้ไว้เทียบ',
+    replace: 'จำชุดนี้แทน',
+    recall: 'เลือกชุดที่จำไว้',
+    recallHand: (hand, score) => `เลือกชุดที่จำไว้: ${hand} ${score} คะแนน`,
+    better: 'ชุดที่เลือกได้มากกว่า',
+    worse: 'ชุดที่เลือกได้น้อยกว่า',
+    equal: 'ได้คะแนนเท่ากัน',
+  },
+
   effects: {
     addChips: (amount) => `+${amount} ชิป`,
     addMultiplier: (amount) => `ตัวคูณ +${amount}`,

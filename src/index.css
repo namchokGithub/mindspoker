@@ -34,6 +34,7 @@
   --color-arcane: var(--arcane);
   --color-chips: var(--chips);
   --color-multiplier: var(--multiplier);
+  --color-leaf: var(--leaf);
   --color-crimson: var(--crimson);
   --color-hall-shadow: var(--hall-shadow);
   --color-candle: var(--candle);
@@ -117,6 +118,7 @@
   /* The two parts of a score. Both differ from the gold of the final score. */
   --chips: oklch(0.89 0.095 66);
   --multiplier: oklch(0.79 0.14 2);
+  --leaf: oklch(0.84 0.15 135);
 
   /* Ivory paper, which gets darker from the middle to the edge, with golden lines. */
   --card-face: oklch(0.983 0.0195 87.5);
@@ -338,6 +340,8 @@
   /* The rows on the felt. Their container is the table zone, so they also depend on the viewport. */
   .table-rows {
     --table-card: clamp(2.5rem, min(15cqw, 24cqh), 6rem);
+    --slime: clamp(2.75rem, 17cqh, 5.5rem);
+    --memo-card: clamp(1.125rem, 8cqh, 1.625rem);
 
     display: grid;
     width: 100%;

@@ -4,6 +4,8 @@ interface SelectionState {
   selectedIds: string[]
   /** Does nothing when the card would exceed the limit. */
   toggle: (id: string, limit: number) => void
+  /** Replaces the whole selection. */
+  select: (ids: string[]) => void
   clear: () => void
 }
 
@@ -18,5 +20,6 @@ export const useSelectionStore = create<SelectionState>()((set) => ({
           ? [...selectedIds, id]
           : selectedIds,
     })),
+  select: (selectedIds) => set({ selectedIds }),
   clear: () => set({ selectedIds: [] }),
 }))

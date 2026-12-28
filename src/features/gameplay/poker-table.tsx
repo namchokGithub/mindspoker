@@ -39,9 +39,8 @@ export function PokerTable({ deckRef, drawPileCount, children, ...effects }: Pok
             className="right-[12.5cqw] bottom-[25cqh] w-[min(9.5cqw,14cqh)] racetrack:top-[27%] racetrack:right-[calc(var(--unit)*13)] racetrack:bottom-auto racetrack:w-[7.5%]"
           />
         </div>
-        {/* In the near corners of the half table, which the score leaves empty. */}
+        {/* In a near corner of the half table. The nature slime is in the other one. */}
         <div className="racetrack:hidden">
-          <ChipPile className="top-auto bottom-[2cqh] left-[3cqw] w-[min(22cqw,21cqh)] translate-y-0" />
           <ChipPile className="top-auto right-[3cqw] bottom-[2cqh] w-[min(22cqw,21cqh)] translate-y-0 -scale-x-100" />
         </div>
       </div>

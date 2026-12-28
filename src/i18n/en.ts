@@ -175,6 +175,19 @@ export const en = {
     chooseForMe: 'Choose for me',
   },
 
+  memo: {
+    name: 'Summon the Flora Deity',
+    selectFirst: 'Select cards first',
+    remember: 'Remember this hand',
+    replace: 'Remember this hand instead',
+    recall: 'Select the remembered hand',
+    recallHand: (hand: string, score: string) =>
+      `Select the remembered hand: ${hand}, ${score} points`,
+    better: 'The selected hand scores more:',
+    worse: 'The selected hand scores less:',
+    equal: 'The selected hand scores the same',
+  },
+
   effects: {
     addChips: (amount: number) => `+${amount} chips`,
     addMultiplier: (amount: number) => `+${amount} multiplier`,

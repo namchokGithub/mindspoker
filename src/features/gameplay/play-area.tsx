@@ -31,6 +31,7 @@ import {
   type ScoringStep,
 } from '@/engine'
 import { DrawOptions } from '@/features/gameplay/draw-options'
+import { HandMemo, type ComparedHand as ShownHand } from '@/features/gameplay/hand-memo'
 import { PokerTable } from '@/features/gameplay/poker-table'
 import { getContributions, type Contribution } from '@/features/gameplay/score-breakdown'
 import type { DrawChoice } from '@/features/gameplay/use-draw-choice'
@@ -42,11 +43,6 @@ import { getModifierName } from '@/features/gameplay/modifier-text'
 
 /** In seconds. Its middle is at `EVOLUTION_PEAK`. */
 const EVOLUTION_TURN = 0.8
-
-interface ShownHand {
-  cardIds: string[]
-  result: ScoringResult
-}
 
 type Sacrifice = Extract<GameEvent, { type: 'HAND_SACRIFICED' }>
 
@@ -85,6 +81,10 @@ interface PlayAreaProps {
   drawOptionsRef: RefObject<HTMLUListElement | null>
   onChooseDraw: (slot: number) => void
   onChooseRest: () => void
+  /** The remembered hand, if all its cards are still in the hand. */
+  memo: ShownHand | null
+  onRemember: () => void
+  onRecall: () => void
 }
 
 function getHandLabel({ handType, handLevel }: ScoringResult, t: Messages): string {
@@ -252,6 +252,7 @@ export function PlayArea(props: PlayAreaProps) {
     cardEffectsRef,
   } = props
   const { drawChoice, drawOptionsRef, onChooseDraw, onChooseRest } = props
+  const { memo, onRemember, onRecall } = props
   const shown = preview ?? lastPlayed
   const { label, score, contributions = [] } = getTableText(props, t)
   const activeCardId =
@@ -310,32 +311,51 @@ export function PlayArea(props: PlayAreaProps) {
           >
             {score}
           </p>
-          {canSkip ? (
-            <Button variant="ghost" className="h-11 min-w-24 px-6" onClick={onSkip}>
-              {t.table.skip}
-            </Button>
-          ) : drawChoice ? (
-            <Button
-              variant="outline"
-              className={cn('h-11 min-w-24 px-6', drawChoice.remaining === 0 && 'invisible')}
-              onClick={onChooseRest}
-            >
-              {t.table.chooseForMe}
-            </Button>
-          ) : (
-            contributions.length > 0 && (
-              // Focusable, so the list can be scrolled with the keyboard.
-              <ul
-                tabIndex={0}
-                aria-label={t.table.breakdown}
-                className="flex w-full max-w-[min(100%,max(24rem,125cqh))] flex-wrap content-start justify-center gap-x-3 overflow-y-auto rounded-md mask-[linear-gradient(to_bottom,black_calc(100%-0.75rem),transparent)] px-3 pb-3 text-xs outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset wide:text-sm"
+          {/* On the half table, the room on the right is for the pile and the chips. */}
+          <div className="group/row relative flex w-full max-w-[min(100%,max(20rem,165cqh))] items-center gap-2 pr-11 pl-2 racetrack:pr-2">
+            <HandMemo
+              memo={memo}
+              selected={preview}
+              deck={game.deck}
+              isActive={game.status === 'playing' && !canSkip && !drawChoice}
+              tableRef={cardsRef}
+              onRemember={onRemember}
+              onRecall={onRecall}
+            />
+            {canSkip ? (
+              <Button
+                variant="ghost"
+                className="absolute left-1/2 h-11 min-w-24 -translate-x-1/2 px-6"
+                onClick={onSkip}
               >
-                {contributions.map(({ id, text }) => (
-                  <li key={id}>{text}</li>
-                ))}
-              </ul>
-            )
-          )}
+                {t.table.skip}
+              </Button>
+            ) : drawChoice ? (
+              <Button
+                variant="outline"
+                className={cn(
+                  'absolute left-1/2 h-11 min-w-24 -translate-x-1/2 px-6',
+                  drawChoice.remaining === 0 && 'invisible',
+                )}
+                onClick={onChooseRest}
+              >
+                {t.table.chooseForMe}
+              </Button>
+            ) : (
+              contributions.length > 0 && (
+                // Focusable, so the list can be scrolled with the keyboard.
+                <ul
+                  tabIndex={0}
+                  aria-label={t.table.breakdown}
+                  className="flex max-h-full min-w-0 flex-1 flex-wrap content-start justify-center gap-x-3 self-start overflow-y-auto rounded-md mask-[linear-gradient(to_bottom,black_calc(100%-0.75rem),transparent)] pb-3 text-xs outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset wide:text-sm"
+                >
+                  {contributions.map(({ id, text }) => (
+                    <li key={id}>{text}</li>
+                  ))}
+                </ul>
+              )
+            )}
+          </div>
         </div>
       </PokerTable>
     </section>

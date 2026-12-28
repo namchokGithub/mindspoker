@@ -128,7 +128,8 @@ function getActiveModifierId(step: ScoringStep | undefined) {
 function Game({ game }: { game: GameState }) {
   const t = useMessages()
   const [sortKey, setSortKey] = useState<SortKey>('rank')
-  const { selectedIds, toggle, clear } = useSelectionStore()
+  const { selectedIds, toggle, select: selectAll, clear } = useSelectionStore()
+  const [memo, setMemo] = useState<{ round: number; cardIds: string[] } | null>(null)
   const eventBatch = useGameStore((state) => state.eventBatch)
   const dispatch = useGameStore((state) => state.dispatch)
   const startRun = useGameStore((state) => state.startRun)
@@ -227,6 +228,12 @@ function Game({ game }: { game: GameState }) {
   }
 
   const preview = previewHand(game, selectedIds)
+  // A remembered hand is forgotten once one of its cards has left the hand. The round matters,
+  // because the same cards can come back in the next one.
+  const memoResult =
+    memo?.round === game.round && memo.cardIds.every((id) => game.hand.includes(id))
+      ? previewHand(game, memo.cardIds)
+      : null
   // The answer of the opponent also waits for the animation.
   const shownOpponent =
     opponent && isAnimating && reveal
@@ -369,6 +376,18 @@ function Game({ game }: { game: GameState }) {
             drawOptionsRef={drawOptionsRef}
             onChooseDraw={draw.choose}
             onChooseRest={draw.chooseRest}
+            memo={memo && memoResult && { cardIds: memo.cardIds, result: memoResult }}
+            onRemember={() => {
+              setMemo({ round: game.round, cardIds: selectedIds })
+              // The player can select the hand to compare at once.
+              clear()
+            }}
+            onRecall={() => {
+              if (!memo) return
+              evolution.skip()
+              selectAll(memo.cardIds)
+              playSound('card-select')
+            }}
           />
         }
         hint={isWide && hint}
