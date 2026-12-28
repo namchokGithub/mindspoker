@@ -42,6 +42,9 @@ const turns = {
   lean: { angles: [0, 24, 0], back: null, share: 0.85 },
 } as const
 
+/** When a new card shows its face, in seconds after it leaves the pile. */
+export const REVEAL_TIME = (FLIGHT_DURATION * turns.reveal.share) / 2
+
 export type CardTurn = keyof typeof turns
 
 /** Turns the face of a card in place. Both times are in seconds. */

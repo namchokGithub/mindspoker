@@ -26,9 +26,6 @@ importers:
       dexie:
         specifier: ^4.4.7
         version: 4.4.7
-      howler:
-        specifier: ^2.2.4
-        version: 2.2.4
       lottie-web:
         specifier: 5.13.0
         version: 5.13.0
@@ -81,9 +78,6 @@ importers:
       '@tailwindcss/vite':
         specifier: ^4.3.5
         version: 4.3.5(vite@8.4.5(@types/node@26.6.12)(jiti@2.7.0))
-      '@types/howler':
-        specifier: ^2.2.13
-        version: 2.2.13
       '@types/node':
         specifier: ^26.6.12
         version: 26.6.12
@@ -1331,9 +1325,6 @@ packages:
   '@types/estree@1.0.11':
     resolution: {integrity: sha512-YBdNe5JcjYR0sPhJW1QIeRCmI11YhYvaRuGCs9+WCeTTb+Yhb2BE2XMe5/wAqF10FK5g3+q1PDhQABfT7aX0gg==}
 
-  '@types/howler@2.2.13':
-    resolution: {integrity: sha512-40+EBjqIHHrC4VShlz/7i0lBUsE3QkgzZinQQji74Hd8sBkJZUBaT7LWFLK6rcabsDOOQpoMbEJvtaFQwxOu/g==}
-
   '@types/json-schema@7.0.15':
     resolution: {integrity: sha512-5+fP8P8MFNC+AyZCDxrB2pkZFPGzqQWUzpSeuuVLvm8VMcorNYavBqoFcxK8bQz4Qsbn4oUEEem4wDLfcysGHA==}
 
@@ -1908,9 +1899,6 @@ packages:
   hookified@3.3.1:
     resolution: {integrity: sha512-ORUEDMQ9CkwDKKg4hAwMiCQ4famgD9kSsVzpfsDlyviBRWJ1As3M9yaJvpIH702Ru7MJGFnOLeabeHKxwqE/5A==}
     engines: {node: '>=22.18.0'}
-
-  howler@2.2.4:
-    resolution: {integrity: sha512-iARIBPgcQrwtEr+tALF+rapJ8qSc+Set2GJQl7xT1MQzWaVkFebdJhR3alVlSiUf5U7nAANKuj3aWpwerocD5w==}
 
   human-signals@2.1.0:
     resolution: {integrity: sha512-B4FFZ6q/T2jhhksgkbEW3HBvWIfDW85snkQgawt07S7J5QXTk6BkNV+0yAeZrM5QpMAdYlocGoljn0sJ/WQkFw==}
@@ -4143,8 +4131,6 @@ snapshots:
 
   '@types/estree@1.0.11': {}
 
-  '@types/howler@2.2.13': {}
-
   '@types/json-schema@7.0.15': {}
 
   '@types/node@26.6.12':
@@ -4701,8 +4687,6 @@ snapshots:
   hookified@1.15.1: {}
 
   hookified@3.3.1: {}
-
-  howler@2.2.4: {}
 
   human-signals@2.1.0: {}
 

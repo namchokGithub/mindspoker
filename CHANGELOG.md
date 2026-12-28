@@ -14,6 +14,8 @@ Unfinished runs from 0.4.0-beta cannot be continued. Profiles, coins, relics, an
 - A short tutorial in the first run of a new profile that is not a challenge. Five steps light up one part of the page at a time and explain it, and it can be skipped at once. Profiles from before do not see it.
 - A guide in the main menu, with the same five steps and all poker hands.
 - Class stories. Each class has two scenes with their own goals, which together pay for the relic of that class.
+- Music for the menu, the table, opponents, and the shop. It fades from one track to the next.
+- Volume settings for everything, the music, and the sound effects. The first volume is 67%.
 - A button on the gameplay page and in the shop that turns the sound on or off.
 - A seventh chapter of the story, after all class stories, and three relics that only the story gives.
 
@@ -45,6 +47,7 @@ Unfinished runs from 0.4.0-beta cannot be continued. Profiles, coins, relics, an
 - The guide is a compact list. Each poker hand has the color of its magic, and only upgraded hands show their level. Wide screens show all ten hands at once, and on phones a hand opens to show its description.
 - The history is a timeline of rounds. The latest round is open, the others open with a tap, and every event has an icon for its type.
 - Chips and the multiplier have their own colors on the table, in the guide, and in the history.
+- New sounds for buttons, windows, cards, scoring, special and evolved cards, each poker hand, opponents, the shop, quests, and the end of a round or a run. They follow the animations: each dealt card is heard, and the notes rise while the score grows.
 - The Settings page has the palace behind it, and explains each setting.
 - The Profiles page shows the emblem of the class and the progress of each profile.
 - The first visit is in Thai, whatever the browser's language. A saved language does not change.
@@ -57,7 +60,7 @@ Unfinished runs from 0.4.0-beta cannot be continued. Profiles, coins, relics, an
 - Money from a won round, new cards, and the state of the buttons change after the scoring, so they no longer give away the result.
 - A run with relics can be continued after the page is reloaded. Before, it was lost.
 - Opening the game in a second tab stops the first one, which can take over again with one button. Before, the tabs overwrote each other's progress.
-- Selecting the first card no longer freezes the picture for a moment. The sounds are prepared when the gameplay page opens.
+- Selecting the first card no longer freezes the picture for a moment.
 - Dialogs no longer grow or slide when the system asks for less motion. Before, only the setting in the game stopped this.
 
 ## 0.4.0-beta - 2026-12-27

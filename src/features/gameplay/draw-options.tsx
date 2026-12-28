@@ -1,6 +1,7 @@
 import { useReducedMotionConfig } from 'motion/react'
 import { useLayoutEffect, useRef, type RefObject } from 'react'
 
+import { playSound } from '@/audio/play-sound'
 import { CardBack } from '@/components/cards/card-back'
 import { CardFace } from '@/components/cards/card-face'
 import { FLIGHT_INTERVAL, flyFrom, turnCard } from '@/components/cards/card-flight'
@@ -38,11 +39,16 @@ export function DrawOptions({
 
   useLayoutEffect(() => {
     const pile = deckRef.current?.getBoundingClientRect()
-    if (isStill || !pile) return
+    if (isStill || !pile) {
+      playSound('card-deal')
+      return
+    }
     const elements = listRef.current!.querySelectorAll<HTMLElement>('[data-option]')
-    elements.forEach((element, index) =>
-      flyFrom(element, pile, index * FLIGHT_INTERVAL, null, cardEffectsRef.current),
-    )
+    elements.forEach((element, index) => {
+      const delay = index * FLIGHT_INTERVAL
+      flyFrom(element, pile, delay, null, cardEffectsRef.current)
+      playSound('card-deal', { delay })
+    })
     // Only when the cards appear.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])

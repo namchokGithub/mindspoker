@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 
-import { playSound } from '@/audio/play-sound'
 import { FLIGHT_DURATION, LAUNCH_DELAY } from '@/components/cards/card-flight'
 import { DELIVERY_ARRIVAL } from '@/components/scene/card-effects-layer'
 import type { TableBurst } from '@/components/scene/table-effects-layer'
@@ -40,13 +39,6 @@ export function useScoreSequence(batch: EventBatch | null, isInstant: boolean) {
   const ending = isShown ? endings[index - stepCount] : undefined
   const stage: ScoringStage | undefined = step ? 'counting' : ending?.stage
   const batchId = batch?.id
-
-  useEffect(() => {
-    if (step) {
-      const changesMultiplier = step.after.multiplier !== step.before.multiplier && index > 0
-      playSound(changesMultiplier ? 'multiplier' : 'chips', 1 + Math.min(index, 12) * 0.05)
-    } else if (ending?.stage === 'delivering') playSound('multiplier', 1.6)
-  }, [index, step, ending])
 
   useEffect(() => {
     if (!step && !ending) return

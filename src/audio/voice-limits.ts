@@ -9,14 +9,16 @@ const REPEAT_MS = 15
 export interface VoiceInfo {
   preset: SoundPreset
   pitch: number
-  /** In milliseconds. */
+  /** In milliseconds. Can be in the future. */
   startedAt: number
 }
 
 export const isRepeat = (voices: VoiceInfo[], { preset, pitch, startedAt }: VoiceInfo) =>
   voices.some(
     (voice) =>
-      voice.preset === preset && voice.pitch === pitch && startedAt - voice.startedAt < REPEAT_MS,
+      voice.preset === preset &&
+      voice.pitch === pitch &&
+      Math.abs(startedAt - voice.startedAt) < REPEAT_MS,
   )
 
 /**

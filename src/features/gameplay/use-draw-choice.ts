@@ -67,7 +67,7 @@ export function useDrawChoice(
 
   const choose = (newSlots: number[]) => {
     if (!isChoosing || remaining === 0) return
-    playSound('slide')
+    playSound('card-flip')
     // Rapid taps can arrive before a render.
     setChosen((before) => {
       const taken = before.batchId === batch?.id ? before.slots : []

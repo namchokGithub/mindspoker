@@ -1,5 +1,5 @@
-import { Languages, Volume2, Wind, type LucideIcon } from 'lucide-react'
-import { useId } from 'react'
+import { Languages, SlidersHorizontal, Volume2, Wind, type LucideIcon } from 'lucide-react'
+import { Fragment, useId } from 'react'
 
 import { PageLayout } from '@/app/page-layout'
 import { PalaceBackdrop } from '@/components/scene/palace-backdrop'
@@ -11,10 +11,13 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
+import { VolumeSlider } from '@/components/volume-slider'
 import { languageIds, languages, type Language } from '@/i18n/languages'
 import { useMessages } from '@/i18n/use-messages'
 import { version } from '@/lib/version'
 import { useSettingsStore } from '@/stores/settings-store'
+
+const volumeIds = ['master', 'music', 'effects'] as const
 
 const switches = [
   { key: 'sound', Icon: Volume2 },
@@ -62,23 +65,51 @@ export function SettingsPage() {
           </Select>
         </div>
         {switches.map(({ key, Icon }) => (
-          <label
-            key={key}
-            className={`${rowClassName} cursor-pointer transition-colors hover:border-gold/60 motion-reduce:transition-none`}
-          >
-            <SettingIcon Icon={Icon} />
-            <SettingText
-              id={`${id}-${key}`}
-              title={t.settings[key]}
-              description={t.settings[`${key}Description`]}
-            />
-            <Switch
-              aria-labelledby={`${id}-${key}`}
-              aria-describedby={`${id}-${key}-description`}
-              checked={settings[key]}
-              onCheckedChange={(checked) => settings.update({ [key]: checked })}
-            />
-          </label>
+          <Fragment key={key}>
+            <label
+              className={`${rowClassName} cursor-pointer transition-colors hover:border-gold/60 motion-reduce:transition-none`}
+            >
+              <SettingIcon Icon={Icon} />
+              <SettingText
+                id={`${id}-${key}`}
+                title={t.settings[key]}
+                description={t.settings[`${key}Description`]}
+              />
+              <Switch
+                aria-labelledby={`${id}-${key}`}
+                aria-describedby={`${id}-${key}-description`}
+                checked={settings[key]}
+                onCheckedChange={(checked) => settings.update({ [key]: checked })}
+              />
+            </label>
+            {key === 'sound' && (
+              <div
+                role="group"
+                aria-labelledby={`${id}-volume`}
+                className={`${rowClassName} items-start`}
+              >
+                <SettingIcon Icon={SlidersHorizontal} />
+                <div className="min-w-0 flex-1">
+                  <span id={`${id}-volume`} className="block font-semibold">
+                    {t.settings.volume}
+                  </span>
+                  <div className="mt-1 grid gap-x-5 sm:grid-cols-3">
+                    {volumeIds.map((channel) => (
+                      <VolumeSlider
+                        key={channel}
+                        label={t.settings.volumes[channel]}
+                        value={settings.volumes[channel]}
+                        disabled={!settings.sound}
+                        onChange={(value) =>
+                          settings.update({ volumes: { ...settings.volumes, [channel]: value } })
+                        }
+                      />
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+          </Fragment>
         ))}
       </div>
       <p className="text-center text-sm text-muted-foreground">{t.version(version)}</p>

@@ -4,16 +4,16 @@ import { RouterProvider } from 'react-router/dom'
 
 import { ReplacedTabPage } from '@/app/replaced-tab-page'
 import { router } from '@/app/router'
+import { playMusic } from '@/audio/play-music'
 import { WelcomePage } from '@/features/profiles/welcome-page'
 import { useProfilesStore } from '@/stores/profiles-store'
 import { useSettingsStore } from '@/stores/settings-store'
 import { useTabStore } from '@/stores/tab-store'
 
-/** The audio playground is a tool for developers, so it also opens without a profile. */
-const useIsAudioPlayground = () =>
+const usePathname = () =>
   useSyncExternalStore(
     (onChange) => router.subscribe(onChange),
-    () => import.meta.env.DEV && router.state.location.pathname.endsWith('/audio'),
+    () => router.state.location.pathname,
   )
 
 export function App() {
@@ -21,7 +21,9 @@ export function App() {
   const language = useSettingsStore((state) => state.language)
 
   const isReplaced = useTabStore((state) => state.isReplaced)
-  const isAudioPlayground = useIsAudioPlayground()
+  const pathname = usePathname()
+  // A tool for developers, so it also opens without a profile.
+  const isAudioPlayground = import.meta.env.DEV && pathname.endsWith('/audio')
   const hasProfile = useProfilesStore((state) => state.activeId !== null)
 
   // Screen readers, fonts, and line breaks depend on the language of the page.
@@ -36,6 +38,13 @@ export function App() {
       delete document.documentElement.dataset.reducedMotion
     }
   }, [reducedMotion])
+
+  // The gameplay page chooses its own music, which depends on the run.
+  const isGameplay = hasProfile && pathname.endsWith('/play')
+  useEffect(() => {
+    if (isReplaced || isAudioPlayground) playMusic(null)
+    else if (!isGameplay) playMusic('menu')
+  }, [isReplaced, isAudioPlayground, isGameplay])
 
   return (
     <MotionConfig reducedMotion={reducedMotion ? 'always' : 'user'}>

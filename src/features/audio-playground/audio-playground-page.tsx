@@ -85,7 +85,7 @@ export function AudioPlaygroundPage() {
       }
     >
       <PalaceBackdrop isQuiet />
-      <div lang="th" className="flex min-h-0 flex-1 flex-col gap-4">
+      <div data-silent lang="th" className="flex min-h-0 flex-1 flex-col gap-4">
         <VolumeBar
           meterKey={sequenceCount}
           onStopAll={() => {

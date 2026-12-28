@@ -65,7 +65,7 @@ export async function initPersistence(): Promise<void> {
     const { activeId } = useProfilesStore.getState()
     if (activeId) save(`records:${activeId}`, createRecordsSave(records))
   })
-  useSettingsStore.subscribe(({ language, sound, reducedMotion, difficulty }) => {
-    save('settings', { language, sound, reducedMotion, difficulty })
+  useSettingsStore.subscribe(({ language, sound, volumes, reducedMotion, difficulty }) => {
+    save('settings', { language, sound, volumes, reducedMotion, difficulty })
   })
 }

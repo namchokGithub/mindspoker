@@ -27,7 +27,7 @@ export function DeckPile({ ref, count, className }: DeckPileProps) {
   const shuffle = () => {
     if (isStill || count < 2 || shuffleRef.current!.childElementCount > 0) return
     playShuffle(shuffleRef.current!)
-    playSound('slide')
+    playSound('deck-shuffle')
   }
   const layerCount = Math.ceil(count / CARDS_PER_LAYER)
 

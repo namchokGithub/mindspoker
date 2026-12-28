@@ -32,7 +32,7 @@ React + TypeScript เป็นหลัก และพิจารณา PixiJ
 | State Management | Zustand                  |
 | Card Animation   | Motion                   |
 | Advanced Effects | PixiJS (Optional)        |
-| Audio            | Howler.js                |
+| Audio            | ZzFX + Tone.js           |
 | Drag & Drop      | dnd-kit (Optional)       |
 | Local Database   | IndexedDB + Dexie.js     |
 | Data Validation  | Zod                      |
@@ -74,7 +74,7 @@ Holographic Cards, Foil Effect, Gradient, Card Border, Background Effects
 | `decimal.js`        | คำนวณตัวเลขขนาดใหญ่     | พิจารณาใช้      |
 | `break_eternity.js` | รองรับคะแนนขนาดมหาศาล | สำหรับ Endless Mode |
 
-ที่เลือกใช้จริงคือ Howler ซึ่งจะเปลี่ยนเป็น ZzFX (เสียงเอฟเฟกต์) และ Tone.js (เพลง) หลังเลือกเสียงใน Audio Playground แล้ว ส่วนการตรวจ Poker Hand และ Seeded Random เขียนเองใน `src/engine`
+ไม่ได้ใช้ Howler แล้ว เสียงทั้งหมดสร้างด้วยโค้ดโดย ZzFX (เสียงเอฟเฟกต์) และ Tone.js (เพลง) ส่วนการตรวจ Poker Hand และ Seeded Random เขียนเองใน `src/engine`
 
 ผมเอนเอียงไปทางเขียนเอง เพราะ MindsPoker อาจมี Wild Cards, ไพ่พิเศษ, การเปลี่ยน Suit หรือกติกาที่แตกต่างจาก Poker มาตรฐาน
 
@@ -100,7 +100,7 @@ Animation & Effects
   PixiJS (Optional)
 
 Audio
-  Howler.js
+  ZzFX + Tone.js
 
 Persistence
   IndexedDB + Dexie.js

@@ -14,7 +14,7 @@ Shared instructions for AI coding agents working in this repository, regardless 
 - **Project:** MindsPoker
 - **Description:** A single-player poker roguelike deckbuilder inspired by Balatro and Silver Palace.
 - **Version:** Set in `package.json`, and shown on the main menu and in Settings through `src/lib/version.ts`.
-- **Status:** Early development. Engine v1 is complete and a six-round run is playable in Easy, Normal, or Hard (targets are in `src/content/game-config.ts`). Players choose one of three rewards (modifiers or hand levels) after each round except the last, then spend money in the shop, which also sells special cards and removes cards from the deck. Once per round, a hand can be sacrificed to evolve its cards (`src/content/evolutions.ts`). Between rounds, players can stake money on a contract (`src/content/contracts.ts`). In rounds 3 and 6, an opponent can raise the target during the round (`src/content/opponents.ts`). A won run can continue in endless mode. Each profile picks one of six classes (`src/content/classes.ts`) for its next run. Quests (`src/content/quests.ts`) count progress across runs, pay coins, and unlock three of the classes. The same file has the seven story chapters, which are completed in order. Each class has two story scenes (`src/content/class-stories.ts`). Coins, also paid for won runs, buy relics (`src/content/relics.ts`), some of which come from the story instead, and a run can use three. Four challenges, which ignore classes and relics, change the rules through the run configuration (`src/content/challenges.ts`). A new profile sees a five-step tutorial (`src/content/tutorial.ts`) in its first run, and the guide in the main menu has the same steps. The app is in Thai and English. Up to five local profiles each keep their own run and records, and settings are shared. All of it is saved locally, and scoring has animation and sound effects. A procedural sound system with music is built, but the game does not use it yet: it can only be heard in the audio playground, at `/audio` on the development server.
+- **Status:** Early development. Engine v1 is complete and a six-round run is playable in Easy, Normal, or Hard (targets are in `src/content/game-config.ts`). Players choose one of three rewards (modifiers or hand levels) after each round except the last, then spend money in the shop, which also sells special cards and removes cards from the deck. Once per round, a hand can be sacrificed to evolve its cards (`src/content/evolutions.ts`). Between rounds, players can stake money on a contract (`src/content/contracts.ts`). In rounds 3 and 6, an opponent can raise the target during the round (`src/content/opponents.ts`). A won run can continue in endless mode. Each profile picks one of six classes (`src/content/classes.ts`) for its next run. Quests (`src/content/quests.ts`) count progress across runs, pay coins, and unlock three of the classes. The same file has the seven story chapters, which are completed in order. Each class has two story scenes (`src/content/class-stories.ts`). Coins, also paid for won runs, buy relics (`src/content/relics.ts`), some of which come from the story instead, and a run can use three. Four challenges, which ignore classes and relics, change the rules through the run configuration (`src/content/challenges.ts`). A new profile sees a five-step tutorial (`src/content/tutorial.ts`) in its first run, and the guide in the main menu has the same steps. The app is in Thai and English. Up to five local profiles each keep their own run and records, and settings are shared. All of it is saved locally, and scoring has animation. All sound effects and music are made in code, without audio files, and can be tuned in the audio playground, at `/audio` on the development server.
 - **Overview:** `README.md`
 - **Requirements:** `docs/requirement.md`
 - **Game Rules:** `docs/game-core/CORE_GAME_RULES.md`
@@ -36,7 +36,7 @@ Installed (see `package.json` for versions):
 - **State Management:** Zustand
 - **Fonts:** Cinzel for English headings and card ranks, Chakra Petch for Thai headings and scores/multipliers, and IBM Plex Sans Thai for UI and body text, all self-hosted through Fontsource
 - **Languages:** Typed text files in `src/i18n`, without a library
-- **Audio:** Howler.js plays the sounds of the game now. ZzFX (sound effects) and Tone.js (music) will replace it, and are loaded on demand.
+- **Audio:** ZzFX (sound effects) and Tone.js (music), loaded on demand after the first gesture
 - **Storage:** IndexedDB via Dexie.js, local only
 - **Data Validation:** Zod, imported from `zod/mini` to keep the bundle small
 - **Testing:** Vitest (unit), Playwright (end-to-end)
@@ -81,7 +81,7 @@ src/
   i18n/             # All text in the app, with one file per language
   features/         # One directory per screen: main-menu, profiles, quests, relics, gameplay (includes the shop), settings, and audio-playground (development only)
   persistence/      # Saves and restores profiles, their runs and records, and settings (Dexie, Zod)
-  audio/            # Sound effect playback, and the procedural sound system: engine, sound presets, and music
+  audio/            # Procedural sound: what the game plays (play-sound, play-music), engine, sound presets, and music
   components/cards/ # Reusable playing card components
   components/compendium/ # The book window for looking things up, and the list of poker hands
   components/scene/ # The palace hall behind pages, and the PixiJS effects of the hall and the table
@@ -89,8 +89,6 @@ src/
   stores/           # Zustand stores shared across features
   lib/              # Shared utilities
 public/images/      # Mascot artwork, logo animation, card pictures, and favicon, served from /images/
-public/audio/       # Sound effects generated by scripts/generate-sounds.js
-scripts/            # Development scripts
 docs/
   game-core/        # Game rules, engine requirements, and architecture
   IMPLEMENTATION_PLAN.md # Remaining work and its order

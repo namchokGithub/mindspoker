@@ -22,7 +22,7 @@ export function SoundButton({ className }: { className?: string }) {
       onClick={() => {
         update({ sound: !isOn })
         // Silent when the sound was just turned off.
-        playSound('select')
+        playSound('ui-toggle')
       }}
     >
       <Icon aria-hidden className={isOn ? undefined : 'text-muted-foreground'} />

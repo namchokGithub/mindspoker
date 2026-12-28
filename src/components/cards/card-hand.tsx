@@ -1,11 +1,13 @@
 import { AnimatePresence, motion, useReducedMotionConfig, type Variants } from 'motion/react'
 import { useLayoutEffect, useRef, type RefObject } from 'react'
 
+import { playSound } from '@/audio/play-sound'
 import {
   FLIGHT_INTERVAL,
   flyFrom,
   getCardElements,
   getCardPlaces,
+  REVEAL_TIME,
   type CardPlaces,
 } from '@/components/cards/card-flight'
 import { PlayingCard } from '@/components/cards/playing-card'
@@ -68,9 +70,11 @@ export function CardHand({
     const drawnPlaces = drawnPlacesRef.current
     drawnPlacesRef.current = new Map()
     const deck = deckRef.current?.getBoundingClientRect()
-    if (isStill || !deck) return
-
     const newIds = cardIds.filter((id) => !before.cardIds.includes(id))
+    if (isStill || !deck) {
+      if (newIds.length > 0) playSound('card-deal')
+      return
+    }
     // An evolved card is still on the table when it comes back.
     const tablePlaces = getCardPlaces(tableRef.current, newIds)
     const places = new Map(
@@ -93,6 +97,8 @@ export function CardHand({
         const from = places.get(element.dataset.cardId!)!
         const turn = from === deck ? 'reveal' : 'lean'
         const flight = flyFrom(element, from, delay, turn, cardEffectsRef.current)
+        if (newIds.includes(element.dataset.cardId!)) playSound('card-deal', { delay })
+        if (turn === 'reveal') playSound('card-flip', { delay: delay + REVEAL_TIME })
         flight.onfinish = () => holder.style.removeProperty('z-index')
       })
   })

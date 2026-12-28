@@ -11,6 +11,8 @@ export interface PlayOptions {
   /** A playback rate. 2 is an octave higher, and half as long. */
   pitch?: number
   volume?: number
+  /** In seconds. For sounds that belong to a later moment of an animation. */
+  delay?: number
 }
 
 interface Output {
@@ -146,8 +148,12 @@ const getBuffer = (output: Output, preset: SoundPreset) =>
   buffers.get(preset) ??
   saveBuffer(output, preset, renderSound(preset, output.buildSamples, output.sampleRate))
 
-function startVoice(output: Output, preset: SoundPreset, { pitch = 1, volume = 1 }: PlayOptions) {
-  const info: VoiceInfo = { preset, pitch, startedAt: performance.now() }
+function startVoice(
+  output: Output,
+  preset: SoundPreset,
+  { pitch = 1, volume = 1, delay = 0 }: PlayOptions,
+) {
+  const info: VoiceInfo = { preset, pitch, startedAt: performance.now() + delay * 1000 }
   if (isRepeat(voices, info)) return
   getVoicesToEnd(voices, preset).forEach(endVoice)
 
@@ -167,7 +173,7 @@ function startVoice(output: Output, preset: SoundPreset, { pitch = 1, volume = 1
     voices = voices.filter((other) => other !== voice)
     gain.disconnect()
   }
-  source.start()
+  source.start(context.currentTime + delay)
 }
 
 function endVoice(voice: Voice) {
@@ -177,13 +183,14 @@ function endVoice(voice: Voice) {
   voice.source.stop(output.context.currentTime + FADE_OUT)
 }
 
-/** Waits for the first gesture of the player, without loading anything before it. */
+/** Waits for a gesture of the player, which can also be the one that calls this. */
 function start() {
   if (isStarted) return
   isStarted = true
   for (const type of GESTURES)
     window.addEventListener(type, handleGesture, { capture: true, passive: true })
   document.addEventListener('visibilitychange', handleVisibility)
+  if (navigator.userActivation?.isActive) wake()
 }
 
 /** Plays a sound that is not one of the presets, such as an edited copy. */

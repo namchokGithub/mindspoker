@@ -1,9 +1,11 @@
 import { Square } from 'lucide-react'
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useState } from 'react'
 
+import { applyVolumes } from '@/audio/play-sound'
 import { soundEngine, type VolumeChannel } from '@/audio/sound-engine'
 import { MAX_VOICES } from '@/audio/voice-limits'
 import { Button } from '@/components/ui/button'
+import { VolumeSlider } from '@/components/volume-slider'
 import { usePlaygroundStore } from '@/features/audio-playground/playground-store'
 
 const channels: { id: VolumeChannel; label: string }[] = [
@@ -24,12 +26,15 @@ export function VolumeBar({ meterKey, onStopAll }: VolumeBarProps) {
   useEffect(() => {
     for (const { id } of channels) soundEngine.setVolume(id, volumes[id])
   }, [volumes])
+  // The game has its own volumes.
+  useEffect(() => applyVolumes, [])
 
   return (
     <div className="sticky top-2 z-20 grid grid-cols-3 items-center gap-x-3 rounded-xl panel-royal px-4 py-3 sm:grid-cols-[repeat(3,minmax(0,1fr))_auto_auto] sm:gap-x-5 sm:py-2">
       {channels.map(({ id, label }) => (
         <VolumeSlider
           key={id}
+          isInline
           label={label}
           value={volumes[id]}
           onChange={(value) =>
@@ -42,41 +47,6 @@ export function VolumeBar({ meterKey, onStopAll }: VolumeBarProps) {
         <Square aria-hidden className="fill-current" />
         หยุดทั้งหมด
       </Button>
-    </div>
-  )
-}
-
-function VolumeSlider({
-  label,
-  value,
-  onChange,
-}: {
-  label: string
-  value: number
-  onChange: (value: number) => void
-}) {
-  const id = useId()
-  const percent = `${Math.round(value * 100)}%`
-
-  return (
-    <div className="min-w-0 items-center gap-3 lg:flex">
-      <div className="flex justify-between gap-2 text-sm">
-        <label htmlFor={id}>{label}</label>
-        <span className="text-muted-foreground tabular-nums lg:order-last lg:w-10 lg:text-right">
-          {percent}
-        </span>
-      </div>
-      <input
-        id={id}
-        type="range"
-        min={0}
-        max={1}
-        step={0.01}
-        value={value}
-        aria-valuetext={percent}
-        className="block h-11 w-full min-w-0 cursor-pointer rounded-md accent-gold outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-        onChange={({ target }) => onChange(target.valueAsNumber)}
-      />
     </div>
   )
 }

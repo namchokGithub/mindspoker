@@ -1,9 +1,14 @@
 import { useReducedMotionConfig } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 
-import { playSound, prepareSounds } from '@/audio/play-sound'
+import { playSound } from '@/audio/play-sound'
 import { CardDefs } from '@/components/cards/card-defs'
-import { getCardElements, getCardPlaces, type CardPlaces } from '@/components/cards/card-flight'
+import {
+  getCardElements,
+  getCardPlaces,
+  LAUNCH_DELAY,
+  type CardPlaces,
+} from '@/components/cards/card-flight'
 import { CardHand } from '@/components/cards/card-hand'
 import { prepareCardPictures } from '@/components/cards/card-pictures'
 import { playSealAway } from '@/components/cards/play-seal'
@@ -38,6 +43,7 @@ import { getStagePhase } from '@/features/gameplay/stage-phase'
 import { StageStatus } from '@/features/gameplay/stage-status'
 import { Tutorial } from '@/features/gameplay/tutorial'
 import { useEvolution } from '@/features/gameplay/use-evolution'
+import { useGameSounds } from '@/features/gameplay/use-game-sounds'
 import { useScoreSequence } from '@/features/gameplay/use-score-sequence'
 import { useDrawChoice } from '@/features/gameplay/use-draw-choice'
 import { useScoringLights } from '@/features/gameplay/use-scoring-lights'
@@ -46,15 +52,6 @@ import { useMediaQuery } from '@/lib/use-media-query'
 import { useGameStore } from '@/stores/game-store'
 import { createNextRunConfig } from '@/stores/next-run-config'
 import { getActiveProfile, useProfilesStore } from '@/stores/profiles-store'
-
-const slideEvents: GameEvent['type'][] = ['CARDS_DRAWN', 'SHOP_REROLLED', 'CARD_REMOVED']
-
-const rewardEvents: GameEvent['type'][] = [
-  'REWARD_CHOSEN',
-  'ITEM_BOUGHT',
-  'HAND_SACRIFICED',
-  'CONTRACT_ACCEPTED',
-]
 
 type EventBatch = NonNullable<ReturnType<typeof useGameStore.getState>['eventBatch']>
 
@@ -106,7 +103,6 @@ function getPlayMoney(events: GameEvent[]): number {
 export function GameplayPage() {
   const game = useGameStore((state) => state.game)
 
-  useEffect(prepareSounds, [])
   useEffect(prepareCardPictures, [])
 
   useEffect(() => {
@@ -180,19 +176,6 @@ function Game({ game }: { game: GameState }) {
   const questResults = eventBatch && getQuestResults(eventBatch)
 
   const reveal = eventBatch?.events.find((event) => event.type === 'OPPONENT_REVEALED')
-  const soundedBatchId = useRef(eventBatch?.id)
-  useEffect(() => {
-    if (!eventBatch || isAnimating || soundedBatchId.current === eventBatch.id) return
-    soundedBatchId.current = eventBatch.id
-    const types = eventBatch.events.map(({ type }) => type)
-    if (types.includes('RUN_LOST')) playSound('lose')
-    else if (types.includes('ROUND_WON')) playSound('win')
-    else if (getDiscardMoney(eventBatch.events) > 0) playSound('reward')
-    else if (types.some((type) => rewardEvents.includes(type))) playSound('reward')
-    // Lower than in a score, because the target went up.
-    else if (reveal?.card.isRaise) playSound('multiplier', 0.6)
-    else if (types.some((type) => slideEvents.includes(type))) playSound('slide')
-  }, [eventBatch, isAnimating, reveal])
 
   // Leaving the page or starting another run removes the old selection.
   useEffect(() => clear, [clear])
@@ -204,9 +187,11 @@ function Game({ game }: { game: GameState }) {
     if (dispatch({ type, cardIds }) !== null) return
     clear()
     if (type === 'playHand') {
+      playSound('card-play', { delay: isInstant ? 0 : LAUNCH_DELAY })
       playedPlacesRef.current = places
       return
     }
+    playSound('card-discard')
     cardEffectsRef.current?.dissolve([...places.values()])
     if (isInstant || !sealLayerRef.current) return
     // The cards are still in the hand until the next render.
@@ -232,7 +217,9 @@ function Game({ game }: { game: GameState }) {
     if (!isPlaying) return
     const before = useSelectionStore.getState().selectedIds
     toggle(id, config.maxSelectedCards)
-    if (useSelectionStore.getState().selectedIds !== before) playSound('select')
+    const { selectedIds: after } = useSelectionStore.getState()
+    if (after === before) playSound('ui-error')
+    else playSound(after.length > before.length ? 'card-select' : 'card-deselect')
   }
   const restart = (options: { seed?: string; config: GameConfig }) => {
     clear()
@@ -277,6 +264,18 @@ function Game({ game }: { game: GameState }) {
     impact,
     hand: played?.result.handType,
     hasReachedTarget: shownScore >= targetScore,
+  })
+
+  useGameSounds({
+    batch: eventBatch,
+    deck: game.deck,
+    phase,
+    hasOpponent: opponent !== null,
+    stage,
+    step,
+    hasReachedTarget: shownScore >= targetScore,
+    evolution: evolution.phase,
+    isInstant,
   })
 
   const getSigil = (): TableSigil | null => {
@@ -410,13 +409,17 @@ function Game({ game }: { game: GameState }) {
                 sortKey={sortKey}
                 hint={!isWide && hint}
                 onSort={setSortKey}
-                onClear={clear}
+                onClear={() => {
+                  clear()
+                  playSound('card-deselect')
+                }}
                 onSubmit={submit}
                 onSacrifice={(evolvedCardIds, evolutionId) => {
                   const action = { type: 'sacrificeHand', evolvedCardIds, evolutionId } as const
                   const places = getCardPlaces(handRef.current, selectedIds)
                   if (dispatch({ ...action, cardIds: selectedIds }) !== null) return
                   clear()
+                  playSound('card-play')
                   playedPlacesRef.current = places
                 }}
                 onSacrificeDone={() => hintRef.current?.focus()}
