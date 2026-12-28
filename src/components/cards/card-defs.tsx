@@ -52,13 +52,36 @@ function JewelRing() {
   })
 }
 
-function Lilies() {
+/** The lines from the top and the right side to the lily in the corner. */
+function HalfFrame() {
   return (
-    <g clipPath="url(#card-lily-corner)">
-      <g transform="scale(0.1)">
-        <path d={LILY_PETALS_PATH} fill="var(--card-face)" />
-        <path d={LILY_LINES_PATH} fill="var(--card-line)" fillRule="evenodd" />
-      </g>
+    <g transform="scale(0.1)" fill="var(--card-line)" fillRule="evenodd">
+      <path d={LILY_PETALS_PATH} fill="var(--card-face)" />
+      <path d={LILY_LINES_PATH} />
+    </g>
+  )
+}
+
+/** Thin, because it is behind the suits and the pictures. */
+function MagicCircle() {
+  return (
+    <g
+      transform={`translate(${CARD_WIDTH / 2} ${CARD_HEIGHT / 2})`}
+      fill="none"
+      stroke="var(--gold)"
+    >
+      <circle r={92} />
+      <circle r={107} strokeOpacity={0.7} />
+      <path
+        d={
+          getStarPath(0, -99, 9, 21) +
+          getStarPath(0, 99, 9, 21) +
+          getStarPath(-99, 0, 12) +
+          getStarPath(99, 0, 12)
+        }
+        fill="var(--card-face)"
+        stroke="var(--card-line)"
+      />
     </g>
   )
 }
@@ -91,18 +114,16 @@ export function CardDefs() {
         <clipPath id="card-outline">
           <rect width={CARD_WIDTH} height={CARD_HEIGHT} rx={12} />
         </clipPath>
-        <clipPath id="card-lily-corner">
-          <rect x={183} width={70} height={130} />
-        </clipPath>
         <g id="card-base">
           <rect width={CARD_WIDTH} height={CARD_HEIGHT} rx={12} fill="url(#card-paper)" />
           <g fill="none" stroke="var(--gold)">
             <rect x={1} y={1} width={248} height={348} rx={11} strokeWidth={2} />
-            <rect x={8} y={8} width={234} height={334} rx={7} strokeWidth={2.5} />
+            <rect x={8} y={8} width={234} height={334} rx={7} strokeWidth={1.8} />
           </g>
-          <Lilies />
+          <MagicCircle />
+          <HalfFrame />
           <g transform={`rotate(180 ${CARD_WIDTH / 2} ${CARD_HEIGHT / 2})`}>
-            <Lilies />
+            <HalfFrame />
           </g>
         </g>
         <g id="card-awakening">

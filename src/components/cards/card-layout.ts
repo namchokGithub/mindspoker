@@ -6,7 +6,7 @@ export const CARD_HEIGHT = 350
 
 export const isRedSuit = (suit: Suit) => suit === 'hearts' || suit === 'diamonds'
 
-/** The suit below the rank. Both are on the left, because the next card can cover the rest. */
+/** The suit below the rank. The same corner is also at the bottom right, small and upside down. */
 export const INDEX_SUIT = { x: 37, y: 92, size: 37 }
 
 /** The rank in the corner. The J of the font goes below its line, so it is smaller and higher. */
@@ -52,20 +52,20 @@ export const PIPS: Record<PipRank, PipLayout> = {
 
 export const FIGURES: Record<FigureRank, FigureLayout> = {
   A: {
-    x: 69,
-    y: 125,
-    width: 179,
-    height: 209,
-    emblem: { x: 156, y: 228, size: 59, isGold: false },
+    x: 36,
+    y: 71,
+    width: 178,
+    height: 208,
+    emblem: { x: 123, y: 174, size: 59, isGold: false },
   },
-  K: { x: 14, y: 102, width: 232, height: 232 },
-  Q: { x: 19, y: 117, width: 227, height: 217 },
+  K: { x: 23, y: 73, width: 204, height: 204 },
+  Q: { x: 21, y: 75, width: 208, height: 199 },
   J: {
-    x: 33,
-    y: 108,
-    width: 214,
-    height: 226,
-    emblem: { x: 184, y: 271, size: 30, isGold: true },
+    x: 24,
+    y: 69,
+    width: 202,
+    height: 212,
+    emblem: { x: 166, y: 222, size: 29, isGold: true },
   },
 }
 

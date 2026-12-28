@@ -83,14 +83,17 @@ const CardDrawing = memo(function CardDrawing({ rank, suit, sealId }: CardDrawin
       <use href="#card-base" />
       {shape === 'gem' && <use href="#card-awakening" />}
       {!suit ? (
-        <use href="#card-wild" transform="translate(148 205) scale(0.98)" />
+        <use href="#card-wild" transform="translate(125 175) scale(0.86)" />
       ) : isFigure(rank) ? (
         <Figure rank={rank} suit={suit} />
       ) : (
         <Pips rank={rank} suit={suit} />
       )}
-      <RankText rank={rank} {...getIndexRank(rank)} />
-      {suit ? <SuitMark suit={suit} {...INDEX_SUIT} /> : <FourSuits />}
+      <Corner rank={rank} suit={suit} />
+      {/* Smaller, so it stays clear of the clothes of the slimes. */}
+      <g transform={`translate(${CARD_WIDTH - 6} ${CARD_HEIGHT - 6}) rotate(180) scale(0.64)`}>
+        <Corner rank={rank} suit={suit} />
+      </g>
       {sealId && shape && (
         // A new seal gets new elements, so no animation of the old one goes on.
         <g key={sealId} data-seal={sealId}>
@@ -147,6 +150,15 @@ function RankText({ rank, x, y, size }: RankTextProps) {
     >
       {rank}
     </text>
+  )
+}
+
+function Corner({ rank, suit }: Pick<CardDrawingProps, 'rank' | 'suit'>) {
+  return (
+    <>
+      <RankText rank={rank} {...getIndexRank(rank)} />
+      {suit ? <SuitMark suit={suit} {...INDEX_SUIT} /> : <FourSuits />}
+    </>
   )
 }
 
