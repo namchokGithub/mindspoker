@@ -1,51 +1,30 @@
-import {
-  AudioWaveform,
-  ChevronsUp,
-  CirclePlus,
-  Club,
-  Diamond,
-  Gem,
-  HandCoins,
-  Heart,
-  Hourglass,
-  Repeat2,
-  Sparkles,
-  Spade,
-  Zap,
-  type LucideIcon,
-} from 'lucide-react'
-import { motion, useReducedMotionConfig } from 'motion/react'
+import { memo } from 'react'
 
-import { getCardEffectName } from '@/components/cards/card-name'
+import {
+  CARD_HEIGHT,
+  CARD_WIDTH,
+  FIGURES,
+  getIndexRank,
+  INDEX_SUIT,
+  isFigure,
+  isRedSuit,
+  PIPS,
+} from '@/components/cards/card-layout'
+import { getCardPictureUrl } from '@/components/cards/card-pictures'
+import { getSealId, Seal, SEALS, type SealId, type SealShape } from '@/components/cards/card-seals'
+import { SuitMark } from '@/components/cards/suit-mark'
 import { isAnySuit } from '@/content/enhancements'
-import type { EvolutionId } from '@/content/evolutions'
-import type { Card, Suit } from '@/engine'
-import { useMessages } from '@/i18n/use-messages'
+import type { Card, Rank, Suit } from '@/engine'
 import { cn } from '@/lib/utils'
 
-const suitIcons: Record<Suit, LucideIcon> = {
-  spades: Spade,
-  hearts: Heart,
-  clubs: Club,
-  diamonds: Diamond,
-}
+/** In the order of the small suits of a Wild card. */
+const suits: Suit[] = ['spades', 'hearts', 'clubs', 'diamonds']
 
-const enhancementIcons: Record<string, LucideIcon> = {
-  bonus: CirclePlus,
-  power: Zap,
-  crystal: Gem,
-  echo: Repeat2,
-  wild: Sparkles,
+/** Seals are at the bottom left, because the next card can cover the right side in a hand. */
+const sealPlaces: Record<SealShape, string> = {
+  round: 'translate(56 294) scale(0.92)',
+  gem: 'translate(60 283) scale(0.99)',
 }
-
-export const evolutionIcons: Record<EvolutionId, LucideIcon> = {
-  power: ChevronsUp,
-  resonance: AudioWaveform,
-  vigil: Hourglass,
-  tribute: HandCoins,
-}
-
-const isRedSuit = (suit: Suit) => suit === 'hearts' || suit === 'diamonds'
 
 interface CardFaceProps {
   card: Omit<Card, 'id'>
@@ -54,103 +33,166 @@ interface CardFaceProps {
   className?: string
 }
 
-/** The look of a card. The parent sets its width and accessible name. */
+/**
+ * The look of a card. The parent sets its width and accessible name, and the page needs `CardDefs`.
+ */
 export function CardFace({ card, isCompact = false, className }: CardFaceProps) {
-  const t = useMessages()
-  const isStill = useReducedMotionConfig() === true
-  const SuitIcon = suitIcons[card.suit]
-  const EnhancementIcon = card.enhancementId && enhancementIcons[card.enhancementId]
-  const EvolutionIcon =
-    card.evolutionId && (evolutionIcons as Record<string, LucideIcon>)[card.evolutionId]
-  const BadgeIcon = EnhancementIcon || EvolutionIcon
   const isWild = isAnySuit(card)
-  const isRed = !isWild && isRedSuit(card.suit)
-
-  if (isCompact) {
-    return (
-      <span
-        aria-hidden
-        className={cn(
-          '@container flex aspect-5/7 w-full items-center justify-center rounded-sm border border-card-edge bg-card-face text-card-ink',
-          isRed && 'text-suit-red',
-          className,
-        )}
-      >
-        <span className="flex flex-col items-center font-heading text-[length:52cqw] leading-none font-bold">
-          {card.rank}
-          <SuitIcon className="mt-[8%] size-[44cqw] fill-current" />
-        </span>
-      </span>
-    )
-  }
 
   return (
     <span
       aria-hidden
       className={cn(
-        '@container relative flex aspect-5/7 w-full items-center justify-center rounded-lg border border-card-edge bg-card-face text-card-ink shadow-md',
-        isRed && 'text-suit-red',
+        'block aspect-5/7 w-full rounded-card shadow-md',
+        !isWild && isRedSuit(card.suit) ? 'text-suit-red' : 'text-card-ink',
         className,
       )}
     >
-      <span className="absolute inset-[4%] rounded-md border border-card-edge/60" />
-      <span className="absolute top-[7%] left-[10%] flex flex-col items-center font-heading text-[length:26cqw] leading-none font-bold">
-        {card.rank}
-        {!isWild && <SuitIcon className="mt-[10%] size-[17cqw] fill-current" />}
-      </span>
-      {isWild ? (
-        <span className="absolute right-[13%] bottom-[11%] grid grid-cols-2 gap-[3cqw]">
-          {(Object.keys(suitIcons) as Suit[]).map((suit, index) => {
-            const Icon = suitIcons[suit]
-            return (
-              <span key={suit} className="relative">
-                <Icon
-                  className={cn('size-[20cqw] fill-current', isRedSuit(suit) && 'text-suit-red')}
-                />
-                {!isStill && (
-                  // A second color over the first one. Only the opacity changes, which is cheap.
-                  <motion.span
-                    className="absolute inset-0"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: [0, 1, 0] }}
-                    transition={{
-                      duration: 3.2,
-                      delay: index * 0.8,
-                      repeat: Infinity,
-                      repeatDelay: 0.8,
-                      ease: 'easeInOut',
-                    }}
-                  >
-                    <Icon className="size-[20cqw] fill-current text-suit-wild" />
-                  </motion.span>
-                )}
-              </span>
-            )
-          })}
-        </span>
+      {isCompact ? (
+        <CompactDrawing rank={card.rank} suit={card.suit} />
       ) : (
-        <SuitIcon className="absolute right-[13%] bottom-[11%] size-[42cqw] fill-current" />
-      )}
-      {BadgeIcon && (
-        <>
-          {/* On the left, because the next card can cover the right side in a hand. */}
-          <span
-            className={cn(
-              'absolute bottom-[8%] left-[7%] flex size-[30cqw] items-center justify-center',
-              // The shape is different too, so color is not the only sign.
-              EvolutionIcon
-                ? 'rounded-[20%] bg-card-ink text-arcane'
-                : 'rounded-full bg-primary text-primary-foreground',
-            )}
-          >
-            <BadgeIcon className="size-[21cqw]" />
-          </span>
-          {/* Hidden on small cards, where the text would be too small to read. */}
-          <span className="absolute inset-x-0 top-[42%] hidden text-center text-xs leading-none font-semibold text-card-ink @min-[4.5rem]:block">
-            {getCardEffectName(card, t)}
-          </span>
-        </>
+        <CardDrawing
+          rank={card.rank}
+          suit={isWild ? undefined : card.suit}
+          sealId={getSealId(card)}
+        />
       )}
     </span>
+  )
+}
+
+const svgProps = {
+  viewBox: `0 0 ${CARD_WIDTH} ${CARD_HEIGHT}`,
+  // The light of a seal goes over the edge of the card.
+  className: 'block size-full overflow-visible',
+}
+
+interface CardDrawingProps {
+  rank: Rank
+  /** Missing on a Wild card, which has all of them. */
+  suit: Suit | undefined
+  sealId: SealId | undefined
+}
+
+/** Drawn again only when the card itself changes, not when it is selected or scored. */
+const CardDrawing = memo(function CardDrawing({ rank, suit, sealId }: CardDrawingProps) {
+  const shape = sealId && SEALS[sealId].shape
+
+  return (
+    <svg {...svgProps}>
+      <use href="#card-base" />
+      {shape === 'gem' && <use href="#card-awakening" />}
+      {!suit ? (
+        <use href="#card-wild" transform="translate(148 205) scale(0.98)" />
+      ) : isFigure(rank) ? (
+        <Figure rank={rank} suit={suit} />
+      ) : (
+        <Pips rank={rank} suit={suit} />
+      )}
+      <RankText rank={rank} {...getIndexRank(rank)} />
+      {suit ? <SuitMark suit={suit} {...INDEX_SUIT} /> : <FourSuits />}
+      {sealId && shape && (
+        // A new seal gets new elements, so no animation of the old one goes on.
+        <g key={sealId} data-seal={sealId}>
+          <g transform={sealPlaces[shape]}>
+            <Seal id={sealId} />
+            <g data-seal-part="above" />
+          </g>
+          <g data-seal-part="card" />
+        </g>
+      )}
+    </svg>
+  )
+})
+
+const CompactDrawing = memo(function CompactDrawing({ rank, suit }: { rank: Rank; suit: Suit }) {
+  return (
+    <svg {...svgProps}>
+      <rect
+        x={5}
+        y={5}
+        width={CARD_WIDTH - 10}
+        height={CARD_HEIGHT - 10}
+        rx={8}
+        fill="var(--card-face)"
+        stroke="var(--gold)"
+        strokeWidth={10}
+      />
+      {/* The Q of the font has a long tail on the right. */}
+      <RankText rank={rank} x={rank === 'Q' ? 108 : 125} y={160} size={rank === 'Q' ? 125 : 145} />
+      <SuitMark suit={suit} x={125} y={248} size={120} />
+    </svg>
+  )
+})
+
+interface RankTextProps {
+  rank: Rank
+  x: number
+  /** The line that the text stands on. */
+  y: number
+  size: number
+}
+
+function RankText({ rank, x, y, size }: RankTextProps) {
+  return (
+    <text
+      x={x}
+      y={y}
+      textAnchor="middle"
+      fill="currentColor"
+      fontSize={size}
+      // The only rank with two characters must not be wider than the others.
+      {...(rank === '10' && { textLength: size * 0.86, lengthAdjust: 'spacingAndGlyphs' })}
+      className="font-heading font-extrabold"
+    >
+      {rank}
+    </text>
+  )
+}
+
+/** The index of a Wild card, in two rows. */
+function FourSuits() {
+  return suits.map((suit, index) => (
+    <SuitMark
+      key={suit}
+      suit={suit}
+      x={INDEX_SUIT.x + (index % 2 ? 13.5 : -13.5)}
+      y={INDEX_SUIT.y + (index < 2 ? -13 : 15)}
+      size={25}
+      fill={isRedSuit(suit) ? 'var(--suit-red)' : 'var(--card-ink)'}
+    />
+  ))
+}
+
+function Pips({ rank, suit }: { rank: keyof typeof PIPS; suit: Suit }) {
+  const { rows, size, rowGap, columnGap, x, y } = PIPS[rank]
+  return rows.flatMap((count, row) =>
+    Array.from({ length: count }, (_, column) => (
+      <SuitMark
+        key={`${row}-${column}`}
+        suit={suit}
+        x={x + (column - (count - 1) / 2) * columnGap}
+        y={y + (row - (rows.length - 1) / 2) * rowGap}
+        size={size}
+      />
+    )),
+  )
+}
+
+function Figure({ rank, suit }: { rank: keyof typeof FIGURES; suit: Suit }) {
+  const { emblem, ...place } = FIGURES[rank]
+  return (
+    <>
+      <image href={getCardPictureUrl(rank === 'A' ? rank : `${rank}-${suit}`)} {...place} />
+      {emblem && (
+        <SuitMark
+          suit={suit}
+          x={emblem.x}
+          y={emblem.y}
+          size={emblem.size}
+          fill={emblem.isGold ? 'var(--gold)' : undefined}
+        />
+      )}
+    </>
   )
 }

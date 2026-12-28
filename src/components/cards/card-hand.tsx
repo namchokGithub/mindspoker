@@ -109,8 +109,8 @@ export function CardHand({
             exit="leave"
             transition={{ duration: 0.25, ease: 'easeOut' }}
             className={cn(
-              // The focus ring must be above the next cards.
-              'has-focus-visible:z-10',
+              // The focus ring and the light of a seal must be above the next cards.
+              'has-focus-visible:z-10 has-data-playing:z-10',
               index === cards.length - 1
                 ? 'flex-none'
                 : 'min-w-0 flex-[0_1_calc(var(--hand-card)+0.5rem)]',

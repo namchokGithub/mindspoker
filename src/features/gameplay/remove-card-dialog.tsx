@@ -104,7 +104,7 @@ export function RemoveCardDialog({
                       aria-pressed={card.id === selectedId}
                       disabled={problem !== null}
                       onClick={() => setSelectedId(card.id === selectedId ? null : card.id)}
-                      className="block w-11 cursor-pointer rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                      className="block w-11 cursor-pointer rounded-card outline-none focus-visible:ring-3 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       <CardFace
                         card={card}

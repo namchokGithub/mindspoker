@@ -37,7 +37,6 @@
   --animate-float: float 6s ease-in-out infinite;
   --animate-glow: glow 5s ease-in-out infinite;
   --color-suit-red: var(--suit-red);
-  --color-suit-wild: var(--suit-wild);
   --color-felt: var(--felt);
   --color-felt-edge: var(--felt-edge);
   --color-table-rim: var(--table-rim);
@@ -65,6 +64,8 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+  /* The corners of the drawing of a card, at every size. */
+  --radius-card: 4.8% / 3.43%;
 
   @keyframes float {
     50% {
@@ -110,12 +111,14 @@
   /* Magic and evolution. Lighter than the concept color, so it is readable on panels. */
   --arcane: oklch(0.76 0.12 302);
 
-  --card-face: oklch(0.96 0.025 85);
+  /* Ivory paper, which gets darker from the middle to the edge, with golden lines. */
+  --card-face: oklch(0.983 0.0195 87.5);
+  --card-face-mid: oklch(0.9429 0.0314 84.6);
+  --card-face-edge: oklch(0.8989 0.0379 83);
+  --card-line: oklch(0.6644 0.109 76.8);
   --card-edge: oklch(0.74 0.08 80);
-  --card-ink: oklch(0.24 0.05 305);
-  --suit-red: oklch(0.52 0.21 15);
-  /* The suits of a Wild card turn to this color and back. Dark enough for the face of a card. */
-  --suit-wild: oklch(0.52 0.18 300);
+  --card-ink: oklch(0.2324 0.034 322);
+  --suit-red: oklch(0.5244 0.1779 11.1);
 
   --felt: oklch(0.37 0.13 355);
   --felt-edge: oklch(0.27 0.095 345);

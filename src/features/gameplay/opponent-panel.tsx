@@ -1,7 +1,6 @@
 import {
   ArrowUp,
   CircleCheck,
-  CircleHelp,
   DoorClosedLocked,
   Ghost,
   Scale,
@@ -12,6 +11,7 @@ import { AnimatePresence, motion } from 'motion/react'
 
 import { CardFace } from '@/components/cards/card-face'
 import { getCardName } from '@/components/cards/card-name'
+import { getCardPictureUrl } from '@/components/cards/card-pictures'
 import { getOpponent, type OpponentId } from '@/content/opponents'
 import {
   getMaxTargetScore,
@@ -24,7 +24,6 @@ import {
 import { StatusButton } from '@/features/gameplay/status-button'
 import { useMessages } from '@/i18n/use-messages'
 import { formatCompact, formatNumber } from '@/lib/format-number'
-import { cn } from '@/lib/utils'
 
 const opponentIcons: Record<OpponentId, LucideIcon> = {
   gatekeeper: DoorClosedLocked,
@@ -110,7 +109,7 @@ function MiniCards({ opponent: { revealedCards, hiddenCards } }: { opponent: Opp
       </AnimatePresence>
       {hiddenCards.map((_, index) => (
         <span key={`hidden-${revealedCards.length + index}`} className="w-6.5">
-          <CardBack className="rounded-sm" />
+          <CardBack />
         </span>
       ))}
     </span>
@@ -131,17 +130,9 @@ function RaiseMark() {
   )
 }
 
-function CardBack({ className }: { className?: string }) {
-  return (
-    <span
-      className={cn(
-        'flex aspect-5/7 w-full items-center justify-center rounded-lg border border-card-edge bg-primary',
-        className,
-      )}
-    >
-      <CircleHelp aria-hidden className="size-4 text-primary-foreground" />
-    </span>
-  )
+/** The parent has the accessible name. */
+function CardBack() {
+  return <img src={getCardPictureUrl('back')} alt="" className="block aspect-5/7 w-full" />
 }
 
 /** The result of the round that was just won. */

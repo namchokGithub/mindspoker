@@ -2,8 +2,11 @@ import { useReducedMotionConfig } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 
 import { playSound, prepareSounds } from '@/audio/play-sound'
-import { getCardPlaces, type CardPlaces } from '@/components/cards/card-flight'
+import { CardDefs } from '@/components/cards/card-defs'
+import { getCardElements, getCardPlaces, type CardPlaces } from '@/components/cards/card-flight'
 import { CardHand } from '@/components/cards/card-hand'
+import { prepareCardPictures } from '@/components/cards/card-pictures'
+import { playSealAway } from '@/components/cards/play-seal'
 import { CardEffectsLayer, type CardEffects } from '@/components/scene/card-effects-layer'
 import { PalaceBackdrop } from '@/components/scene/palace-backdrop'
 import type { TableSigil } from '@/components/scene/table-effects-layer'
@@ -79,6 +82,13 @@ function getDiscardMoney(events: GameEvent[]): number {
   )
 }
 
+/** The cards with an effect in these events. */
+function getCardSourceIds(events: GameEvent[]): string[] {
+  return events.flatMap((event) =>
+    event.type === 'EFFECT_TRIGGERED' && event.source.type === 'card' ? [event.source.cardId] : [],
+  )
+}
+
 /** Everything that a play earned, which the player sees after the scoring. */
 function getPlayMoney(events: GameEvent[]): number {
   return events.reduce((total, event) => {
@@ -93,6 +103,7 @@ export function GameplayPage() {
   const game = useGameStore((state) => state.game)
 
   useEffect(prepareSounds, [])
+  useEffect(prepareCardPictures, [])
 
   useEffect(() => {
     // Returning to this page continues the current run.
@@ -103,6 +114,7 @@ export function GameplayPage() {
   return (
     <>
       <PalaceBackdrop isQuiet hasPlayEffects />
+      <CardDefs />
       {game && <Game key={game.runId} game={game} />}
     </>
   )
@@ -177,8 +189,16 @@ function Game({ game }: { game: GameState }) {
     const places = getCardPlaces(handRef.current, cardIds)
     if (dispatch({ type, cardIds }) !== null) return
     clear()
-    if (type === 'discardHand') cardEffectsRef.current?.dissolve([...places.values()])
-    else playedPlacesRef.current = places
+    if (type === 'playHand') {
+      playedPlacesRef.current = places
+      return
+    }
+    cardEffectsRef.current?.dissolve([...places.values()])
+    if (isInstant || !sealLayerRef.current) return
+    // The cards are still in the hand until the next render.
+    const { events } = useGameStore.getState().eventBatch!
+    for (const card of getCardElements(handRef.current, getCardSourceIds(events)))
+      playSealAway(sealLayerRef.current, card)
   }
   const discardMoney = eventBatch ? getDiscardMoney(eventBatch.events) : 0
   const hintRef = useRef<HTMLParagraphElement>(null)
@@ -186,6 +206,7 @@ function Game({ game }: { game: GameState }) {
   const tableCardsRef = useRef<HTMLUListElement>(null)
   const deckRef = useRef<HTMLButtonElement>(null)
   const cardEffectsRef = useRef<CardEffects>(null)
+  const sealLayerRef = useRef<HTMLDivElement>(null)
   const stageRef = useRef<HTMLElement>(null)
   /** Where the cards on the table were in the hand. */
   const playedPlacesRef = useRef<CardPlaces>(new Map())
@@ -233,7 +254,9 @@ function Game({ game }: { game: GameState }) {
   useScoringLights({
     stageRef,
     cardEffectsRef,
+    sealLayerRef,
     deck: game.deck,
+    scoringCardIds: played?.result.scoringCardIds,
     stage,
     step,
     impact,
@@ -373,6 +396,12 @@ function Game({ game }: { game: GameState }) {
             onSacrificeDone={() => hintRef.current?.focus()}
           />
         }
+      />
+      {/* Always empty for React. Only the animations of seals add something for a moment. */}
+      <div
+        ref={sealLayerRef}
+        aria-hidden
+        className="pointer-events-none fixed inset-0 z-20 overflow-hidden motion-reduce:hidden"
       />
       <CardEffectsLayer ref={cardEffectsRef} />
       <StageOverlay

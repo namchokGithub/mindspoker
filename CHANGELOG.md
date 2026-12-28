@@ -27,11 +27,12 @@ Unfinished runs from 0.4.0-beta cannot be continued. Profiles, coins, relics, an
 - On wide screens, the number of selected cards is right below the table, and the buttons are centered below the hand.
 - The chips, the multiplier, and the score on the table count up and down when they change.
 - Moving light on the table, with golden dust, and sparks for each scoring step. Each poker hand has its own golden sigil, which is richer for better hands and wakes up when the hand is played. Playing also sends light around the edge of the table.
-- Cards tilt under the pointer and glow when selected. They fly from the deck to the hand, to the table when selected or played, and back to the hand, with golden stars falling from them, and discarded cards break into sparks. Evolving cards light up on the table and go back to the hand, cards that score again show ghosts, and the suits of Wild cards slowly change color.
+- Cards tilt under the pointer and glow when selected. They fly from the deck to the hand, to the table when selected or played, and back to the hand, with golden stars falling from them, and discarded cards break into sparks. Evolving cards light up on the table and go back to the hand, and cards that score again show ghosts.
 - Scoring shows where the points come from. Each card glows with what it adds above it, modifiers light up and send magic to the card or the score they change, and the final score bursts into gold that flies to the total.
 - Effects grow with what happens. Strong plays send out a pulse of magic and legendary ones an explosion, in the color of the hand, gold bursts from the score when it reaches the target, and winning a round or a run has its own celebration.
 - The palace behind the table is brighter. The glass of its window slowly changes, and on wide screens cards float beside the table. Light glows around the table.
-- The badges of special and evolved cards are at the bottom left of the card.
+- New cards on ivory paper with golden lilies. Jacks, queens, and kings are slimes from the royal court, in the color of their suit. The rank and suit are larger, and the cards of opponents have a new back.
+- Special and evolved cards have a golden seal at the bottom left instead of a badge with a name. Each seal has its own animation, which plays when the effect of the card counts.
 - The Settings page has the palace behind it, and explains each setting.
 - The Profiles page shows the emblem of the class and the progress of each profile.
 - The first visit is in Thai, whatever the browser's language. A saved language does not change.

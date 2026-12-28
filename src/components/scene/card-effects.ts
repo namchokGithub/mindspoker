@@ -1,6 +1,11 @@
 import { Sprite, type Texture } from 'pixi.js'
 
 import { FLIGHT_DURATION } from '@/components/cards/card-flight'
+import {
+  getIndexRank,
+  INDEX_SUIT,
+  CARD_WIDTH as LAYOUT_WIDTH,
+} from '@/components/cards/card-layout'
 import { EVOLUTION_PEAK, type CardEffects } from '@/components/scene/card-effects-layer'
 import {
   createContext,
@@ -21,6 +26,7 @@ import {
 import { createScoreEffects } from '@/components/scene/score-effects'
 import { suitPaths } from '@/components/scene/suit-paths'
 import { isAnySuit } from '@/content/enhancements'
+import type { Rank } from '@/engine'
 
 const MAX_CARDS = 5
 /** Sparks start in the cells of a grid, so they come from the whole card. */
@@ -63,7 +69,7 @@ function createCardContext(radius: number): CanvasRenderingContext2D {
 
 /** A solid card of light. */
 function paintLight(): CanvasRenderingContext2D {
-  const context = createCardContext(20)
+  const context = createCardContext(8)
   const gradient = context.createRadialGradient(80, 112, 0, 80, 112, 138)
   gradient.addColorStop(0, 'white')
   gradient.addColorStop(0.45, 'white')
@@ -75,9 +81,9 @@ function paintLight(): CanvasRenderingContext2D {
   return context
 }
 
-/** A violet copy of a card, with the rank and suit in the places of `CardFace`. */
-function paintGhost(rank: string, suitPath?: string): CanvasRenderingContext2D {
-  const context = createCardContext(16)
+/** A violet copy of a card, with the rank and suit in the places of `CardFace`, and a large suit. */
+function paintGhost(rank: Rank, suitPath?: string): CanvasRenderingContext2D {
+  const context = createCardContext(8)
   context.fillStyle = context.strokeStyle = context.shadowColor = getToken('arcane')
   context.globalAlpha = 0.45
   context.fill()
@@ -90,18 +96,23 @@ function paintGhost(rank: string, suitPath?: string): CanvasRenderingContext2D {
   context.shadowBlur = 0
   context.strokeStyle = getToken('card-ink')
   context.lineJoin = 'round'
-  context.font = "700 48px 'Cinzel Variable', serif"
+  context.scale(CARD_WIDTH / LAYOUT_WIDTH, CARD_WIDTH / LAYOUT_WIDTH)
+  const { x, y, size } = getIndexRank(rank)
+  context.font = `800 ${size}px 'Cinzel Variable', serif`
   context.textAlign = 'center'
-  context.textBaseline = 'top'
-  context.strokeText(rank, 36, 18)
-  context.fillText(rank, 36, 18)
-  if (suitPath) {
-    const suit = new Path2D(suitPath)
-    context.translate(72, 132)
-    context.scale(67 / 24, 67 / 24)
-    context.lineWidth = 2
+  context.lineWidth = 8
+  context.strokeText(rank, x, y)
+  context.fillText(rank, x, y)
+  if (!suitPath) return context
+  const suit = new Path2D(suitPath)
+  for (const place of [INDEX_SUIT, { x: 158, y: 205, size: 110 }]) {
+    context.save()
+    context.translate(place.x - place.size / 2, place.y - place.size / 2)
+    context.scale(place.size / 24, place.size / 24)
+    context.lineWidth = (8 * 24) / place.size
     context.stroke(suit)
     context.fill(suit)
+    context.restore()
   }
   return context
 }

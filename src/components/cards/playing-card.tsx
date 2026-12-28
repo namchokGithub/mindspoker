@@ -61,13 +61,13 @@ export function PlayingCard({
         data-card-id={card.id}
         variants={lift}
         transition={{ type: 'spring', stiffness: 500, damping: 30 }}
-        className="relative block rounded-lg group-focus-visible:ring-4 group-focus-visible:ring-ring"
+        className="relative block rounded-card group-focus-visible:ring-4 group-focus-visible:ring-ring"
       >
         <motion.span
           aria-hidden
           variants={glow}
           transition={{ duration: 0.18 }}
-          className="absolute inset-0 rounded-lg shadow-[0_0_1rem_0.1875rem_var(--gold)]"
+          className="absolute inset-0 rounded-card shadow-[0_0_1rem_0.1875rem_var(--gold)]"
         />
         <CardFace card={card} className={cn(selected && 'ring-3 ring-gold')} />
       </motion.span>

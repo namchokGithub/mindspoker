@@ -1,8 +1,9 @@
 import { Flame } from 'lucide-react'
 import { useState } from 'react'
 
-import { CardFace, evolutionIcons } from '@/components/cards/card-face'
+import { CardFace } from '@/components/cards/card-face'
 import { getCardName } from '@/components/cards/card-name'
+import { Seal } from '@/components/cards/card-seals'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -172,7 +173,7 @@ function SacrificeForm({ game, cardIds, preview, onSacrifice }: SacrificeFormPro
                       aria-label={getCardName(card, t)}
                       aria-pressed={isSelected}
                       onClick={() => toggle(cardId)}
-                      className="block w-full cursor-pointer rounded-lg transition-transform outline-none focus-visible:ring-4 focus-visible:ring-ring active:scale-[0.97] motion-reduce:transition-none"
+                      className="block w-full cursor-pointer rounded-card transition-transform outline-none focus-visible:ring-4 focus-visible:ring-ring active:scale-[0.97] motion-reduce:transition-none"
                     >
                       {face}
                     </button>
@@ -190,27 +191,26 @@ function SacrificeForm({ game, cardIds, preview, onSacrifice }: SacrificeFormPro
             {t.sacrifice.chooseEvolution}
           </h3>
           <div className="grid gap-2 sm:grid-cols-2">
-            {availableEvolutions.map(({ id }) => {
-              const Icon = evolutionIcons[id]
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  aria-pressed={id === evolutionId}
-                  onClick={() => setEvolutionId(id)}
-                  className={cn(
-                    'flex min-h-11 cursor-pointer flex-col rounded-lg panel px-3 py-2 text-left transition-colors outline-none hover:border-gold/60 hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring active:scale-[0.98] motion-reduce:transition-none',
-                    id === evolutionId && 'border-gold ring-2 ring-gold',
-                  )}
-                >
-                  <span className="flex items-center gap-1.5 font-medium">
-                    <Icon aria-hidden className="size-4 shrink-0 text-arcane" />
-                    {t.evolutionNames[id]}
-                  </span>
+            {availableEvolutions.map(({ id }) => (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={id === evolutionId}
+                onClick={() => setEvolutionId(id)}
+                className={cn(
+                  'flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg panel px-3 py-2 text-left transition-colors outline-none hover:border-gold/60 hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring active:scale-[0.98] motion-reduce:transition-none',
+                  id === evolutionId && 'border-gold ring-2 ring-gold',
+                )}
+              >
+                <svg aria-hidden viewBox="-54 -60 108 120" className="h-10 w-9 shrink-0">
+                  <Seal id={`evolution-${id}`} />
+                </svg>
+                <span>
+                  <span className="block font-medium">{t.evolutionNames[id]}</span>
                   <span className="text-muted-foreground">{t.evolutionDescriptions[id]}</span>
-                </button>
-              )
-            })}
+                </span>
+              </button>
+            ))}
           </div>
         </section>
       </div>

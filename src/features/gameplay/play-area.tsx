@@ -367,13 +367,22 @@ function TableCards({
           key={card.id}
           aria-label={getCardName(card, t)}
           className={cn(
-            'relative w-(--table-card) transition-transform duration-150 motion-reduce:transition-none',
+            // The light of a seal must be above the next cards.
+            'relative w-(--table-card) transition-transform duration-150 motion-reduce:transition-none has-data-playing:z-10',
             !highlightedCardIds.includes(card.id) && 'brightness-60',
             isPreview && 'opacity-90',
             card.id === activeCardId && 'z-10 -translate-y-1 wide:-translate-y-2',
           )}
         >
           <span data-card-id={card.id} className="relative block">
+            {/* Only around the card, so it does not change the colors of the card and its seal. */}
+            <span
+              aria-hidden
+              className={cn(
+                'absolute inset-0 rounded-card shadow-[0_0_1.5rem_0.375rem_var(--gold)] transition-opacity',
+                card.id === activeCardId ? 'duration-75' : 'opacity-0 duration-500',
+              )}
+            />
             <CardFace
               // The game state already has the evolved card.
               card={
@@ -382,13 +391,6 @@ function TableCards({
                   : card
               }
               className={cn(card.id === activeCardId && 'ring-3 ring-gold')}
-            />
-            <span
-              aria-hidden
-              className={cn(
-                'absolute inset-0 rounded-lg bg-gold-light/20 shadow-[0_0_1.5rem_0.375rem_var(--gold)] transition-opacity',
-                card.id === activeCardId ? 'duration-75' : 'opacity-0 duration-500',
-              )}
             />
           </span>
           <AnimatePresence>
@@ -400,7 +402,7 @@ function TableCards({
                 animate={{ x: '-50%', y: 0, scale: 1, opacity: 1 }}
                 exit={{ x: '-50%', y: -18, opacity: 0, transition: { duration: 0.3 } }}
                 transition={{ type: 'spring', stiffness: 700, damping: 24 }}
-                className="absolute bottom-[90%] left-1/2 z-10 rounded-full border border-gold/60 bg-background/90 px-2 font-score text-[length:clamp(0.8125rem,calc(var(--table-card)*0.24),1.25rem)] leading-normal font-bold whitespace-nowrap text-gold-light"
+                className="absolute bottom-[97%] left-1/2 z-10 rounded-full border border-gold/60 bg-background/90 px-2 font-score text-[length:clamp(0.8125rem,calc(var(--table-card)*0.24),1.25rem)] leading-normal font-bold whitespace-nowrap text-gold-light"
               >
                 {activeText}
               </motion.span>
@@ -412,7 +414,7 @@ function TableCards({
         <li
           key={index}
           aria-hidden
-          className="aspect-5/7 w-(--table-card) rounded-lg border border-dashed border-card-edge/50 bg-background/15"
+          className="aspect-5/7 w-(--table-card) rounded-card border border-dashed border-card-edge/50 bg-background/15"
         />
       ))}
     </ul>
