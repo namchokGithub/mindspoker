@@ -37,6 +37,7 @@ import { getStagePhase } from '@/features/gameplay/stage-phase'
 import { StageStatus } from '@/features/gameplay/stage-status'
 import { useEvolution } from '@/features/gameplay/use-evolution'
 import { useScoreSequence } from '@/features/gameplay/use-score-sequence'
+import { useDrawChoice } from '@/features/gameplay/use-draw-choice'
 import { useScoringLights } from '@/features/gameplay/use-scoring-lights'
 import { useMessages } from '@/i18n/use-messages'
 import { useMediaQuery } from '@/lib/use-media-query'
@@ -146,6 +147,15 @@ function Game({ game }: { game: GameState }) {
   const sacrificed = eventBatch?.events.find((event) => event.type === 'HAND_SACRIFICED') ?? null
   const evolution = useEvolution(sacrificed ? eventBatch?.id : undefined, isInstant)
 
+  const drawnPlacesRef = useRef<CardPlaces>(new Map())
+  const drawOptionsRef = useRef<HTMLUListElement>(null)
+  const draw = useDrawChoice(eventBatch, game.drawPile.length, (drawnIds) => {
+    const options = drawOptionsRef.current
+    drawnPlacesRef.current = getCardPlaces(options, drawnIds)
+    // The button that has the focus goes away.
+    if (options?.contains(document.activeElement)) hintRef.current?.focus()
+  })
+
   const [openedBatchId] = useState(eventBatch?.id)
   const [seenVictoryId, setSeenVictoryId] = useState(eventBatch?.id)
   const phase = getStagePhase(game, {
@@ -213,6 +223,7 @@ function Game({ game }: { game: GameState }) {
   const select = (id: string) => {
     skip()
     evolution.skip()
+    draw.finish()
     // The skipped play may have ended the round.
     if (!isPlaying) return
     const before = useSelectionStore.getState().selectedIds
@@ -281,13 +292,14 @@ function Game({ game }: { game: GameState }) {
   const waitingCardIds =
     isAnimating && eventBatch
       ? eventBatch.events.flatMap((event) => (event.type === 'CARDS_DRAWN' ? event.cardIds : []))
-      : []
+      : draw.drawnIds
   // Evolved cards are on the table until everyone has seen their new look.
   const awayCardIds = evolution.phase ? (sacrificed?.evolvedCardIds ?? []) : waitingCardIds
   // The controls look the same whether or not the play ended the round.
-  const shownGame: GameState = isAnimating
-    ? { ...game, status: 'playing', drawPile: [...waitingCardIds, ...game.drawPile] }
-    : game
+  const shownGame: GameState =
+    isAnimating || draw.choice
+      ? { ...game, status: 'playing', drawPile: [...waitingCardIds, ...game.drawPile] }
+      : game
   const hint = <SelectionHint game={shownGame} selectedIds={selectedIds} hintRef={hintRef} />
 
   return (
@@ -338,7 +350,7 @@ function Game({ game }: { game: GameState }) {
             cardsRef={tableCardsRef}
             handRef={handRef}
             deckRef={deckRef}
-            drawPileCount={shownGame.drawPile.length}
+            drawPileCount={shownGame.drawPile.length - (draw.choice?.options.length ?? 0)}
             discardMoney={selectedIds.length === 0 ? discardMoney : 0}
             step={step}
             canSkip={isAnimating}
@@ -350,13 +362,17 @@ function Game({ game }: { game: GameState }) {
             playedPlacesRef={playedPlacesRef}
             cardEffectsRef={cardEffectsRef}
             onSkip={skip}
+            drawChoice={draw.choice}
+            drawOptionsRef={drawOptionsRef}
+            onChooseDraw={draw.choose}
+            onChooseRest={draw.chooseRest}
           />
         }
         hint={isWide && hint}
         modifiers={
           <ModifierBar
             modifiers={game.modifiers}
-            canReorder={isPlaying && !isAnimating}
+            canReorder={isPlaying && !isAnimating && !draw.choice}
             activeId={getActiveModifierId(step)}
             isVertical={isPhoneLandscape}
             onReorder={(modifierIds) => dispatch({ type: 'reorderModifiers', modifierIds })}
@@ -367,6 +383,7 @@ function Game({ game }: { game: GameState }) {
             handRef={handRef}
             deckRef={deckRef}
             tableRef={tableCardsRef}
+            drawnPlacesRef={drawnPlacesRef}
             cardEffectsRef={cardEffectsRef}
             leavesToTable={(played ?? sacrificed) !== null}
             cards={sortCards(

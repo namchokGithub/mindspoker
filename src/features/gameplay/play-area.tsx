@@ -28,9 +28,11 @@ import {
   type ScoringResult,
   type ScoringStep,
 } from '@/engine'
+import { DrawOptions } from '@/features/gameplay/draw-options'
 import { PokerTable } from '@/features/gameplay/poker-table'
 import { getContributions, type Contribution } from '@/features/gameplay/score-breakdown'
 import { ScoreFactors } from '@/features/gameplay/score-factors'
+import type { DrawChoice } from '@/features/gameplay/use-draw-choice'
 import type { EvolutionPhase } from '@/features/gameplay/use-evolution'
 import type { Messages } from '@/i18n/en'
 import { useMessages } from '@/i18n/use-messages'
@@ -77,6 +79,11 @@ interface PlayAreaProps {
   playedPlacesRef: RefObject<CardPlaces>
   cardEffectsRef: RefObject<CardEffects | null>
   onSkip: () => void
+  /** Shown instead of the played cards, until the player has chosen new cards after a discard. */
+  drawChoice: DrawChoice | null
+  drawOptionsRef: RefObject<HTMLUListElement | null>
+  onChooseDraw: (slot: number) => void
+  onChooseRest: () => void
 }
 
 function getHandLabel({ handType, handLevel }: ScoringResult, t: Messages): string {
@@ -163,7 +170,16 @@ interface TableText {
 }
 
 function getTableText(
-  { game, preview, lastPlayed, lastSacrifice, discardMoney, step, impact }: PlayAreaProps,
+  {
+    game,
+    preview,
+    lastPlayed,
+    lastSacrifice,
+    discardMoney,
+    step,
+    impact,
+    drawChoice,
+  }: PlayAreaProps,
   t: Messages,
 ): TableText {
   const result = (preview ?? lastPlayed)?.result
@@ -207,7 +223,11 @@ function getTableText(
     }
   }
   return {
-    label: game.status === 'playing' && t.table.empty,
+    label: drawChoice
+      ? drawChoice.remaining > 0
+        ? t.table.chooseCards(drawChoice.remaining)
+        : t.table.cardsChosen
+      : game.status === 'playing' && t.table.empty,
     score: discardMoney > 0 && (
       <span className="text-[0.8em] text-gold">
         {t.evolutionNames.tribute}: {t.effects.addMoney(discardMoney)}
@@ -230,6 +250,7 @@ export function PlayArea(props: PlayAreaProps) {
     playedPlacesRef,
     cardEffectsRef,
   } = props
+  const { drawChoice, drawOptionsRef, onChooseDraw, onChooseRest } = props
   const shown = preview ?? lastPlayed
   const { label, score, contributions = [] } = getTableText(props, t)
   const activeCardId =
@@ -243,24 +264,37 @@ export function PlayArea(props: PlayAreaProps) {
     <section aria-label={t.table.label} aria-live={step ? 'off' : 'polite'} className="h-full">
       <PokerTable burst={burst} sigil={sigil} deckRef={deckRef} drawPileCount={drawPileCount}>
         <div className="table-rows isolate">
-          <TableCards
-            listRef={cardsRef}
-            label={preview ? t.table.selectedCards : t.table.playedCards}
-            cards={((shown ?? lastSacrifice)?.cardIds ?? []).map((cardId) =>
-              game.deck.find(({ id }) => id === cardId)!,
-            )}
-            slotCount={game.config.maxSelectedCards}
-            highlightedCardIds={shown?.result.scoringCardIds ?? lastSacrifice?.evolvedCardIds ?? []}
-            isPreview={preview !== null}
-            evolution={!shown && lastSacrifice ? evolution : undefined}
-            activeCardId={activeCardId}
-            activeText={step && getChangeText(step, t)}
-            stepId={burst?.id}
-            handRef={handRef}
-            playId={playId}
-            playedPlacesRef={playedPlacesRef}
-            cardEffectsRef={cardEffectsRef}
-          />
+          {drawChoice ? (
+            <DrawOptions
+              listRef={drawOptionsRef}
+              deckRef={deckRef}
+              cardEffectsRef={cardEffectsRef}
+              choice={drawChoice}
+              deck={game.deck}
+              onChoose={onChooseDraw}
+            />
+          ) : (
+            <TableCards
+              listRef={cardsRef}
+              label={preview ? t.table.selectedCards : t.table.playedCards}
+              cards={((shown ?? lastSacrifice)?.cardIds ?? []).map((cardId) =>
+                game.deck.find(({ id }) => id === cardId)!,
+              )}
+              slotCount={game.config.maxSelectedCards}
+              highlightedCardIds={
+                shown?.result.scoringCardIds ?? lastSacrifice?.evolvedCardIds ?? []
+              }
+              isPreview={preview !== null}
+              evolution={!shown && lastSacrifice ? evolution : undefined}
+              activeCardId={activeCardId}
+              activeText={step && getChangeText(step, t)}
+              stepId={burst?.id}
+              handRef={handRef}
+              playId={playId}
+              playedPlacesRef={playedPlacesRef}
+              cardEffectsRef={cardEffectsRef}
+            />
+          )}
           <p className="max-w-full self-center truncate px-2 text-[length:clamp(0.875rem,min(7cqh,4.2cqw),1.25rem)] leading-tight font-semibold">
             {label}
           </p>
@@ -278,6 +312,14 @@ export function PlayArea(props: PlayAreaProps) {
           {canSkip ? (
             <Button variant="ghost" className="h-11 min-w-24 px-6" onClick={onSkip}>
               {t.table.skip}
+            </Button>
+          ) : drawChoice ? (
+            <Button
+              variant="outline"
+              className={cn('h-11 min-w-24 px-6', drawChoice.remaining === 0 && 'invisible')}
+              onClick={onChooseRest}
+            >
+              {t.table.chooseForMe}
             </Button>
           ) : (
             contributions.length > 0 && (

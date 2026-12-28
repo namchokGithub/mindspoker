@@ -165,6 +165,11 @@ export const en = {
     lastPlayed: 'Last played',
     skip: 'Skip',
     empty: 'Select cards to see their score.',
+    drawOptions: 'Face-down cards',
+    drawOption: (position: number, count: number) => `Face-down card ${position} of ${count}`,
+    chooseCards: (count: number) => `Choose ${count} ${count === 1 ? 'card' : 'cards'}`,
+    cardsChosen: 'Your new cards',
+    chooseForMe: 'Choose for me',
   },
 
   effects: {

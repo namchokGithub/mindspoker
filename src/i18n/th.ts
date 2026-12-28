@@ -140,6 +140,11 @@ export const th: Messages = {
     lastPlayed: 'เล่นล่าสุด',
     skip: 'ข้าม',
     empty: 'เลือกไพ่เพื่อดูคะแนน',
+    drawOptions: 'ไพ่คว่ำ',
+    drawOption: (position, count) => `ไพ่คว่ำใบที่ ${position} จาก ${count}`,
+    chooseCards: (count) => `เลือกไพ่คว่ำ ${count} ใบ`,
+    cardsChosen: 'ไพ่ใหม่ของคุณ',
+    chooseForMe: 'เลือกให้เลย',
   },
 
   effects: {

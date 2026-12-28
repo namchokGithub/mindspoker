@@ -6,6 +6,7 @@ import {
   flyFrom,
   getCardElements,
   getCardPlaces,
+  type CardPlaces,
 } from '@/components/cards/card-flight'
 import { PlayingCard } from '@/components/cards/playing-card'
 import type { CardEffects } from '@/components/scene/card-effects-layer'
@@ -19,6 +20,8 @@ interface CardHandProps {
   deckRef: RefObject<HTMLElement | null>
   /** Has one element for each slot. Cards come back from here. */
   tableRef: RefObject<HTMLElement | null>
+  /** Where new cards were on the table, when they are no longer there. Used once. */
+  drawnPlacesRef: RefObject<CardPlaces>
   cardEffectsRef: RefObject<CardEffects | null>
   cards: Card[]
   selectedIds: string[]
@@ -42,6 +45,7 @@ export function CardHand({
   handRef,
   deckRef,
   tableRef,
+  drawnPlacesRef,
   cardEffectsRef,
   cards,
   selectedIds,
@@ -61,13 +65,17 @@ export function CardHand({
   useLayoutEffect(() => {
     const before = seen.current
     seen.current = { cardIds, selectedIds }
+    const drawnPlaces = drawnPlacesRef.current
+    drawnPlacesRef.current = new Map()
     const deck = deckRef.current?.getBoundingClientRect()
     if (isStill || !deck) return
 
     const newIds = cardIds.filter((id) => !before.cardIds.includes(id))
     // An evolved card is still on the table when it comes back.
     const tablePlaces = getCardPlaces(tableRef.current, newIds)
-    const places = new Map(newIds.map((id) => [id, tablePlaces.get(id) ?? deck]))
+    const places = new Map(
+      newIds.map((id) => [id, drawnPlaces.get(id) ?? tablePlaces.get(id) ?? deck]),
+    )
     // A card that is no longer selected comes back from its slot.
     before.selectedIds.forEach((id, slot) => {
       const place = tableRef.current?.children[slot]?.getBoundingClientRect()
