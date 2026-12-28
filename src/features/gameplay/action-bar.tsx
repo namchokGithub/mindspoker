@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import type { EvolutionId } from '@/content/evolutions'
 import { applyAction, type GameState } from '@/engine'
+import { PlayButton } from '@/features/gameplay/play-button'
 import { SacrificeDialog } from '@/features/gameplay/sacrifice-dialog'
 import type { SortKey } from '@/features/gameplay/sort-cards'
 import { useMessages } from '@/i18n/use-messages'
@@ -21,8 +22,9 @@ interface ActionBarProps {
   onSacrificeDone: () => void
 }
 
-// Only icons on narrow screens.
-const toolClass = 'h-11 min-w-11 px-2 phone-landscape:min-w-0'
+// Quiet, because they only help with the hand. Only icons on narrow screens.
+const toolClass =
+  'h-11 min-w-11 self-center bg-background/60 px-2 text-muted-foreground phone-landscape:min-w-0'
 const toolLabelClass = 'sr-only wide:not-sr-only'
 
 /** The actions keep their places in every state. Outside a round, they are disabled. */
@@ -51,10 +53,10 @@ export function ActionBar({
   const SortIcon = nextSortKey === 'suit' ? Spade : ArrowDown10
 
   return (
-    // In the wide layout, the five buttons have the same width, so the main one is in the center.
-    <div className="grid h-full grid-cols-[auto_minmax(0,1fr)_auto] grid-rows-[2.75rem_2.75rem] gap-(--stage-gap) wide:mx-auto wide:max-w-4xl wide:grid-cols-5 wide:grid-rows-[2.75rem] phone-landscape:grid-cols-2 phone-landscape:grid-rows-[minmax(0,1fr)_auto_2.75rem]">
+    // In the wide layout, the main button is in the center, between two buttons on each side.
+    <div className="grid h-full grid-cols-[auto_minmax(0,1fr)_auto] grid-rows-[2.75rem_3rem] gap-(--stage-gap) wide:mx-auto wide:max-w-4xl wide:grid-cols-[1fr_1fr_1.8fr_1fr_1fr] wide:grid-rows-[3.25rem] wide:items-center phone-landscape:grid-cols-2 phone-landscape:grid-rows-[minmax(0,1fr)_auto_2.75rem]">
       <Button
-        variant="outline"
+        variant="ghost"
         className={toolClass}
         disabled={!isPlaying}
         onClick={() => onSort(nextSortKey)}
@@ -66,7 +68,7 @@ export function ActionBar({
       </Button>
       {hint}
       <Button
-        variant="outline"
+        variant="ghost"
         className={toolClass}
         disabled={selectedIds.length === 0}
         onClick={onClear}
@@ -74,15 +76,15 @@ export function ActionBar({
         <Eraser aria-hidden />
         <span className={toolLabelClass}>{t.game.clear}</span>
       </Button>
-      <div className="col-span-3 mx-auto grid w-full max-w-xl grid-cols-3 gap-(--stage-gap) phone-landscape:-order-1 phone-landscape:col-span-2 phone-landscape:grid-cols-1">
-        <Button
-          className="h-11 px-1"
+      <div className="col-span-3 mx-auto grid w-full max-w-xl grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)] items-center gap-(--stage-gap) wide:contents phone-landscape:-order-1 phone-landscape:col-span-2 phone-landscape:grid-cols-1">
+        <PlayButton
           disabled={playError !== null}
+          isComplete={selectedIds.length === game.config.maxSelectedCards}
           aria-describedby={playError ? 'action-hint' : undefined}
           onClick={() => onSubmit('playHand')}
         >
           {t.game.playHand}
-        </Button>
+        </PlayButton>
         <Button
           variant="secondary"
           className="h-11 px-1"

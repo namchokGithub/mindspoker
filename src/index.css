@@ -218,7 +218,7 @@
       'table' minmax(0, 1fr)
       'modifiers' 2.75rem
       'hand' var(--hand-height)
-      'actions' calc(5.5rem + var(--stage-gap)) / minmax(0, 1fr);
+      'actions' calc(5.75rem + var(--stage-gap)) / minmax(0, 1fr);
   }
   /* Only the wide layout has a line for the hint. In the others, it is between the buttons. */
   .game-stage > [data-zone='hint'] {
@@ -248,7 +248,7 @@
         'hint' 1.25rem
         'modifiers' 2.75rem
         'hand' var(--hand-height)
-        'actions' 2.75rem / minmax(0, 1fr);
+        'actions' 3.25rem / minmax(0, 1fr);
     }
   }
   @variant phone-landscape {

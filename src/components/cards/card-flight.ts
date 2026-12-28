@@ -3,6 +3,8 @@ import type { CardEffects } from '@/components/scene/card-effects-layer'
 
 /** In seconds. */
 export const FLIGHT_DURATION = 0.45
+/** In seconds. Played cards wait for the flash of the play button before they leave. */
+export const LAUNCH_DELAY = 0.1
 /** In seconds, between two cards that leave one after another. */
 export const FLIGHT_INTERVAL = 0.05
 

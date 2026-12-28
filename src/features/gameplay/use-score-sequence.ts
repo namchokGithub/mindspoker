@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 
 import { playSound } from '@/audio/play-sound'
-import { FLIGHT_DURATION } from '@/components/cards/card-flight'
+import { FLIGHT_DURATION, LAUNCH_DELAY } from '@/components/cards/card-flight'
 import { DELIVERY_ARRIVAL } from '@/components/scene/card-effects-layer'
 import type { TableBurst } from '@/components/scene/table-effects-layer'
 import type { GameEvent } from '@/engine'
@@ -54,7 +54,7 @@ export function useScoreSequence(batch: EventBatch | null, isInstant: boolean) {
     const timer = setTimeout(
       () => setPosition({ batchId, index: index + 1 }),
       // The first step also gives the cards time to land on the table.
-      ending?.duration ?? (index === 0 ? FLIGHT_DURATION * 1000 : stepDuration),
+      ending?.duration ?? (index === 0 ? (LAUNCH_DELAY + FLIGHT_DURATION) * 1000 : stepDuration),
     )
     return () => clearTimeout(timer)
   }, [batchId, index, step, ending, stepCount])

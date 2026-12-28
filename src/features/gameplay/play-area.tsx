@@ -7,6 +7,7 @@ import {
   flyFrom,
   getCardElements,
   getCardPlaces,
+  LAUNCH_DELAY,
   turnCard,
   type CardPlaces,
 } from '@/components/cards/card-flight'
@@ -403,7 +404,8 @@ function TableCards({
       const from = places.get(element.dataset.cardId!)!
       // Selecting happens often, so only a play turns the card around.
       const turn = isPlayed ? 'spin' : 'lean'
-      flyFrom(element, from, index * FLIGHT_INTERVAL, turn, cardEffectsRef.current)
+      const launch = isPlayed && !evolution ? LAUNCH_DELAY : 0
+      flyFrom(element, from, launch + index * FLIGHT_INTERVAL, turn, cardEffectsRef.current)
     })
     // When a card before them is gone, the others move to their new slots.
     if (isPreview && !isPlayed) {
