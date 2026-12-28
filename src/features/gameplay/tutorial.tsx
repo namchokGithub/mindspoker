@@ -1,3 +1,4 @@
+import { useReducedMotionConfig } from 'motion/react'
 import { Dialog as DialogPrimitive } from 'radix-ui'
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react'
 
@@ -16,9 +17,52 @@ interface TutorialProps {
   onClosed: () => void
 }
 
+type Zone = (typeof tutorialSteps)[number]['zone']
+
+/** Right next to the lit zone in every layout, and never above it. */
+const cardPlaces: Record<Zone, string> = {
+  hud: 'row-[status-start/actions-end] self-start phone-landscape:row-[hud] phone-landscape:self-center phone-landscape:justify-self-start',
+  hand: 'row-[header-start/modifiers-end] self-end phone-landscape:row-[status-start/table-end]',
+  // Phones held sideways have little room below the table, so the card is a flat bar there.
+  table:
+    'col-span-full row-[modifiers-start/actions-end] self-start wide:row-[hint-start/actions-end] phone-landscape:my-0 phone-landscape:row-[hand] phone-landscape:w-full phone-landscape:max-w-none phone-landscape:grid-cols-[minmax(0,1fr)_auto] phone-landscape:self-end phone-landscape:py-1.5',
+  actions:
+    'row-[header-start/hand-end] self-end phone-landscape:row-[actions] phone-landscape:self-center phone-landscape:justify-self-end',
+  // In the wide layout, the buttons are on the right.
+  header:
+    'row-[hud-start/actions-end] self-start wide:justify-self-end phone-landscape:row-[status-start/actions-end] phone-landscape:justify-self-start',
+}
+
+const MOVE = { duration: 350, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+
+/** The size changes too, instead of a scale, because a scale would distort the edge and the shadow. */
+function moveLight(light: HTMLElement, from: DOMRect) {
+  const to = light.getBoundingClientRect()
+  light.animate(
+    [
+      {
+        left: `${from.left - to.left}px`,
+        top: `${from.top - to.top}px`,
+        width: `${from.width}px`,
+        height: `${from.height}px`,
+      },
+      { left: '0px', top: '0px', width: `${to.width}px`, height: `${to.height}px` },
+    ],
+    MOVE,
+  )
+}
+
+function moveCard(card: HTMLElement, from: DOMRect) {
+  const to = card.getBoundingClientRect()
+  const x = from.left + from.width / 2 - (to.left + to.width / 2)
+  const y = from.top + from.height / 2 - (to.top + to.height / 2)
+  card.animate([{ transform: `translate(${x}px, ${y}px)` }, { transform: 'none' }], MOVE)
+}
+
 /**
  * Explains one zone of the stage at a time. The light and the card are in the grid of the stage, so
- * they follow every layout without measuring, and they move nothing.
+ * they follow every layout, and they move nothing else. Between the steps, both glide to the next
+ * zone.
  */
 export function Tutorial({ config, stageRef, onFinish, onClosed }: TutorialProps) {
   const t = useMessages()
@@ -28,10 +72,34 @@ export function Tutorial({ config, stageRef, onFinish, onClosed }: TutorialProps
   const openedAt = useRef(Infinity)
   const [index, setIndex] = useState(0)
   const nextRef = useRef<HTMLButtonElement>(null)
+  const lightRef = useRef<HTMLDivElement>(null)
+  const cardRef = useRef<HTMLDivElement>(null)
+  /** Where the light and the card were when the step changed. */
+  const placesRef = useRef<{ light: DOMRect; card: DOMRect }>(null)
+  const isInstant = useReducedMotionConfig() === true
   const { id, zone } = tutorialSteps[index]
   const isLast = index === tutorialSteps.length - 1
 
+  useLayoutEffect(() => {
+    const places = placesRef.current
+    placesRef.current = null
+    const light = lightRef.current
+    const card = cardRef.current
+    if (!places || !light || !card) return
+    // A rapid tap can change the step during a move.
+    for (const element of [light, card])
+      element.getAnimations().forEach((animation) => animation.cancel())
+    moveLight(light, places.light)
+    moveCard(card, places.card)
+  }, [index])
+
   const goTo = (nextIndex: number) => {
+    if (!isInstant && lightRef.current && cardRef.current) {
+      placesRef.current = {
+        light: lightRef.current.getBoundingClientRect(),
+        card: cardRef.current.getBoundingClientRect(),
+      }
+    }
     setIndex(nextIndex)
     // The back button goes away on the first step.
     nextRef.current?.focus()
@@ -44,22 +112,20 @@ export function Tutorial({ config, stageRef, onFinish, onClosed }: TutorialProps
       <DialogPrimitive.Portal container={stage}>
         {/* The shadow darkens everything around the zone. The stage cuts it off at its edges. */}
         <DialogPrimitive.Overlay
-          className="z-50 animate-in rounded-lg shadow-[0_0_0_100vmax_color-mix(in_oklch,var(--background)_78%,transparent)] fade-in-0 motion-reduce:animate-none"
+          className="relative z-50 animate-in fade-in-0 motion-reduce:animate-none"
           style={{ gridArea: zone }}
         >
           <div
-            key={id}
-            className="size-full animate-in rounded-lg shadow-[0_0_0_2px_var(--gold),0_0_1.25rem_0.25rem_color-mix(in_oklch,var(--gold)_45%,transparent)] duration-200 fade-in-0 motion-reduce:animate-none"
+            ref={lightRef}
+            className="absolute top-0 left-0 size-full rounded-lg shadow-[0_0_0_2px_var(--gold),0_0_1.25rem_0.25rem_color-mix(in_oklch,var(--gold)_45%,transparent),0_0_0_100vmax_color-mix(in_oklch,var(--background)_78%,transparent)]"
           />
         </DialogPrimitive.Overlay>
         <DialogPrimitive.Content
+          ref={cardRef}
           data-slot="dialog-content"
           className={cn(
-            'z-50 grid w-full max-w-[26rem] animate-in gap-x-3 gap-y-2 justify-self-center rounded-xl panel-royal p-4 text-sm text-popover-foreground outline-none fade-in-0 motion-reduce:animate-none phone-landscape:gap-y-1 phone-landscape:p-3',
-            zone === 'table'
-              ? // Phones held sideways have little room below the table, so the card is a flat bar there.
-                'col-span-full row-[modifiers-start/actions-end] self-center phone-landscape:row-[hand] phone-landscape:max-w-none phone-landscape:grid-cols-[minmax(0,1fr)_auto] phone-landscape:self-end phone-landscape:py-1.5'
-              : 'col-[table] row-[status-start/modifiers-end] self-center phone-landscape:row-[status-start/table-end]',
+            'z-50 col-[table] my-2 grid w-full max-w-[26rem] animate-in gap-x-3 gap-y-2 justify-self-center rounded-xl panel-royal p-4 text-sm text-popover-foreground outline-none fade-in-0 motion-reduce:animate-none phone-landscape:w-[calc(100%-1rem)] phone-landscape:gap-y-1 phone-landscape:p-3',
+            cardPlaces[zone],
           )}
           onClickCapture={(event) => {
             // The rest of a rapid tap on the menu must not skip the tutorial.
