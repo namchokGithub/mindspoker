@@ -2,7 +2,7 @@
 
 Finished work, latest first. Remaining work is in `docs/IMPLEMENTATION_PLAN.md`.
 
-## 0.5.0-beta - Unreleased
+## 0.5.0-beta - 2026-12-28
 
 Unfinished runs from 0.4.0-beta cannot be continued. Profiles, coins, relics, and records are kept.
 

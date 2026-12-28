@@ -92,7 +92,7 @@ Finished work is listed in [`CHANGELOG.md`](CHANGELOG.md), and remaining work in
 
 ## License
 
-All rights reserved. See [`LICENSE`](LICENSE). Third-party software and fonts keep their own licenses.
+All rights reserved. See [`LICENSE`](LICENSE). Third-party software and fonts keep their own licenses, which every build collects in `third-party-licenses.md` next to the game.
 
 ---
 
