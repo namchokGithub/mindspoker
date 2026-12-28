@@ -1,3 +1,6 @@
+import { ArrowLeft } from 'lucide-react'
+import { Link } from 'react-router'
+
 import { Button } from '@/components/ui/button'
 import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { getChallenge } from '@/content/challenges'
@@ -19,7 +22,7 @@ export function ShopOverlay({ game, onAction }: OverlayProps) {
 
   return (
     <>
-      <RunHeader game={game}>
+      <RunHeader game={game} hasMenuLink={false}>
         <DialogTitle
           ref={headingRef}
           tabIndex={-1}
@@ -61,12 +64,17 @@ export function ShopOverlay({ game, onAction }: OverlayProps) {
         )}
       </div>
 
-      <Button
-        className="mx-auto h-11 w-full max-w-md"
-        onClick={() => onAction({ type: 'nextRound' })}
-      >
-        {t.game.nextRound}
-      </Button>
+      <div className="mx-auto flex w-full max-w-xl gap-2">
+        <Button asChild variant="outline" className="h-11 px-4 sm:px-6">
+          <Link to="/">
+            <ArrowLeft aria-hidden />
+            {t.backToMenu}
+          </Link>
+        </Button>
+        <Button className="h-11 flex-1" onClick={() => onAction({ type: 'nextRound' })}>
+          {t.game.nextRound}
+        </Button>
+      </div>
     </>
   )
 }

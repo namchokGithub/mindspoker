@@ -21,23 +21,44 @@ export interface OverlayProps {
   onReplay: () => void
 }
 
+const bodyPadding =
+  'pt-[max(0.5rem,env(safe-area-inset-top))] pr-[max(0.5rem,env(safe-area-inset-right))] pb-[max(0.5rem,env(safe-area-inset-bottom))] pl-[max(0.5rem,env(safe-area-inset-left))]'
+
+const sizes = {
+  /** As high as its content. */
+  dialog: { dialog: '', body: 'max-h-[calc(100svh-1rem)] gap-4 p-5' },
+  /**
+   * Covers the screen, except in the wide layout. There, it has a fixed height, so buying something
+   * does not move it.
+   */
+  window: {
+    dialog:
+      'below-wide:inset-0 below-wide:translate-0 below-wide:rounded-none below-wide:border-0 below-wide:bg-background/92 below-wide:bg-none below-wide:shadow-none max-w-none sm:max-w-none wide:h-[min(43rem,100svh-2rem)] wide:max-w-[min(64rem,100vw-2rem)]',
+    body: cn('h-full sm:gap-4 wide:p-6', bodyPadding),
+  },
+  full: {
+    dialog: 'inset-0 max-w-none translate-0 rounded-none border-0 shadow-none sm:max-w-none',
+    body: cn('mx-auto h-full max-w-6xl justify-center sm:gap-4', bodyPadding),
+  },
+}
+
 interface Overlay {
   Content: ComponentType<OverlayProps>
-  isFullScreen?: boolean
+  size: keyof typeof sizes
   className?: string
 }
 
 /** The other phases show the stage alone. */
 const overlays: Partial<Record<StagePhase, Overlay>> = {
-  victory: { Content: VictoryOverlay, className: 'sm:max-w-md' },
-  reward: { Content: RewardPicker, className: 'sm:max-w-2xl' },
-  shop: { Content: ShopOverlay, isFullScreen: true, className: 'bg-background/92 bg-none' },
+  victory: { Content: VictoryOverlay, size: 'dialog', className: 'sm:max-w-md' },
+  reward: { Content: RewardPicker, size: 'dialog', className: 'sm:max-w-2xl' },
+  shop: { Content: ShopOverlay, size: 'window' },
   runWon: {
     Content: RunWonOverlay,
-    isFullScreen: true,
+    size: 'full',
     className: 'bg-background/30 bg-radial from-felt/85 to-transparent',
   },
-  runLost: { Content: RunLostOverlay, className: 'sm:max-w-xl' },
+  runLost: { Content: RunLostOverlay, size: 'dialog', className: 'sm:max-w-xl' },
 }
 
 interface StageOverlayProps extends OverlayProps {
@@ -55,19 +76,14 @@ interface StageOverlayProps extends OverlayProps {
 export function StageOverlay({ phase, celebration, onClosed, ...props }: StageOverlayProps) {
   const overlay = overlays[phase]
   if (!overlay) return null
-  const { Content, isFullScreen = false, className } = overlay
+  const { Content, size, className } = overlay
 
   return (
     <Dialog open>
       <DialogContent
         showCloseButton={false}
         backdrop={celebration && <CelebrationLayer celebration={celebration} />}
-        className={cn(
-          'block p-0',
-          isFullScreen &&
-            'inset-0 max-w-none translate-0 rounded-none border-0 shadow-none sm:max-w-none',
-          className,
-        )}
+        className={cn('block p-0', sizes[size].dialog, className)}
         onEscapeKeyDown={(event) => event.preventDefault()}
         onInteractOutside={(event) => event.preventDefault()}
         onCloseAutoFocus={(event) => {
@@ -75,14 +91,7 @@ export function StageOverlay({ phase, celebration, onClosed, ...props }: StageOv
           onClosed()
         }}
       >
-        <OverlayBody
-          key={phase}
-          className={
-            isFullScreen
-              ? 'mx-auto h-full max-w-6xl justify-center pt-[max(0.5rem,env(safe-area-inset-top))] pr-[max(0.5rem,env(safe-area-inset-right))] pb-[max(0.5rem,env(safe-area-inset-bottom))] pl-[max(0.5rem,env(safe-area-inset-left))] sm:gap-4'
-              : 'max-h-[calc(100svh-1rem)] gap-4 p-5'
-          }
-        >
+        <OverlayBody key={phase} className={sizes[size].body}>
           <Content {...props} />
         </OverlayBody>
       </DialogContent>

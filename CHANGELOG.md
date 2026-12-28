@@ -22,7 +22,7 @@ Unfinished runs from 0.4.0-beta cannot be continued. Profiles, coins, relics, an
 - The Quests page shows the story as a timeline, with the current quest largest and a button to work on it. Wide screens show the chosen chapter beside the timeline. Completed quests take less space.
 - The Relics page shows the three slots at the top, apart from the collection. The collection can be filtered by status and class, and starts with the class of the player. Every relic has an icon.
 - The gameplay page is a fixed stage. The table, hand, and buttons keep their places in every state, and the hand always stays on one line. Phones held sideways have their own layout.
-- Winning a round, choosing a reward, the shop, and the end of a run appear above the table instead of below it. The contracts are inside the shop.
+- Winning a round, choosing a reward, the shop, and the end of a run appear above the table instead of below it. The contracts are inside the shop, which is a window on wide screens.
 - The table has straight sides and round ends, with a padded rim and an inner track. Upright phones show half of it, as seen from the seat of the player.
 - On wide screens, the number of selected cards is right below the table, and the buttons are centered below the hand.
 - The chips, the multiplier, and the score on the table count up and down when they change.

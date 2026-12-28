@@ -12,6 +12,8 @@
 @custom-variant tall (@media (min-height: 900px));
 /* The two layouts of the game stage besides the narrow one. */
 @custom-variant wide (@media (min-width: 64rem) and (min-height: 560px));
+/* `not-wide` would be a broken media query. */
+@custom-variant below-wide (@media not all and (min-width: 64rem) and (min-height: 560px));
 @custom-variant phone-landscape (@media (orientation: landscape) and (max-height: 559px));
 /* Both of them, which have room for a whole table. */
 @custom-variant racetrack (@media ((min-width: 64rem) and (min-height: 560px)) or ((orientation: landscape) and (max-height: 559px)));

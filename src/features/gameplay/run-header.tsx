@@ -15,12 +15,19 @@ interface RunHeaderProps {
   game: GameState
   /** The history leaves out the latest play until its score is known. */
   isScoring?: boolean
+  /** False when the way back to the menu is somewhere else. */
+  hasMenuLink?: boolean
   /** Next to the button that leaves the page. Missing in a narrow column, which only has buttons. */
   children?: ReactNode
 }
 
 /** The way back to the menu, and read-only details of the run. */
-export function RunHeader({ game, isScoring = false, children }: RunHeaderProps) {
+export function RunHeader({
+  game,
+  isScoring = false,
+  hasMenuLink = true,
+  children,
+}: RunHeaderProps) {
   const t = useMessages()
   const actions = useGameStore((state) => state.actions)
 
@@ -30,11 +37,13 @@ export function RunHeader({ game, isScoring = false, children }: RunHeaderProps)
         children ? 'flex items-center gap-1 wide:gap-2' : 'grid grid-cols-2 gap-(--stage-gap)'
       }
     >
-      <Button asChild variant="ghost" className="h-11 min-w-11 px-0">
-        <Link to="/" aria-label={t.backToMenu}>
-          <ArrowLeft aria-hidden />
-        </Link>
-      </Button>
+      {hasMenuLink && (
+        <Button asChild variant="ghost" className="h-11 min-w-11 px-0">
+          <Link to="/" aria-label={t.backToMenu}>
+            <ArrowLeft aria-hidden />
+          </Link>
+        </Button>
+      )}
       {children && <div className="mr-auto min-w-0">{children}</div>}
       <CompendiumDialog
         trigger={
