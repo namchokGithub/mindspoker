@@ -17,6 +17,8 @@ const profilesSchema = z.object({
       classId: z.catch(z.enum(classIds), 'wanderer'),
       ownedRelicIds: relicList,
       relicIds: relicList,
+      // Missing in profiles from before the tutorial, which do not need it.
+      needsTutorial: z.catch(z.optional(z.boolean()), undefined),
     }),
   ),
 })

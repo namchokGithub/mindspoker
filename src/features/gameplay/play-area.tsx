@@ -12,6 +12,7 @@ import {
   type CardPlaces,
 } from '@/components/cards/card-flight'
 import { getCardEffectName, getCardName } from '@/components/cards/card-name'
+import { ScoreFactors } from '@/components/compendium/score-factors'
 import { RollingNumber } from '@/components/rolling-number'
 import {
   EVOLUTION_PEAK,
@@ -32,7 +33,6 @@ import {
 import { DrawOptions } from '@/features/gameplay/draw-options'
 import { PokerTable } from '@/features/gameplay/poker-table'
 import { getContributions, type Contribution } from '@/features/gameplay/score-breakdown'
-import { ScoreFactors } from '@/features/gameplay/score-factors'
 import type { DrawChoice } from '@/features/gameplay/use-draw-choice'
 import type { EvolutionPhase } from '@/features/gameplay/use-evolution'
 import type { Messages } from '@/i18n/en'

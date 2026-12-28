@@ -17,12 +17,13 @@ import { useId, useMemo, useState } from 'react'
 
 import { getCardName } from '@/components/cards/card-name'
 import { MiniCards } from '@/components/cards/mini-cards'
+import { CompendiumScroll } from '@/components/compendium/compendium-dialog'
+import { ScoreFactors } from '@/components/compendium/score-factors'
 import { getContract } from '@/content/contracts'
 import { getEvolution } from '@/content/evolutions'
 import { getModifier } from '@/content/modifiers'
 import { getOpponent } from '@/content/opponents'
 import { getRaise, type Card, type GameAction, type GameState, type Reward } from '@/engine'
-import { CompendiumScroll } from '@/features/gameplay/compendium-dialog'
 import {
   getAllCards,
   getRoundHistory,
@@ -31,7 +32,6 @@ import {
   type RoundHistory,
   type RoundStatus,
 } from '@/features/gameplay/round-history'
-import { ScoreFactors } from '@/features/gameplay/score-factors'
 import type { Messages } from '@/i18n/en'
 import { useMessages } from '@/i18n/use-messages'
 import { formatNumber } from '@/lib/format-number'

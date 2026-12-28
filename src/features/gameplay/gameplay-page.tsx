@@ -36,6 +36,7 @@ import { SoundButton } from '@/features/gameplay/sound-button'
 import { StageOverlay } from '@/features/gameplay/stage-overlay'
 import { getStagePhase } from '@/features/gameplay/stage-phase'
 import { StageStatus } from '@/features/gameplay/stage-status'
+import { Tutorial } from '@/features/gameplay/tutorial'
 import { useEvolution } from '@/features/gameplay/use-evolution'
 import { useScoreSequence } from '@/features/gameplay/use-score-sequence'
 import { useDrawChoice } from '@/features/gameplay/use-draw-choice'
@@ -44,6 +45,7 @@ import { useMessages } from '@/i18n/use-messages'
 import { useMediaQuery } from '@/lib/use-media-query'
 import { useGameStore } from '@/stores/game-store'
 import { createNextRunConfig } from '@/stores/next-run-config'
+import { getActiveProfile, useProfilesStore } from '@/stores/profiles-store'
 
 const slideEvents: GameEvent['type'][] = ['CARDS_DRAWN', 'SHOP_REROLLED', 'CARD_REMOVED']
 
@@ -136,6 +138,7 @@ function Game({ game }: { game: GameState }) {
   const startRun = useGameStore((state) => state.startRun)
   const isPhoneLandscape = useMediaQuery(PHONE_LANDSCAPE)
   const isWide = useMediaQuery(WIDE)
+  const needsTutorial = useProfilesStore((state) => getActiveProfile(state)?.needsTutorial)
 
   const { config, opponent } = game
   const isPlaying = game.status === 'playing'
@@ -429,6 +432,15 @@ function Game({ game }: { game: GameState }) {
         className="pointer-events-none fixed inset-0 z-20 overflow-hidden motion-reduce:hidden"
       />
       <CardEffectsLayer ref={cardEffectsRef} />
+      {/* Challenges change the rules, so the tutorial waits for a normal run. */}
+      {needsTutorial && !challengeId && phase === 'playing' && (
+        <Tutorial
+          config={config}
+          stageRef={stageRef}
+          onFinish={useProfilesStore.getState().finishTutorial}
+          onClosed={() => hintRef.current?.focus()}
+        />
+      )}
       <StageOverlay
         phase={phase}
         celebration={celebration}

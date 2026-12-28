@@ -100,7 +100,7 @@ export function StageOverlay({ phase, celebration, onClosed, ...props }: StageOv
 }
 
 /** Long enough to ignore the rest of a rapid tap on the screen before. */
-const IGNORE_CLICKS_MS = 400
+export const IGNORE_CLICKS_MS = 400
 
 /** Mounted again for each phase, so no overlay can be confirmed by a tap that was meant for another. */
 function OverlayBody({ className, children }: { className: string; children: ReactNode }) {

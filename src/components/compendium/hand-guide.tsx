@@ -12,8 +12,7 @@ import {
   type Rank,
   type Suit,
 } from '@/engine'
-import { CompendiumScroll } from '@/features/gameplay/compendium-dialog'
-import { ScoreFactors } from '@/features/gameplay/score-factors'
+import { ScoreFactors } from '@/components/compendium/score-factors'
 import { useMessages } from '@/i18n/use-messages'
 import { formatNumber } from '@/lib/format-number'
 import { useMediaQuery } from '@/lib/use-media-query'
@@ -92,26 +91,26 @@ function parseExample(example: string): Card[] {
   }))
 }
 
+/** The parts of the game that change what a hand is worth. */
+type HandGuideGame = Pick<GameState, 'config' | 'modifiers' | 'handLevels'>
+
 /** A compact list. On narrow screens, each hand opens to show its description. */
-export function HandGuide({ game }: { game: GameState }) {
-  const t = useMessages()
+export function HandGuide({ game }: { game: HandGuideGame }) {
   // The same width as the md classes below.
   const isWide = useMediaQuery('(min-width: 48rem)')
 
   return (
-    <CompendiumScroll label={t.guide.title}>
-      <ul className="grid gap-1.5 md:grid-flow-col md:grid-cols-2 md:grid-rows-5 md:gap-2">
-        {guide.map((entry) => (
-          <GuideItem key={entry.handType} entry={entry} game={game} isExpandable={!isWide} />
-        ))}
-      </ul>
-    </CompendiumScroll>
+    <ul className="grid gap-1.5 md:grid-flow-col md:grid-cols-2 md:grid-rows-5 md:gap-2">
+      {guide.map((entry) => (
+        <GuideItem key={entry.handType} entry={entry} game={game} isExpandable={!isWide} />
+      ))}
+    </ul>
   )
 }
 
 interface GuideItemProps {
   entry: GuideEntry
-  game: GameState
+  game: HandGuideGame
   /** Hides the description behind a button. */
   isExpandable: boolean
 }

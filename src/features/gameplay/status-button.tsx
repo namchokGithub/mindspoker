@@ -4,7 +4,7 @@ import {
   CompendiumDialog,
   CompendiumScroll,
   type CompendiumDialogProps,
-} from '@/features/gameplay/compendium-dialog'
+} from '@/components/compendium/compendium-dialog'
 import { cn } from '@/lib/utils'
 
 interface StatusButtonProps extends Omit<CompendiumDialogProps, 'trigger' | 'size'> {

@@ -9,6 +9,7 @@ import type { OpponentId } from '@/content/opponents'
 import type { ModifierId } from '@/content/modifiers'
 import type { ChapterId, QuestId } from '@/content/quests'
 import type { RelicId } from '@/content/relics'
+import type { TutorialStepId } from '@/content/tutorial'
 import type { GameConfig, GameRules, PokerHandType, Suit } from '@/engine'
 
 type HandSizes = Pick<GameRules, 'flushSize' | 'straightSize' | 'straightGaps'>
@@ -285,6 +286,44 @@ export const en = {
       'Strongest first. The base score is chips × multiplier, and scoring cards add their chips.',
     level: (level: number) => `Level ${level}`,
     evolves: (count: number) => `A sacrifice evolves ${count} ${count === 1 ? 'card' : 'cards'}.`,
+  },
+
+  /** The steps are shown beside the part of the page they explain, and as a list in the guide. */
+  tutorial: {
+    title: 'How to play',
+    guideDescription: 'The rules in short, and every poker hand.',
+    progress: (step: number, total: number) => `Step ${step} of ${total}`,
+    skip: 'Skip',
+    back: 'Back',
+    next: 'Next',
+    start: 'Start playing',
+    steps: {
+      target: {
+        title: 'Reach the target',
+        text: ({ playsPerRound }: GameConfig) =>
+          `You can play ${playsPerRound} hands each round. Your total score must reach the target before they run out.`,
+      },
+      cards: {
+        title: 'Choose your cards',
+        text: ({ minSelectedCards, maxSelectedCards }: GameConfig) =>
+          `Tap ${minSelectedCards} to ${maxSelectedCards} cards to make a poker hand. Stronger hands score more.`,
+      },
+      score: {
+        title: 'How scoring works',
+        text: () =>
+          'Your score is chips × multiplier. Select cards, and the table shows their score before you play.',
+      },
+      actions: {
+        title: 'Play, discard, or sacrifice',
+        text: () =>
+          'Play a hand to score, or discard to swap cards. A sacrifice also uses 1 play and scores nothing, but it evolves cards for the rest of the run.',
+      },
+      rounds: {
+        title: 'Win every round',
+        text: ({ rounds }: GameConfig) =>
+          `Between rounds, choose a reward and visit the shop, and win all ${rounds.length} rounds to win the run. The Guide button with the book shows every poker hand.`,
+      },
+    } satisfies Record<TutorialStepId, { title: string; text: (config: GameConfig) => string }>,
   },
 
   history: {

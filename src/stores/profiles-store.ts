@@ -23,6 +23,8 @@ export interface Profile {
    * the player switches back. Use getUsedRelicIds for the ones that work.
    */
   relicIds: RelicId[]
+  /** Set for new profiles, so missing in profiles from before the tutorial. */
+  needsTutorial?: boolean
 }
 
 export interface ProfileData {
@@ -56,6 +58,8 @@ interface ProfilesState {
    * the relic does not work with the class.
    */
   toggleRelic: (id: RelicId) => void
+  /** The active profile does not see the tutorial again. */
+  finishTutorial: () => void
   /** Selects another profile when the active one is removed. */
   remove: (id: string) => void
 }
@@ -163,6 +167,7 @@ export const useProfilesStore = create<ProfilesState>()((set, get) => {
         classId: 'wanderer' as const,
         ownedRelicIds: [],
         relicIds: [],
+        needsTutorial: true,
       }
       activate([...profiles, profile], profile.id)
     },
@@ -210,6 +215,8 @@ export const useProfilesStore = create<ProfilesState>()((set, get) => {
           ? { relicIds: addRelic(profile, id) }
           : {}
       }),
+
+    finishTutorial: () => updateActive(() => ({ needsTutorial: false })),
 
     remove: (id) => {
       const { activeId } = get()

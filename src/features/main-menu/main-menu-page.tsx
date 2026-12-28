@@ -1,4 +1,5 @@
 import {
+  BookOpen,
   CircleCheck,
   Gem,
   Play,
@@ -20,6 +21,7 @@ import { getCompletedQuests, quests } from '@/content/quests'
 import { RELIC_SLOTS } from '@/content/relics'
 import { ClassPicker } from '@/features/main-menu/class-picker'
 import { GameLogo } from '@/features/main-menu/game-logo'
+import { GuideDialog } from '@/features/main-menu/guide-dialog'
 import type { MenuState } from '@/features/main-menu/menu-state'
 import { ProfileBadge } from '@/features/main-menu/profile-badge'
 import { useMessages } from '@/i18n/use-messages'
@@ -215,6 +217,14 @@ export function MainMenuPage() {
                   />
                 </Link>
               </RoyalButton>
+              <GuideDialog
+                trigger={
+                  <RoyalButton tone="secondary" className="col-span-3 min-h-12">
+                    <BookOpen aria-hidden className="size-4.5 text-gold" />
+                    {t.guide.button}
+                  </RoyalButton>
+                }
+              />
             </div>
           </nav>
         )}

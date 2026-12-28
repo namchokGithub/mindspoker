@@ -11,6 +11,8 @@ Unfinished runs from 0.4.0-beta cannot be continued. Profiles, coins, relics, an
 - Opponents in rounds 3 and 6, and in every third round of Endless. After each play or sacrifice that does not win the round, the opponent reveals a card that may raise the target. Beating one pays $3. Challenges do not have opponents.
 - Three quests about beating opponents, worth 60 coins.
 - Eight more relics. Broken Compass lets a straight skip a rank, Echo Crystal rewards playing the same hand type twice in a row, and each class has a relic of its own.
+- A short tutorial in the first run of a new profile that is not a challenge. Five steps light up one part of the page at a time and explain it, and it can be skipped at once. Profiles from before do not see it.
+- A guide in the main menu, with the same five steps and all poker hands.
 - Class stories. Each class has two scenes with their own goals, which together pay for the relic of that class.
 - A button on the gameplay page and in the shop that turns the sound on or off.
 - A seventh chapter of the story, after all class stories, and three relics that only the story gives.

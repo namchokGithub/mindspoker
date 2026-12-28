@@ -2,11 +2,11 @@ import { ArrowLeft, BookOpen, History, Layers, type LucideIcon } from 'lucide-re
 import type { ComponentProps, ReactNode } from 'react'
 import { Link } from 'react-router'
 
+import { CompendiumDialog, CompendiumScroll } from '@/components/compendium/compendium-dialog'
+import { HandGuide } from '@/components/compendium/hand-guide'
 import { Button } from '@/components/ui/button'
 import type { GameState } from '@/engine'
-import { CompendiumDialog } from '@/features/gameplay/compendium-dialog'
 import { DeckView } from '@/features/gameplay/deck-view'
-import { HandGuide } from '@/features/gameplay/hand-guide'
 import { RunHistory } from '@/features/gameplay/run-history'
 import { SoundButton } from '@/features/gameplay/sound-button'
 import { useMessages } from '@/i18n/use-messages'
@@ -72,7 +72,9 @@ export function RunHeader({
         description={t.guide.description}
         size="guide"
       >
-        <HandGuide game={game} />
+        <CompendiumScroll label={t.guide.title}>
+          <HandGuide game={game} />
+        </CompendiumScroll>
       </CompendiumDialog>
       <CompendiumDialog
         trigger={<InfoButton icon={History} label={t.history.button} />}

@@ -8,7 +8,7 @@ import type {
 } from './types'
 
 /** Applies the rule changes of every modifier, from left to right. */
-export function getActiveRules(state: GameState): GameRules {
+export function getActiveRules(state: Pick<GameState, 'config' | 'modifiers'>): GameRules {
   const rules = { ...state.config.rules }
   for (const { definitionId } of state.modifiers) {
     const definition = state.config.modifierDefinitions.find(({ id }) => id === definitionId)
