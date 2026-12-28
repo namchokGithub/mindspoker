@@ -48,6 +48,19 @@ export const router = createBrowserRouter(
         import('@/features/settings/settings-page').then((m) => ({ default: m.SettingsPage })),
       ),
     },
+    // A tool for developers. Neither the page nor its code is in the production build.
+    ...(import.meta.env.DEV
+      ? [
+          {
+            path: '/audio',
+            element: lazyPage(() =>
+              import('@/features/audio-playground/audio-playground-page').then((m) => ({
+                default: m.AudioPlaygroundPage,
+              })),
+            ),
+          },
+        ]
+      : []),
     { path: '*', element: <Navigate to="/" replace /> },
   ],
   // The app may be served from a subfolder, such as /mindspoker/ on GitHub Pages.
