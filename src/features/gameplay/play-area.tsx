@@ -311,8 +311,9 @@ export function PlayArea(props: PlayAreaProps) {
           >
             {score}
           </p>
-          {/* On the half table, the room on the right is for the pile and the chips. */}
-          <div className="group/row relative flex w-full max-w-[min(100%,max(20rem,165cqh))] items-center gap-2 pr-11 pl-2 racetrack:pr-2">
+          {/* On the half table, the room on the right is for the chips and `DeckPile`, whose place and
+              width are in the second part. */}
+          <div className="group/row relative flex w-full max-w-[min(100%,max(20rem,165cqh))] items-center gap-2 pr-[max(2.75rem,calc(3.5cqw+min(11.8cqw,14cqh)+0.25rem))] pl-2 racetrack:pr-2">
             <HandMemo
               memo={memo}
               selected={preview}

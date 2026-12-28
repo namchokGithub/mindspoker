@@ -19,6 +19,7 @@ Unfinished runs from 0.4.0-beta cannot be continued. Profiles, coins, relics, an
 - Volume settings for everything, the music, and the sound effects. The first volume is 67%.
 - A button on the gameplay page and in the shop that turns the sound on or off.
 - A seventh chapter of the story, after all class stories, and three relics that only the story gives.
+- A shared link to the game shows a picture of the main menu.
 
 ### Changed
 
@@ -63,6 +64,7 @@ Unfinished runs from 0.4.0-beta cannot be continued. Profiles, coins, relics, an
 - Opening the game in a second tab stops the first one, which can take over again with one button. Before, the tabs overwrote each other's progress.
 - Selecting the first card no longer freezes the picture for a moment.
 - Dialogs no longer grow or slide when the system asks for less motion. Before, only the setting in the game stopped this.
+- On upright phones, the details of the score no longer run under the pile of cards.
 
 ## 0.4.0-beta - 2026-12-27
 
