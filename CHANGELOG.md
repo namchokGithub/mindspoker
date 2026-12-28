@@ -47,6 +47,7 @@ Unfinished runs from 0.4.0-beta cannot be continued. Profiles, coins, relics, an
 - The Profiles page shows the emblem of the class and the progress of each profile.
 - The first visit is in Thai, whatever the browser's language. A saved language does not change.
 - The Relics page marks relics that only work from the next run, because the run in progress started without them.
+- Text can no longer be selected, so a double click does not highlight it. Text fields still work as usual.
 
 ### Fixed
 

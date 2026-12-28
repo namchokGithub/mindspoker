@@ -361,6 +361,13 @@
   }
   body {
     @apply bg-background text-foreground;
+    /* Rapid clicks and drags must not highlight text. */
+    @apply select-none;
+  }
+  /* Safari cannot type in a field that inherits the rule above. */
+  input,
+  textarea {
+    @apply select-text;
   }
   html {
     @apply font-sans;

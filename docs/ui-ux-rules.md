@@ -11,6 +11,7 @@ Rules for all MindsPoker screens and components. The visual direction describes 
 ## Input
 
 - Make tap or click the primary input. Anything revealed on hover must also be available on touch and keyboard.
+- Text cannot be selected, so a double click or a drag never highlights it. Only text fields allow it.
 - Treat dragging as optional. Provide tap and keyboard alternatives with the same result.
 - Give buttons and cards a tappable area of at least 44×44 CSS pixels. The hand is the one exception: it always stays on one line, so on narrow screens its cards overlap. At least 24px of each card must stay exposed at 320px wide, with its rank and suit.
 - Explain why an action is unavailable, using visible text near the control.
