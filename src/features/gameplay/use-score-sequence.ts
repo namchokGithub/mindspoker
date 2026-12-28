@@ -29,11 +29,11 @@ interface EventBatch {
  */
 export function useScoreSequence(batch: EventBatch | null, isInstant: boolean) {
   // A batch that already exists when the page opens has been seen before, so it stays at Infinity.
-  const [progress, setProgress] = useState({ batchId: batch?.id, index: Infinity })
+  const [position, setPosition] = useState({ batchId: batch?.id, index: Infinity })
 
   const played = batch?.events.find((event) => event.type === 'HAND_PLAYED') ?? null
   const stepCount = played?.result.steps.length ?? 0
-  const index = progress.batchId === batch?.id ? progress.index : 0
+  const index = position.batchId === batch?.id ? position.index : 0
   const isShown = played !== null && !isInstant
   const step = isShown ? played.result.steps[index] : undefined
   const ending = isShown ? endings[index - stepCount] : undefined
@@ -51,7 +51,7 @@ export function useScoreSequence(batch: EventBatch | null, isInstant: boolean) {
     if (!step && !ending) return
     const stepDuration = Math.min(MAX_STEP_MS, MAX_TOTAL_MS / stepCount)
     const timer = setTimeout(
-      () => setProgress({ batchId, index: index + 1 }),
+      () => setPosition({ batchId, index: index + 1 }),
       // The first step also gives the cards time to land on the table.
       ending?.duration ?? (index === 0 ? MAX_STEP_MS : stepDuration),
     )
@@ -72,9 +72,11 @@ export function useScoreSequence(batch: EventBatch | null, isInstant: boolean) {
     stage,
     /** Undefined when the steps are over. */
     step,
+    /** How much of the steps has been shown, from 0 to 1. */
+    progress: Math.min((index + 1) / Math.max(stepCount, 1), 1),
     burst,
     skip: () => {
-      if (stage) setProgress({ batchId, index: stepCount + endings.length })
+      if (stage) setPosition({ batchId, index: stepCount + endings.length })
     },
   }
 }

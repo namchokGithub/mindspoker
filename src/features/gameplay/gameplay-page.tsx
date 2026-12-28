@@ -6,6 +6,7 @@ import { getCardPlaces, type CardPlaces } from '@/components/cards/card-flight'
 import { CardHand } from '@/components/cards/card-hand'
 import { CardEffectsLayer, type CardEffects } from '@/components/scene/card-effects-layer'
 import { PalaceBackdrop } from '@/components/scene/palace-backdrop'
+import type { TableSigil } from '@/components/scene/table-effects-layer'
 import { getChallenge } from '@/content/challenges'
 import { getClass } from '@/content/classes'
 import {
@@ -26,6 +27,7 @@ import { RunStats } from '@/features/gameplay/run-stats'
 import { SelectionHint } from '@/features/gameplay/selection-hint'
 import { useSelectionStore } from '@/features/gameplay/selection-store'
 import { getPlayImpact } from '@/features/gameplay/play-impact'
+import { getSigilDesign } from '@/features/gameplay/sigil-design'
 import { sortCards, type SortKey } from '@/features/gameplay/sort-cards'
 import { StageOverlay } from '@/features/gameplay/stage-overlay'
 import { getStagePhase } from '@/features/gameplay/stage-phase'
@@ -125,7 +127,7 @@ function Game({ game }: { game: GameState }) {
   const classId = getClass(config)
 
   const isInstant = useReducedMotionConfig() === true
-  const { played, stage, step, burst, skip } = useScoreSequence(eventBatch, isInstant)
+  const { played, stage, step, progress, burst, skip } = useScoreSequence(eventBatch, isInstant)
   const isAnimating = stage === 'counting' || stage === 'delivering'
   const sacrificed = eventBatch?.events.find((event) => event.type === 'HAND_SACRIFICED') ?? null
   const evolution = useEvolution(sacrificed ? eventBatch?.id : undefined, isInstant)
@@ -233,8 +235,20 @@ function Game({ game }: { game: GameState }) {
     stage,
     step,
     impact,
+    hand: played?.result.handType,
     hasReachedTarget: shownScore >= targetScore,
   })
+
+  // After the scoring, the magic is used up.
+  const sigil: TableSigil | null = preview
+    ? { ...getSigilDesign(game.deck, preview), stage: 'resting', charge: 0 }
+    : played && isAnimating
+      ? {
+          ...getSigilDesign(game.deck, played.result),
+          stage: step ? 'charging' : 'released',
+          charge: progress,
+        }
+      : null
 
   const shownMoney =
     isAnimating && eventBatch ? game.money - getPlayMoney(eventBatch.events) : game.money
@@ -304,6 +318,7 @@ function Game({ game }: { game: GameState }) {
             impact={stage === 'delivering' ? impact : undefined}
             // The sparks behind the cards must not outshine a normal play.
             burst={burst && impact === 'normal' ? { ...burst, size: 'small' } : burst}
+            sigil={sigil}
             playId={(played ?? sacrificed) ? eventBatch?.id : undefined}
             playedPlacesRef={playedPlacesRef}
             cardEffectsRef={cardEffectsRef}

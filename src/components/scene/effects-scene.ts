@@ -79,10 +79,13 @@ interface SceneContent {
   isIdle?(): boolean
 }
 
-interface EffectsScene {
+export interface EffectsScene {
   stage: Container
-  /** The scene destroys the texture when it stops. */
-  addTexture(context: CanvasRenderingContext2D): Texture
+  /**
+   * The scene destroys the texture when it stops. Fine lines need mipmaps to stay smooth when they
+   * are drawn much smaller.
+   */
+  addTexture(context: CanvasRenderingContext2D, options?: { hasMipmaps: boolean }): Texture
   /** Shows the canvas and starts the frames. Returns a function that removes everything. */
   start(content: SceneContent): () => void
 }
@@ -111,8 +114,9 @@ export async function createEffectsScene(container: HTMLElement): Promise<Effect
 
   return {
     stage,
-    addTexture({ canvas }) {
-      const texture = new Texture({ source: new CanvasSource({ resource: canvas }) })
+    addTexture({ canvas }, { hasMipmaps } = { hasMipmaps: false }) {
+      const source = new CanvasSource({ resource: canvas, autoGenerateMipmaps: hasMipmaps })
+      const texture = new Texture({ source })
       textures.push(texture)
       return texture
     },

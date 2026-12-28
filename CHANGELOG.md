@@ -26,10 +26,10 @@ Unfinished runs from 0.4.0-beta cannot be continued. Profiles, coins, relics, an
 - The table has straight sides and round ends, with a padded rim and an inner track. Upright phones show half of it, as seen from the seat of the player.
 - On wide screens, the number of selected cards is right below the table, and the buttons are centered below the hand.
 - The chips, the multiplier, and the score on the table count up and down when they change.
-- Moving light on the table, with golden dust, and sparks for each scoring step. Cards that make a poker hand wake a magic circle under them, and playing them sends light around the edge of the table.
+- Moving light on the table, with golden dust, and sparks for each scoring step. Each poker hand has its own golden sigil, which is richer for better hands and wakes up when the hand is played. Playing also sends light around the edge of the table.
 - Cards tilt under the pointer and glow when selected. They fly from the deck to the hand and from the hand to the table, and discarded cards break into sparks. Evolving cards light up on the table and go back to the hand, cards that score again show ghosts, and the suits of Wild cards slowly change color.
 - Scoring shows where the points come from. Each card glows with what it adds above it, modifiers light up and send magic to the card or the score they change, and the final score bursts into gold that flies to the total.
-- Effects grow with what happens. Strong plays send out a pulse of magic and legendary ones an explosion, gold bursts from the score when it reaches the target, and winning a round or a run has its own celebration.
+- Effects grow with what happens. Strong plays send out a pulse of magic and legendary ones an explosion, in the color of the hand, gold bursts from the score when it reaches the target, and winning a round or a run has its own celebration.
 - The palace behind the table is brighter. The glass of its window slowly changes, and on wide screens cards float beside the table. Light glows around the table.
 - The badges of special and evolved cards are at the bottom left of the card.
 - The Settings page has the palace behind it, and explains each setting.

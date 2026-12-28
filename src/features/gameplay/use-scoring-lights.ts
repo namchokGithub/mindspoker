@@ -2,7 +2,7 @@ import { animate } from 'motion/react'
 import { useEffect, type RefObject } from 'react'
 
 import type { CardEffects, PlayImpact } from '@/components/scene/card-effects-layer'
-import type { Card, ScoringStep } from '@/engine'
+import type { Card, PokerHandType, ScoringStep } from '@/engine'
 import type { ScoringStage } from '@/features/gameplay/use-score-sequence'
 
 interface ScoringLights {
@@ -13,6 +13,7 @@ interface ScoringLights {
   stage: ScoringStage | undefined
   step: ScoringStep | undefined
   impact: PlayImpact | undefined
+  hand: PokerHandType | undefined
   hasReachedTarget: boolean
 }
 
@@ -24,6 +25,7 @@ export function useScoringLights({
   stage,
   step,
   impact,
+  hand,
   hasReachedTarget,
 }: ScoringLights) {
   const getPlace = (selector: string) =>
@@ -50,9 +52,9 @@ export function useScoringLights({
     const total = getPlace(`[data-score='total']`)
     if (!total) return
     if (stage === 'landed' && hasReachedTarget) cardEffectsRef.current?.reachTarget(total)
-    if (stage !== 'delivering' || !impact) return
+    if (stage !== 'delivering' || !impact || !hand) return
     const from = getPlace(`[data-score='final']`)
-    if (from) cardEffectsRef.current?.deliver(from, total, impact)
+    if (from) cardEffectsRef.current?.deliver(from, total, impact, hand)
     const table = stageRef.current?.querySelector(`[data-zone='table']`)
     if (table && impact === 'legendary')
       animate(table, { x: [0, -5, 4, -3, 2, 0], y: [0, 3, -2, 2, 0, 0] }, { duration: 0.45 })

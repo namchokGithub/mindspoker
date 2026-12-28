@@ -1,14 +1,15 @@
 import type { Texture } from 'pixi.js'
 
+import { ARCANE_GRADIENTS } from '@/components/scene/arcane-gradients'
 import {
   DELIVERY_ARRIVAL,
   type CardEffects,
   type PlayImpact,
 } from '@/components/scene/card-effects-layer'
 import { createContext, getTint, paintDot, TURN } from '@/components/scene/effects-scene'
-import { paintStarSeal, paintSuitBand } from '@/components/scene/magic-circle'
 import {
   easeOut,
+  getHexTint,
   getMiddle,
   paintSpark,
   paintStar,
@@ -32,11 +33,12 @@ const BURST_DURATION = 0.7
 /** The table is about this wide in pixels, or as wide as a small screen. */
 const TABLE_WIDTH = 640
 
-type Color = 'gold' | 'gold-light' | 'candle' | 'crimson' | 'arcane'
+/** The magic has the color of the played hand. */
+type Color = 'gold' | 'gold-light' | 'candle' | 'crimson' | 'magic'
 
 /** Light that grows out of a number and is empty in the middle, so the number stays readable. */
 interface Shape {
-  look: 'wave' | 'rays' | 'band' | 'seal'
+  look: 'wave' | 'rays'
   color: Color
   /** In seconds. */
   delay: number
@@ -72,7 +74,7 @@ interface Delivery {
 
 const pulse: Shape = {
   look: 'wave',
-  color: 'arcane',
+  color: 'magic',
   delay: 0,
   duration: 0.36,
   width: 1.25,
@@ -81,8 +83,7 @@ const pulse: Shape = {
   alpha: 0.75,
 }
 
-const rays: Shape = { ...pulse, look: 'rays', aspect: 1, spin: 0.25 }
-const sigil: Shape = { ...rays, look: 'band', duration: 0.7, width: 0.72, spin: 0.9, alpha: 1 }
+const rays: Shape = { ...pulse, look: 'rays', aspect: 1, spin: 0.25, alpha: 0.5 }
 
 const deliveries: Record<PlayImpact, Delivery> = {
   normal: {
@@ -112,11 +113,9 @@ const deliveries: Record<PlayImpact, Delivery> = {
       { ...rays, color: 'candle', duration: 0.45, width: 1.3, spin: -0.3 },
       { ...pulse, duration: 0.45, width: 1.8, alpha: 1 },
       { ...pulse, color: 'candle', delay: 0.07, duration: 0.45, width: 1.45, alpha: 0.9 },
-      sigil,
-      { ...sigil, look: 'seal', color: 'gold-light', spin: -0.9 },
     ],
     sparks: 200,
-    sparkColors: [...goldSparks, ...Array<Color>(7).fill('arcane')],
+    sparkColors: [...goldSparks, ...Array<Color>(7).fill('magic')],
     reach: 8,
     sparkSize: 1.1,
     arrivalSize: 1.5,
@@ -124,7 +123,7 @@ const deliveries: Record<PlayImpact, Delivery> = {
 }
 
 const burst: Shape[] = [
-  { ...rays, color: 'candle', duration: 0.5, width: 1.4 },
+  { ...rays, color: 'candle', duration: 0.5, width: 1.4, alpha: 0.75 },
   { ...pulse, color: 'gold-light', duration: 0.4, width: 1.3, alpha: 0.9 },
   { ...pulse, color: 'candle', delay: 0.08, duration: 0.4, width: 0.95, alpha: 0.9 },
 ]
@@ -189,15 +188,14 @@ export function createScoreEffects(
   const looks: Record<Shape['look'], Texture> = {
     wave: addTexture(paintWave()),
     rays: addTexture(paintRays()),
-    band: addTexture(paintSuitBand()),
-    seal: addTexture(paintStarSeal()),
   }
+  const arcane = getTint('arcane')
   const tints: Record<Color, number> = {
     gold: getTint('gold'),
     'gold-light': getTint('gold-light'),
     candle: getTint('candle'),
     crimson: getTint('crimson'),
-    arcane: getTint('arcane'),
+    magic: arcane,
   }
 
   // Later pools are in front.
@@ -266,12 +264,12 @@ export function createScoreEffects(
               sprite.alpha = alpha * (1 - behind ** 2)
             },
           })
-        addPart(showLineGlow, tints.arcane, 44, 0.9)
+        addPart(showLineGlow, arcane, 44, 0.9)
         addPart(showLine, tints['gold-light'], 14, 1)
       }
       showCastLight({
         texture: dot,
-        tint: tints.arcane,
+        tint: arcane,
         duration: CAST_TRAVEL,
         move(sprite, age) {
           const part = age / CAST_TRAVEL
@@ -282,7 +280,7 @@ export function createScoreEffects(
       })
       const starSize = 26 + to.height * 0.25
       for (const [texture, tint, size] of [
-        [dot, tints.arcane, starSize * 1.8],
+        [dot, arcane, starSize * 1.8],
         [star, tints.gold, starSize],
       ] as const) {
         showCastLight({
@@ -304,7 +302,7 @@ export function createScoreEffects(
         const size = 14 + Math.random() * 10
         showCastSpark({
           texture: spark,
-          tint: pick([tints.arcane, tints.arcane, tints.gold, tints.candle]),
+          tint: pick([arcane, arcane, tints.gold, tints.candle]),
           delay: CAST_TRAVEL,
           duration: CAST_BURST,
           move(sprite, age) {
@@ -317,7 +315,8 @@ export function createScoreEffects(
         })
       }
     },
-    deliver(from, to, impact) {
+    deliver(from, to, impact, hand) {
+      tints.magic = getHexTint(ARCANE_GRADIENTS[hand][0])
       const { shapes, sparks, sparkColors, reach, sparkSize, arrivalSize } = deliveries[impact]
       const start = getMiddle(from)
       const end = getMiddle(to)

@@ -2,7 +2,7 @@ import { useReducedMotionConfig } from 'motion/react'
 import { useImperativeHandle, type Ref } from 'react'
 
 import { useEffects } from '@/components/scene/use-effects'
-import type { Card } from '@/engine'
+import type { Card, PokerHandType } from '@/engine'
 
 /** In seconds. The light of an evolution covers the card at this time, so its look can change. */
 export const EVOLUTION_PEAK = 0.4
@@ -25,9 +25,10 @@ export interface CardEffects {
   cast(from: DOMRect, to: DOMRect): void
   /**
    * A final score bursts into gold, which arrives at the total at `DELIVERY_ARRIVAL`. Around it, a
-   * strong play sends out a pulse of magic, and a legendary one an explosion.
+   * strong play sends out a pulse of magic, and a legendary one an explosion,
+   * in the color of the hand.
    */
-  deliver(from: DOMRect, to: DOMRect, impact: PlayImpact): void
+  deliver(from: DOMRect, to: DOMRect, impact: PlayImpact, hand: PokerHandType): void
   /** Golden energy bursts from the total when it reaches the target. */
   reachTarget(total: DOMRect): void
 }
@@ -55,7 +56,7 @@ function MovingCardEffects({ ref }: CardEffectsLayerProps) {
       evolve: (places) => effectsRef.current?.evolve(places),
       echo: (place, card) => effectsRef.current?.echo(place, card),
       cast: (from, to) => effectsRef.current?.cast(from, to),
-      deliver: (from, to, impact) => effectsRef.current?.deliver(from, to, impact),
+      deliver: (from, to, impact, hand) => effectsRef.current?.deliver(from, to, impact, hand),
       reachTarget: (total) => effectsRef.current?.reachTarget(total),
     }),
     [effectsRef],

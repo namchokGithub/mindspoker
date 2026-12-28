@@ -1,5 +1,6 @@
 import { Sprite, type Texture } from 'pixi.js'
 
+import { createArcaneSigil } from '@/components/scene/arcane-sigil'
 import {
   createContext,
   createEffectsScene,
@@ -11,9 +12,8 @@ import {
   TURN,
   wave,
 } from '@/components/scene/effects-scene'
-import { createMagicCircle, paintStarSeal, paintSuitBand } from '@/components/scene/magic-circle'
 import { createTableEnergy } from '@/components/scene/table-energy'
-import type { TableBurst } from '@/components/scene/table-effects-layer'
+import type { TableBurst, TableSigil } from '@/components/scene/table-effects-layer'
 
 const MIST_COUNT = 4
 const DUST_COUNT = 44
@@ -114,19 +114,20 @@ export interface TableEffects {
   burst(size: TableBurst['size']): void
   /** Sends light around the edge of the table. */
   flow(): void
-  /** Shows a magic circle under the cards. Null lets it fade. */
-  awaken(cards: HTMLElement | null): void
+  /** Null lets the last one fade. */
+  showSigil(sigil: TableSigil | null): void
   destroy(): void
 }
 
 /**
- * Draws faint mist, golden dust, a magic circle, light on the edge, and bursts of sparks on a
+ * Draws faint mist, golden dust, the sigil of a poker hand, light on the edge, and bursts of sparks on a
  * transparent canvas inside the container, which has the shape of the table and cuts off the rest. A
  * table in the middle of a narrow screen can be wider than the screen. Then sparks and dust use the
  * part that shows.
  */
 export async function createTableEffects(container: HTMLElement): Promise<TableEffects> {
-  const { stage, addTexture, start } = await createEffectsScene(container)
+  const scene = await createEffectsScene(container)
+  const { stage, addTexture, start } = scene
   const dot = addTexture(paintDot())
   const fog = addTexture(paintFog())
   const ring = addTexture(paintRing())
@@ -156,14 +157,7 @@ export async function createTableEffects(container: HTMLElement): Promise<TableE
     }))
 
   const mist = addMotes(MIST_COUNT, 'arcane', fog)
-  const [glow, band, seal] = [
-    addSprites(1)[0],
-    addSprites(1, addTexture(paintSuitBand()))[0],
-    addSprites(1, addTexture(paintStarSeal()))[0],
-  ]
-  for (const sprite of [glow, band]) sprite.tint = tints.get('arcane')!
-  seal.tint = tints.get('gold')!
-  const magicCircle = createMagicCircle(stage, { glow, band, seal })
+  const sigil = createArcaneSigil(scene)
   const dust = [...addMotes(DUST_COUNT / 2, 'gold'), ...addMotes(DUST_COUNT / 2, 'gold-light')]
   const energySprites = addSprites(ENERGY_COUNT)
   // The wide glow is every other part.
@@ -203,7 +197,7 @@ export async function createTableEffects(container: HTMLElement): Promise<TableE
       const clearance = 0.35 + 0.65 * Math.min(Math.abs(x) * 1.6, 1)
       sprite.alpha = 0.9 * clearance * fade(part) * (0.3 + 0.7 * wave(time * (0.1 + c * 0.15) + a))
     })
-    magicCircle.draw(time)
+    sigil.draw(time)
     energy.draw(time)
     for (const { sprite, style, bornAt } of rings) {
       const part = (time - bornAt) / style.duration
@@ -236,10 +230,10 @@ export async function createTableEffects(container: HTMLElement): Promise<TableE
       halfWidth = width / 2
       halfHeight = height / 2
       energy.resize(container, width, height)
-      magicCircle.place(container)
+      sigil.resize(width, height)
     },
     draw,
-    isLively: () => time < livelyUntil,
+    isLively: () => time < livelyUntil || sigil.isLively(),
   })
 
   const revive = (particle: Particle, style: BurstStyle, color: string) => {
@@ -258,10 +252,7 @@ export async function createTableEffects(container: HTMLElement): Promise<TableE
       energy.start(time)
       stayLively(energy.duration)
     },
-    awaken(cards) {
-      magicCircle.awaken(container, cards, time)
-      stayLively(magicCircle.duration)
-    },
+    showSigil: sigil.show,
     burst(size) {
       // Time stands still on a hidden page, so its bursts would all play when it comes back.
       if (document.hidden) return

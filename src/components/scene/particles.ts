@@ -11,6 +11,8 @@ export const getMiddle = ({ x, y, width, height }: DOMRect) => ({
   x: x + width / 2,
   y: y + height / 2,
 })
+/** The Pixi color of `#RRGGBB`. */
+export const getHexTint = (color: string) => parseInt(color.slice(1), 16)
 export const pick = <T>(items: T[]) => items[Math.floor(Math.random() * items.length)]
 
 /** A sprite of a pool. It shows between its two times. */

@@ -1,7 +1,8 @@
 import { useReducedMotionConfig } from 'motion/react'
-import { useEffect, type RefObject } from 'react'
+import { useEffect } from 'react'
 
 import { useEffects } from '@/components/scene/use-effects'
+import type { PokerHandType, Suit } from '@/engine'
 
 export interface TableBurst {
   /** A new id plays a new burst. */
@@ -12,12 +13,25 @@ export interface TableBurst {
   isFirst: boolean
 }
 
+/** What the sigil of a poker hand looks like. */
+export interface SigilDesign {
+  hand: PokerHandType
+  /** On the coins of a hand in one suit. */
+  suit: Suit
+}
+
+/** The magic of the poker hand on the table. */
+export interface TableSigil extends SigilDesign {
+  /** It rests while the hand is selected, and releases its power with the final score. */
+  stage: 'resting' | 'charging' | 'released'
+  /** How much power the scoring steps have given it, from 0 to 1. */
+  charge: number
+}
+
 export interface TableEffectsProps {
   burst: TableBurst | null
-  /** A value for each poker hand on the table, which wakes the magic circle. Null without a hand. */
-  awakenedBy: string | null
-  /** The cards that the magic circle is under. */
-  cardsRef: RefObject<HTMLElement | null>
+  /** Null without a hand on the table. */
+  sigil: TableSigil | null
 }
 
 /** Moving light on the felt, behind the cards. */
@@ -29,7 +43,7 @@ export function TableEffects(props: TableEffectsProps) {
 const loadTableEffects = () =>
   import('@/components/scene/table-effects').then((module) => module.createTableEffects)
 
-function MovingTableEffects({ burst, awakenedBy, cardsRef }: TableEffectsProps) {
+function MovingTableEffects({ burst, sigil }: TableEffectsProps) {
   const { containerRef, effectsRef } = useEffects(loadTableEffects)
   const id = burst?.id
   const size = burst?.size
@@ -43,8 +57,10 @@ function MovingTableEffects({ burst, awakenedBy, cardsRef }: TableEffectsProps) 
   }, [id, size, isFirst, effectsRef])
 
   useEffect(() => {
-    effectsRef.current?.awaken(awakenedBy === null ? null : cardsRef.current)
-  }, [awakenedBy, cardsRef, effectsRef])
+    effectsRef.current?.showSigil(sigil)
+    // The object is new in each render, so only its values count.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sigil?.hand, sigil?.suit, sigil?.stage, sigil?.charge])
 
   // The class also hides the effects when the system setting changes while the page is open.
   return (

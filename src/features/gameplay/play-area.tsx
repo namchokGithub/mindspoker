@@ -6,7 +6,7 @@ import { flyFrom, getCardElements, type CardPlaces } from '@/components/cards/ca
 import { getCardEffectName, getCardName } from '@/components/cards/card-name'
 import { RollingNumber } from '@/components/rolling-number'
 import type { CardEffects, PlayImpact } from '@/components/scene/card-effects-layer'
-import type { TableBurst } from '@/components/scene/table-effects-layer'
+import type { TableBurst, TableSigil } from '@/components/scene/table-effects-layer'
 import { Button } from '@/components/ui/button'
 import { getEvolution } from '@/content/evolutions'
 import {
@@ -51,6 +51,7 @@ interface PlayAreaProps {
   /** How much the play matters, while its final score is new. */
   impact: PlayImpact | undefined
   burst: TableBurst | null
+  sigil: TableSigil | null
   /** A new id lets the played or sacrificed cards fly to the table. */
   playId: number | undefined
   /** Where those cards were. Empty when the page did not see them leave. */
@@ -197,12 +198,9 @@ function getTableText(
 /** The cards on the table and their score. Its rows never move or grow. */
 export function PlayArea(props: PlayAreaProps) {
   const t = useMessages()
-  const { game, preview, lastPlayed, lastSacrifice, step, canSkip, burst, onSkip } = props
+  const { game, preview, lastPlayed, lastSacrifice, step, canSkip, burst, sigil, onSkip } = props
   const { evolution, cardsRef, playId, playedPlacesRef, cardEffectsRef } = props
   const shown = preview ?? lastPlayed
-  // A high card is what is left when the cards make nothing. After the scoring, the magic is used up.
-  const handType = (preview || step) && shown?.result.handType
-  const awakenedBy = handType && handType !== 'highCard' ? handType : null
   const { label, score, contributions = [] } = getTableText(props, t)
   const activeCardId =
     step?.type === 'card' || step?.type === 'retrigger'
@@ -213,8 +211,8 @@ export function PlayArea(props: PlayAreaProps) {
 
   return (
     <section aria-label={t.table.label} aria-live={step ? 'off' : 'polite'} className="h-full">
-      <PokerTable burst={burst} awakenedBy={awakenedBy} cardsRef={cardsRef}>
-        <div className="table-rows">
+      <PokerTable burst={burst} sigil={sigil}>
+        <div className="table-rows isolate">
           <TableCards
             listRef={cardsRef}
             label={preview ? t.table.selectedCards : t.table.playedCards}
@@ -237,7 +235,12 @@ export function PlayArea(props: PlayAreaProps) {
           </p>
           <p
             data-score="table"
-            className="self-center px-2 whitespace-nowrap font-score text-[length:clamp(1.125rem,min(10cqh,5.6cqw),2.25rem)] leading-tight font-bold tabular-nums"
+            className={cn(
+              'relative self-center px-2 whitespace-nowrap font-score text-[length:clamp(1.125rem,min(10cqh,5.6cqw),2.25rem)] leading-tight font-bold tabular-nums',
+              // Shade between the sigil and the text.
+              'before:absolute before:-inset-x-[max(2rem,9cqw)] before:-top-[11cqh] before:-bottom-[7cqh] before:-z-10 before:bg-radial before:from-hall-shadow/90 before:from-35% before:to-transparent before:to-70% before:transition-opacity before:duration-500',
+              !sigil && 'before:opacity-0',
+            )}
           >
             {score}
           </p>

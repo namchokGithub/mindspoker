@@ -11,7 +11,7 @@ import {
   paintSpot,
   TURN,
 } from '@/components/scene/effects-scene'
-import { paintSuitBand } from '@/components/scene/magic-circle'
+import { paintSuitBand } from '@/components/scene/suit-band'
 import { createParticles, easeOut, paintStar, pick, ramp } from '@/components/scene/particles'
 import { suitPaths } from '@/components/scene/suit-paths'
 
@@ -180,7 +180,7 @@ export async function createCelebration(
     paintSuit(suitPaths.hearts, 'crimson'),
     paintSuit(suitPaths.clubs, 'gold'),
     paintSuit(suitPaths.diamonds, 'crimson'),
-  ].map(addTexture)
+  ].map((context) => addTexture(context))
   const [gold, goldLight, candle] = ['gold', 'gold-light', 'candle'].map(getTint)
 
   // Everything is placed by the current size, so it stays on the screen when that changes.
