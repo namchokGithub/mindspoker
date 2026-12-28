@@ -6,6 +6,16 @@ A single-player poker roguelike deckbuilder inspired by Balatro and Silver Palac
 
 MindsPoker combines classic poker mechanics with roguelike progression, strategic deckbuilding, powerful card modifiers, and satisfying score combinations.
 
+## Screenshots
+
+**Main menu**
+
+![The main menu in the palace hall, with the slime mascot above the buttons](docs/images/main-menu.webp)
+
+**Gameplay**
+
+![A selected two pair on the poker table, compared with a remembered hand](docs/images/gameplay.webp)
+
 ## Core Features
 
 - Poker-based scoring system
@@ -15,7 +25,9 @@ MindsPoker combines classic poker mechanics with roguelike progression, strategi
 - Roguelike progression
 - Seeded random generation
 - Local save system
-- Interactive card animations
+- Animated cards, scoring, and poker hand sigils
+- Procedural music and sound effects
+- Thai and English
 
 ## Tech Stack
 
@@ -32,7 +44,8 @@ MindsPoker combines classic poker mechanics with roguelike progression, strategi
 - Vitest + Playwright
 - pnpm
 - GitHub Pages (demo deployment)
-- PixiJS for background effects
+- PixiJS for the effects of the palace, table, cards, and scoring
+- lottie-web for the animated logo
 - dnd-kit (optional, not installed)
 
 ## Getting Started
@@ -73,7 +86,7 @@ The demo is a static site on GitHub Pages: <https://namchokgithub.github.io/mind
 
 ## Project Status
 
-Early Development, version 0.5.0-beta — a full six-round run is playable in Easy, Normal, or Hard, in Thai or English. After each round, players choose a modifier or a hand level, spend money in the shop, and can stake money on a contract. In rounds 3 and 6, an opponent can raise the target during the round. Once per round, a hand can be sacrificed to evolve its cards. A won run can continue in endless mode, where targets keep growing until the player loses. Four challenges change the rules of a run. Each profile picks one of six classes, completes quests and a seven-chapter story to earn coins, and buys relics for later runs. Any run can be replayed from its seed. Up to five profiles and the settings are saved in the browser. Scoring is animated, and all music and sound effects are made in code.
+Early Development, version 0.5.0-beta — a full six-round run is playable in Easy, Normal, or Hard, in Thai or English. After each round, players choose a modifier or a hand level, spend money in the shop, and can stake money on a contract. In rounds 3 and 6, an opponent can raise the target during the round. Once per round, a hand can be sacrificed to evolve its cards. A won run can continue in endless mode, where targets keep growing until the player loses. Four challenges change the rules of a run. Each profile picks one of six classes, completes quests and a seven-chapter story to earn coins, and buys relics for later runs. Any run can be replayed from its seed. Up to five profiles and the settings are saved in the browser. A magic ring on the table remembers a hand, to compare its score with the next selection. Scoring is animated, and all music and sound effects are made in code.
 
 Finished work is listed in [`CHANGELOG.md`](CHANGELOG.md), and remaining work in [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md).
 

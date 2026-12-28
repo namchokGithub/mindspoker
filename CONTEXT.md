@@ -17,7 +17,7 @@
 - **Core:** React 19, TypeScript `~6.0.3` (stay `< 6.1` until `typescript-eslint` supports newer), Vite 8
 - **Routing:** React Router 8 (`createBrowserRouter` with `basename: import.meta.env.BASE_URL`)
 - **Styling & UI:** Tailwind CSS v4 (`@tailwindcss/vite`), shadcn/ui (`radix-ui`, `class-variance-authority`, `tw-animate-css`), Lucide React
-- **Animation:** Motion 15, `lottie-web` (main menu logo animation only), PixiJS 8 (`palace-effects.ts` and `table-effects.ts` in `src/components/scene/`, loaded on demand)
+- **Animation:** Motion 15, `lottie-web` (main menu logo animation only, through `LottiePlayer`), PixiJS 8 (`palace-effects.ts`, `table-effects.ts`, `card-effects.ts`, and `celebration-effects.ts` in `src/components/scene/`, loaded on demand)
 - **State:** Zustand 5
 - **Persistence & Validation:** Dexie.js 4 (IndexedDB), Zod 4 (imported from `zod/mini`)
 - **Audio:** ZzFX (sound effects) and Tone.js (music), made in code without audio files
@@ -88,15 +88,18 @@ src/
     quests/         #   Story timeline, class stories, side quests
     relics/         #   Loadout with 3 slots, collection with filters
     settings/       #   Language, audio, reduced motion, version info
+    audio-playground/ # Tuning of all sounds at /audio (development only)
   persistence/      # Dexie DB, Zod-validated save/load modules, multi-tab claim logic
   stores/           # Shared Zustand stores (game, profiles, records, settings, tab, next-run-config)
   audio/            # Procedural sound effects and music (play-sound.ts, play-music.ts, sound-engine.ts)
   components/
-    cards/          # Reusable playing card rendering (card-face, card-hand, playing-card, mini-cards)
+    cards/          # Reusable playing card rendering, flights, flips, and seals
+    compendium/     # The book window for looking things up, and the list of poker hands
+    scene/          # Palace hall, and the PixiJS effects
     ui/             # shadcn/ui primitives (button, dialog, switch)
   lib/              # Shared utilities (version, formatting, random ID, run continuation check)
 public/
-  images/           # Mascot artwork, favicon, Lottie logo JSON
+  images/           # Mascot artwork, favicon, Lottie logo JSON, card pictures, nature slime (kept but not used)
 docs/               # Requirements, implementation plan, UI/UX rules, unique mechanics, game-core specs
 ```
 
@@ -110,6 +113,7 @@ docs/               # Requirements, implementation plan, UI/UX rules, unique mec
 | `/quests`   | `QuestsPage`   | Cross-run quests and 7-chapter story            |
 | `/relics`   | `RelicsPage`   | Buy relics with coins and equip up to 3 slots   |
 | `/settings` | `SettingsPage` | Language, sound, volumes, reduced motion, version |
+| `/audio`    | `AudioPlaygroundPage` | Tune sounds and music, development only  |
 | `*`         | Redirect `/`   | Fallback to main menu                           |
 
 Multi-tab safety: opening the app in a second tab marks the older tab as replaced (`useTabStore.isReplaced`), halts saves in the older tab, and displays `ReplacedTabPage` with a button to reclaim control (`src/persistence/claim-tab.ts`).
@@ -126,6 +130,7 @@ Multi-tab safety: opening the app in a second tab marks the older tab as replace
 - **Sacrifice & Evolutions (`src/content/evolutions.ts`):** Once per round (base), sacrifice a hand to evolve cards for the rest of the run: `power` (+40 chips on score), `resonance` (x1.75 mult on matching rank), `vigil` (x1.3 mult while held), `tribute` (+3 money on discard).
 - **Poker Contracts (`src/content/contracts.ts`):** 5 between-round risk/reward bets (`perfectionist`, `swift`, `overkill`, `martyr`, `last-stand`), choosing from 2 (base).
 - **Opponents (`src/content/opponents.ts`):** 4 opponents (`gatekeeper`, `moneylender`, `gravedigger` in round 3, `past-self` in round 6) that reveal a card after each play or sacrifice that does not win the round, which may raise the target. Every 3rd round in Endless. None in Challenges.
+- **Summon the Flora Deity (`hand-memo.tsx`, `summoning-ring.tsx`):** A magic ring on the table that remembers the selected hand, to compare its score with the next selection. Display only: it uses `previewHand` and changes nothing in the game.
 - **Classes (`src/content/classes.ts`):** 6 classes modifying `GameConfig`: `wanderer`, `gambler`, `alchemist`, plus 3 quest-unlocked classes (`strategist`, `merchant`, `trickster`). Ignored in Challenges.
 - **Relics (`src/content/relics.ts`):** 19 permanent profile items (`royal-crown`, `old-key`, `merchants-coin`, `lost-hourglass`, `loaded-dice`, `blood-chalice`, `cursed-mirror`, `last-candle`, `broken-compass`, `echo-crystal`, plus one for each class: `travelers-map`, `high-rollers-ring`, `philosophers-stone`, `war-table`, `golden-ledger`, `jesters-mask`), bought with coins, and three given by the story: `stopped-watch`, `slimes-hat`, `book-of-names`; up to `RELIC_SLOTS = 3` equipped per run. Applied as starting modifiers + config changes. Ignored in Challenges.
 - **Quests & Story (`src/content/quests.ts`):** 13 cross-run quests (paying coins; 3 unlock classes) + 12 class story scenes (`src/content/class-stories.ts`) + 7 sequential story chapters (`awakening`, `sacrifice`, `promise`, `ruined-city`, `past-life`, `last-bet`, `other-chair`), three of which give a relic.
@@ -156,12 +161,12 @@ Multi-tab safety: opening the app in a second tab marks the older tab as replace
 
 ## 10. Current Focus & Remaining Work (`docs/IMPLEMENTATION_PLAN.md`)
 
-- **Recently Added (0.5.0-beta in `CHANGELOG.md`):** Opponents with three quests; Broken Compass, Echo Crystal, and one relic for each class; class stories, a seventh chapter, and three relics from the story.
+- **Recently Added (0.5.0-beta in `CHANGELOG.md`):** Opponents with three quests; Broken Compass, Echo Crystal, and one relic for each class; class stories, a seventh chapter, and three relics from the story; the new theme, cards, and gameplay stage; music and sound effects; a tutorial and a guide; and a ring that remembers a hand.
 - **Recently Fixed (0.5.0-beta in `CHANGELOG.md`):** Reloading a run with relics preserves progress; multi-tab overwrite protection with takeover button.
 - **Next Up:**
   1. Playwright E2E tests in `e2e/`.
   2. Foil and Holographic card effects (CSS/SVG while keeping rank/suit readable).
-  3. Card flip and fan hand layout (Motion + reduced motion).
+  3. Fan hand layout (Motion + reduced motion).
 - **Unique Mechanic Backlog:** Character art and story for opponents; story illustrations; Races.
 - **Later / Optional:** `dnd-kit`, PWA, Tauri, Cloud Save.
 

@@ -189,4 +189,4 @@ Unique Decision
 
 เอกลักษณ์ของเกม: Skill Tree
 
-ภาพและเสียง: ยังไม่มีเพลง, foil/holographic และเอฟเฟกต์ particle (PixiJS เป็น optional)
+ภาพ: ยังไม่มี foil/holographic

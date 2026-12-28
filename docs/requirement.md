@@ -19,7 +19,7 @@
 
 # Tech Stack
 
-React + TypeScript เป็นหลัก และพิจารณา PixiJS เป็นตัวช่วย
+React + TypeScript เป็นหลัก และใช้ PixiJS เป็น Effects Layer
 
 | Category         | Technology               |
 | ---------------- | ------------------------ |
@@ -31,7 +31,7 @@ React + TypeScript เป็นหลัก และพิจารณา PixiJ
 | Game Engine      | Custom TypeScript Engine |
 | State Management | Zustand                  |
 | Card Animation   | Motion                   |
-| Advanced Effects | PixiJS (Optional)        |
+| Advanced Effects | PixiJS                   |
 | Audio            | ZzFX + Tone.js           |
 | Drag & Drop      | dnd-kit (Optional)       |
 | Local Database   | IndexedDB + Dexie.js     |
@@ -61,7 +61,7 @@ Particle Effects, Glowing Cards, Shader Effects, Score Explosion, Animated Backg
 
 Holographic Cards, Foil Effect, Gradient, Card Border, Background Effects
 
-ไม่จำเป็นต้องติดตั้ง PixiJS ตั้งแต่วันแรก สามารถใช้ Motion + CSS ก่อน แล้วเพิ่ม PixiJS เป็น Effects Layer ภายหลังได้
+ติดตั้ง PixiJS แล้ว โหลดเมื่อต้องใช้ และเกมต้องเล่นได้ครบโดยไม่มีเอฟเฟกต์เหล่านี้
 
 # Game Engine Libraries
 
@@ -97,7 +97,7 @@ State Management
 
 Animation & Effects
   Motion + CSS + SVG
-  PixiJS (Optional)
+  PixiJS
 
 Audio
   ZzFX + Tone.js
