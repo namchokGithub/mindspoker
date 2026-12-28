@@ -1,4 +1,4 @@
-import { Howl } from 'howler'
+import { Howl, Howler } from 'howler'
 
 import { useSettingsStore } from '@/stores/settings-store'
 
@@ -23,6 +23,11 @@ function getSound(name: SoundName): Howl {
 export function prepareSounds() {
   if (useSettingsStore.getState().sound) soundNames.forEach(getSound)
 }
+
+// Turning the sound off also ends the sounds that are already playing.
+useSettingsStore.subscribe(({ sound }, previous) => {
+  if (previous.sound && !sound) Howler.stop()
+})
 
 /** A rate above 1 raises the pitch. */
 export function playSound(name: SoundName, rate = 1) {

@@ -32,6 +32,7 @@ import { useSelectionStore } from '@/features/gameplay/selection-store'
 import { getPlayImpact } from '@/features/gameplay/play-impact'
 import { getSigilDesign } from '@/features/gameplay/sigil-design'
 import { sortCards, type SortKey } from '@/features/gameplay/sort-cards'
+import { SoundButton } from '@/features/gameplay/sound-button'
 import { StageOverlay } from '@/features/gameplay/stage-overlay'
 import { getStagePhase } from '@/features/gameplay/stage-phase'
 import { StageStatus } from '@/features/gameplay/stage-status'
@@ -397,23 +398,28 @@ function Game({ game }: { game: GameState }) {
           />
         }
         actions={
-          <ActionBar
-            game={shownGame}
-            selectedIds={selectedIds}
-            sortKey={sortKey}
-            hint={!isWide && hint}
-            onSort={setSortKey}
-            onClear={clear}
-            onSubmit={submit}
-            onSacrifice={(evolvedCardIds, evolutionId) => {
-              const action = { type: 'sacrificeHand', evolvedCardIds, evolutionId } as const
-              const places = getCardPlaces(handRef.current, selectedIds)
-              if (dispatch({ ...action, cardIds: selectedIds }) !== null) return
-              clear()
-              playedPlacesRef.current = places
-            }}
-            onSacrificeDone={() => hintRef.current?.focus()}
-          />
+          <div className="flex h-full flex-col gap-(--stage-gap)">
+            {isPhoneLandscape && <SoundButton className="self-end" />}
+            <div className="min-h-0 flex-1">
+              <ActionBar
+                game={shownGame}
+                selectedIds={selectedIds}
+                sortKey={sortKey}
+                hint={!isWide && hint}
+                onSort={setSortKey}
+                onClear={clear}
+                onSubmit={submit}
+                onSacrifice={(evolvedCardIds, evolutionId) => {
+                  const action = { type: 'sacrificeHand', evolvedCardIds, evolutionId } as const
+                  const places = getCardPlaces(handRef.current, selectedIds)
+                  if (dispatch({ ...action, cardIds: selectedIds }) !== null) return
+                  clear()
+                  playedPlacesRef.current = places
+                }}
+                onSacrificeDone={() => hintRef.current?.focus()}
+              />
+            </div>
+          </div>
         }
       />
       {/* Always empty for React. Only the animations of seals add something for a moment. */}

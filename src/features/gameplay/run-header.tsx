@@ -8,6 +8,7 @@ import { CompendiumDialog } from '@/features/gameplay/compendium-dialog'
 import { DeckView } from '@/features/gameplay/deck-view'
 import { HandGuide } from '@/features/gameplay/hand-guide'
 import { RunHistory } from '@/features/gameplay/run-history'
+import { SoundButton } from '@/features/gameplay/sound-button'
 import { useMessages } from '@/i18n/use-messages'
 import { useGameStore } from '@/stores/game-store'
 
@@ -17,7 +18,10 @@ interface RunHeaderProps {
   isScoring?: boolean
   /** False when the way back to the menu is somewhere else. */
   hasMenuLink?: boolean
-  /** Next to the button that leaves the page. Missing in a narrow column, which only has buttons. */
+  /**
+   * Next to the button that leaves the page. Missing in a narrow column, which only has room for
+   * four buttons, so the sound button is somewhere else then.
+   */
   children?: ReactNode
 }
 
@@ -79,6 +83,7 @@ export function RunHeader({
       >
         <RunHistory game={game} actions={isScoring ? actions.slice(0, -1) : actions} />
       </CompendiumDialog>
+      {children && <SoundButton />}
     </div>
   )
 }
