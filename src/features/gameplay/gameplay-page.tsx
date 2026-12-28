@@ -241,16 +241,15 @@ function Game({ game }: { game: GameState }) {
     hasReachedTarget: shownScore >= targetScore,
   })
 
-  // After the scoring, the magic is used up.
-  const sigil: TableSigil | null = preview
-    ? { ...getSigilDesign(game.deck, preview), stage: 'resting', charge: 0 }
-    : played && isAnimating
-      ? {
-          ...getSigilDesign(game.deck, played.result),
-          stage: step ? 'charging' : 'released',
-          charge: progress,
-        }
-      : null
+  const getSigil = (): TableSigil | null => {
+    // Without motion there is no sigil, and the score needs no shade.
+    if (isInstant) return null
+    if (preview) return { ...getSigilDesign(game.deck, preview), stage: 'resting', charge: 0 }
+    // After the scoring, the magic is used up.
+    if (!played || !isAnimating) return null
+    const stage = step ? 'charging' : 'released'
+    return { ...getSigilDesign(game.deck, played.result), stage, charge: progress }
+  }
 
   const shownMoney =
     isAnimating && eventBatch ? game.money - getPlayMoney(eventBatch.events) : game.money
@@ -320,7 +319,7 @@ function Game({ game }: { game: GameState }) {
             impact={stage === 'delivering' ? impact : undefined}
             // The sparks behind the cards must not outshine a normal play.
             burst={burst && impact === 'normal' ? { ...burst, size: 'small' } : burst}
-            sigil={sigil}
+            sigil={getSigil()}
             playId={(played ?? sacrificed) ? eventBatch?.id : undefined}
             playedPlacesRef={playedPlacesRef}
             cardEffectsRef={cardEffectsRef}
