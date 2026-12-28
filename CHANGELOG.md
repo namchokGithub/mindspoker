@@ -44,6 +44,7 @@ Unfinished runs from 0.4.0-beta cannot be continued. Profiles, coins, relics, an
 - A run with relics can be continued after the page is reloaded. Before, it was lost.
 - Opening the game in a second tab stops the first one, which can take over again with one button. Before, the tabs overwrote each other's progress.
 - Selecting the first card no longer freezes the picture for a moment. The sounds are prepared when the gameplay page opens.
+- Dialogs no longer grow or slide when the system asks for less motion. Before, only the setting in the game stopped this.
 
 ## 0.4.0-beta - 2026-12-27
 

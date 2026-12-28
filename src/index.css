@@ -335,6 +335,7 @@
   h2 {
     @apply font-heading;
   }
+  /* The setting in the game and the preference of the system do the same. */
   [data-reduced-motion='true'] *,
   [data-reduced-motion='true'] *::before,
   [data-reduced-motion='true'] *::after {
@@ -342,5 +343,15 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
