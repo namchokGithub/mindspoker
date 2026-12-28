@@ -165,14 +165,14 @@ function FourSuits() {
 }
 
 function Pips({ rank, suit }: { rank: keyof typeof PIPS; suit: Suit }) {
-  const { rows, size, rowGap, columnGap, x, y } = PIPS[rank]
+  const { rows, size, rowGap, columnGap } = PIPS[rank]
   return rows.flatMap((count, row) =>
     Array.from({ length: count }, (_, column) => (
       <SuitMark
         key={`${row}-${column}`}
         suit={suit}
-        x={x + (column - (count - 1) / 2) * columnGap}
-        y={y + (row - (rows.length - 1) / 2) * rowGap}
+        x={CARD_WIDTH / 2 + (column - (count - 1) / 2) * columnGap}
+        y={CARD_HEIGHT / 2 + (row - (rows.length - 1) / 2) * rowGap}
         size={size}
       />
     )),

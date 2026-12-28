@@ -7,7 +7,7 @@ export const CARD_HEIGHT = 350
 export const isRedSuit = (suit: Suit) => suit === 'hearts' || suit === 'diamonds'
 
 /** The suit below the rank. Both are on the left, because the next card can cover the rest. */
-export const INDEX_SUIT = { x: 41, y: 100, size: 50 }
+export const INDEX_SUIT = { x: 37, y: 92, size: 37 }
 
 /** The rank in the corner. The J of the font goes below its line, so it is smaller and higher. */
 export const getIndexRank = (rank: Rank) =>
@@ -19,9 +19,6 @@ interface PipLayout {
   size: number
   rowGap: number
   columnGap: number
-  /** The middle of all rows. It leaves room for the rank and for a seal. */
-  x: number
-  y: number
 }
 
 interface FigureLayout {
@@ -37,16 +34,20 @@ export type CourtRank = 'J' | 'Q' | 'K'
 type FigureRank = CourtRank | 'A'
 type PipRank = Exclude<Rank, FigureRank>
 
+/**
+ * In the middle of the card. The rows are narrow, so the suit below the rank does not look like one
+ * of them.
+ */
 export const PIPS: Record<PipRank, PipLayout> = {
-  2: { rows: [1, 1], size: 86, rowGap: 109, columnGap: 0, x: 158, y: 178 },
-  3: { rows: [1, 1, 1], size: 67, rowGap: 80, columnGap: 0, x: 158, y: 178 },
-  4: { rows: [2, 2], size: 65, rowGap: 101, columnGap: 76, x: 158, y: 178 },
-  5: { rows: [2, 1, 2], size: 58, rowGap: 76, columnGap: 80, x: 158, y: 178 },
-  6: { rows: [2, 2, 2], size: 56, rowGap: 73, columnGap: 74, x: 158, y: 178 },
-  7: { rows: [2, 3, 2], size: 49, rowGap: 73, columnGap: 54, x: 150, y: 212 },
-  8: { rows: [3, 2, 3], size: 48, rowGap: 73, columnGap: 54, x: 150, y: 212 },
-  9: { rows: [3, 3, 3], size: 46, rowGap: 68, columnGap: 52, x: 150, y: 212 },
-  10: { rows: [2, 2, 2, 2, 2], size: 47, rowGap: 53, columnGap: 70, x: 164, y: 178 },
+  2: { rows: [1, 1], size: 84, rowGap: 106, columnGap: 0 },
+  3: { rows: [1, 1, 1], size: 66, rowGap: 78, columnGap: 0 },
+  4: { rows: [2, 2], size: 58, rowGap: 92, columnGap: 70 },
+  5: { rows: [2, 1, 2], size: 50, rowGap: 64, columnGap: 70 },
+  6: { rows: [2, 2, 2], size: 49, rowGap: 64, columnGap: 70 },
+  7: { rows: [2, 3, 2], size: 43, rowGap: 62, columnGap: 54 },
+  8: { rows: [3, 2, 3], size: 37, rowGap: 56, columnGap: 45 },
+  9: { rows: [3, 3, 3], size: 37, rowGap: 54, columnGap: 45 },
+  10: { rows: [2, 2, 2, 2, 2], size: 38, rowGap: 43, columnGap: 64 },
 }
 
 export const FIGURES: Record<FigureRank, FigureLayout> = {
