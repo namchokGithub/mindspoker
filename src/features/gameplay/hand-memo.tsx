@@ -1,6 +1,6 @@
 import { ChevronsDown, ChevronsUp, Equal } from 'lucide-react'
-import { motion, useAnimationControls, useReducedMotionConfig } from 'motion/react'
-import { useLayoutEffect, useRef, useState, type RefObject } from 'react'
+import { useReducedMotionConfig } from 'motion/react'
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 
 import { playSound } from '@/audio/play-sound'
 import { CardFace } from '@/components/cards/card-face'
@@ -12,11 +12,10 @@ import {
   type CardPlaces,
 } from '@/components/cards/card-flight'
 import type { Card, ScoringResult } from '@/engine'
+import { NatureSlime, type NatureSlimeHandle } from '@/features/gameplay/nature-slime'
 import { useMessages } from '@/i18n/use-messages'
 import { formatCompact } from '@/lib/format-number'
 import { cn } from '@/lib/utils'
-
-const SLIME_URL = `${import.meta.env.BASE_URL}images/nature-slime.svg`
 
 const bubbleClass =
   'min-w-0 shrink-0 rounded-xl border border-gold/50 bg-background/85 px-2 text-xs leading-tight tall:wide:text-sm'
@@ -56,7 +55,7 @@ export function HandMemo({
 }: HandMemoProps) {
   const t = useMessages()
   const isStill = useReducedMotionConfig() === true
-  const slime = useAnimationControls()
+  const slimeRef = useRef<NatureSlimeHandle>(null)
   const cardsRef = useRef<HTMLSpanElement>(null)
   const placesRef = useRef<CardPlaces>(new Map())
   const [wasEmpty, setWasEmpty] = useState(false)
@@ -69,7 +68,7 @@ export function HandMemo({
       playSound('effect-wild')
     } else if (memo) onRecall()
     else playSound('ui-error')
-    if (!isStill) void slime.start({ y: [0, -10, 0], scaleY: [1, 1.06, 0.94, 1] })
+    slimeRef.current?.react(selected ? 'remember' : memo ? 'recall' : 'ask')
   }
 
   const memoKey = memo?.cardIds.join()
@@ -83,6 +82,12 @@ export function HandMemo({
     // Only a new hand flies.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [memoKey])
+
+  const isBetter =
+    memo !== null && selected !== null && selected.result.finalScore > memo.result.finalScore
+  useEffect(() => {
+    if (isBetter) slimeRef.current?.react('cheer')
+  }, [isBetter])
 
   const action = selected
     ? memo
@@ -103,14 +108,7 @@ export function HandMemo({
         onClick={summon}
         className="flex min-h-11 min-w-0 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl text-left outline-none focus-visible:ring-3 focus-visible:ring-ring disabled:cursor-default"
       >
-        <motion.img
-          src={SLIME_URL}
-          alt=""
-          draggable={false}
-          animate={slime}
-          transition={{ duration: 0.4 }}
-          className="w-(--slime) origin-bottom drop-shadow-md"
-        />
+        <NatureSlime ref={slimeRef} className="w-(--slime)" />
         {hasPrompt && (
           <span className={cn(bubbleClass, 'max-w-36 py-1 wide:max-w-52')}>
             <span className="block font-semibold text-gold group-has-[ul]/row:max-[24rem]:hidden">
@@ -127,7 +125,10 @@ export function HandMemo({
             t.handNames[memo.result.handType],
             formatCompact(memo.result.finalScore),
           )}
-          onClick={onRecall}
+          onClick={() => {
+            onRecall()
+            slimeRef.current?.react('recall')
+          }}
           className={cn(
             bubbleClass,
             'flex min-h-11 cursor-pointer flex-col items-center justify-center gap-0.5 py-0.5 outline-none hover:border-gold focus-visible:ring-3 focus-visible:ring-ring',

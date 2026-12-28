@@ -1,4 +1,4 @@
-import { AnimatedLogo } from '@/features/main-menu/animated-logo'
+import { LottiePlayer } from '@/components/lottie-player'
 import { MagicRing } from '@/features/main-menu/magic-ring'
 import { cn } from '@/lib/utils'
 
@@ -15,7 +15,12 @@ export function GameLogo({ isSmall = false }: { isSmall?: boolean }) {
         <span className="absolute -inset-[8%] rounded-full bg-radial-[closest-side] from-hall-shadow/85 from-80% to-transparent" />
         <span className="absolute inset-0 rounded-full bg-radial-[closest-side] from-candle/45 via-primary/35 via-60% to-transparent motion-safe:animate-glow" />
         <MagicRing className="absolute inset-0" />
-        <AnimatedLogo className="absolute inset-[13%] motion-safe:animate-float" />
+        <LottiePlayer
+          animation="lottie.json"
+          picture="mindspoker-512x512.webp"
+          size={512}
+          className="absolute inset-[13%] motion-safe:animate-float"
+        />
       </div>
       <h1
         className={cn(

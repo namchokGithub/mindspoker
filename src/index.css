@@ -39,6 +39,7 @@
   --color-hall-shadow: var(--hall-shadow);
   --color-candle: var(--candle);
   --inset-shadow-button: inset 0 1px 0 oklch(1 0 0 / 18%), inset 0 -2px 0 oklch(0 0 0 / 22%);
+  --animate-breathe: breathe 3.6s ease-in-out infinite;
   --animate-float: float 6s ease-in-out infinite;
   --animate-glow: glow 5s ease-in-out infinite;
   --color-suit-red: var(--suit-red);
@@ -75,6 +76,11 @@
   @keyframes float {
     50% {
       transform: translateY(-4%);
+    }
+  }
+  @keyframes breathe {
+    50% {
+      transform: scale(1.02, 0.97);
     }
   }
   @keyframes glow {
