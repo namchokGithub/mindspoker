@@ -46,7 +46,10 @@ export function PokerTable({ deckRef, drawPileCount, children, ...effects }: Pok
         </div>
       </div>
       {/* Lower on the half table, because only its far end is round. */}
-      <div className="relative w-full pt-[7cqh] racetrack:pt-0">{children}</div>
+      {/* Clicks go through to the deck pile, except on what can be used. */}
+      <div className="pointer-events-none relative w-full pt-[7cqh] racetrack:pt-0 [&_:is(button,[tabindex])]:pointer-events-auto">
+        {children}
+      </div>
     </div>
   )
 }
